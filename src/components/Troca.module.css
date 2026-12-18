@@ -1,0 +1,58 @@
+.troca {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--noite);
+}
+
+.tela {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.zoom {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--x, 50%) var(--y, 50%); /* o GSAP não interpola transform-origin */
+}
+.midia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.texto {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: var(--e4);
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: var(--e1);
+}
+.texto h2 {
+  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  max-width: 10em;
+}
+
+/* movimento reduzido: sem pin, último quadro em tela cheia com o título */
+.tocar {
+  margin-top: var(--e1);
+  padding: 0.6em 1.2em;
+  border: 1px solid color-mix(in srgb, var(--marfim) 40%, transparent);
+  border-radius: 999px;
+  background: rgba(20, 10, 18, 0.5);
+  color: var(--marfim);
+  font: 700 0.8rem/1 var(--f-texto);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.tocar:hover {
+  border-color: var(--magenta);
+}

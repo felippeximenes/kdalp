@@ -1,6 +1,6 @@
 # Vídeo do hero · os caixões pegam fogo e estouram
 
-> Ferramenta: **Google Flow**. Frames de referência extraídos do clipe em 0:10 e 1:31.
+> Ferramenta: **Google Flow** (versões 1 e 2) e **Gemini** (versão 3). Frames de referência extraídos do clipe em 0:10 e 1:31.
 > Atualizado depois da análise dos frames reais.
 
 ## O que os frames mostram
@@ -145,6 +145,114 @@ Gerada só com o frame `fim_1` como início e o prompt com as frases de ajuste (
 
 As duas partes estão resolvidas: parte 1 versão A + parte 2 versão A.
 
+---
+
+## Versão 3 · refazer o fogo no Gemini (9/dez)
+
+**Objetivo:** tirar o ar infantil do fogo das versões anteriores (nuvens de fogo redondas, raios magenta, chamas em blocos iguais) e chegar perto do fogo **do próprio clipe**: pintado à mão, mas com camadas, degradês suaves, brilho, brasas e fumaça, iluminando os caixões.
+
+**O que causou o ar infantil nos prompts antigos:** as palavras "flat", "anime-style", "fireball puffs" e "cracks with magenta light". O modelo entendeu como desenho chapado, bolas de algodão e raios de desenho animado. Elas saem de todos os prompts novos.
+
+### Como o Gemini funciona aqui
+- O app do Gemini gera vídeos de **8 s** a partir de **uma imagem inicial** (foto para vídeo). Ele não tem o modo "primeiro + último frame" do Flow.
+- Se você mandar **mais de uma imagem**, ele trata todas como **referências de estilo** ("ingredientes") e não usa nenhuma como primeiro quadro. Para manter a fidelidade, mande **só uma imagem** por vídeo.
+- A proporção segue a imagem enviada.
+
+### Fluxo em cadeia (resolve a emenda sem o último frame)
+1. **Limpe a faixa** da imagem `inicio_1_10.0s.png` no próprio Gemini (edição de imagem), com o prompt de limpeza deste documento.
+2. **Parte 1 · Ignição:** envie só a imagem limpa + o prompt da parte 1.
+3. Escolha a melhor versão e **extraia o último quadro** dela (o Claude do VS Code faz com ffmpeg).
+4. **Parte 2 · Estouro:** envie só esse último quadro + o prompt da parte 2. Assim a parte 2 começa exatamente onde a parte 1 terminou.
+
+### Prompt · Parte 1 · Ignição (imagem inicial: velório limpo)
+
+```
+Cinematic shot inside a dark gothic cathedral funeral, continuing this exact image and art style:
+premium stylized 3D animation with hand-painted textures and soft painterly lighting, like a
+high-end animated music video. Four tall dark burgundy coffins stand upright on a stone stage at the
+top of a wide staircase, each with ornate silver thorn-shaped frames and its own silver card-suit
+emblem (diamond, spade, heart, spiked figure). Pink roses behind them, a wreath of pink lilies with a
+plain holographic ribbon in front, hundreds of white candles on both sides.
+
+The camera slowly pushes in toward the coffins, smooth and steady, no cuts.
+Seconds 0-2: stillness, candle flames flicker, dust drifts through warm candlelight.
+Seconds 2-4: the candle flames stretch taller and shift from warm white to rose pink, their glow
+spreading across the stone and the silver frames.
+Seconds 4-8: fire catches the floor around the coffins and rises in tall, layered painterly flames,
+pink and coral at the edges, glowing peach and gold at the core, with soft gradients, translucent
+edges and a strong inner glow. Glowing embers and small sparks float upward, thin smoke curls above
+the flames, and the air shimmers with heat. The firelight paints the coffins red and pink and casts
+moving shadows on the stairs.
+
+Only the camera moves. Exactly four coffins in every frame, intact, never falling, never
+duplicating, each keeping its own emblem.
+Avoid: cartoon look, flat cel-shaded fire, blocky or identical flame shapes, round puffy cloud-like
+fireballs, lightning bolts, children's animation style, photorealistic fire, people, faces, text,
+letters, logos, watermarks, daylight, blue tones, camera shake, scene changes.
+```
+
+### Prompt · Parte 2 · Estouro (imagem inicial: último quadro da parte 1)
+
+```
+Continue this exact image and art style: premium stylized 3D animation with hand-painted textures and
+soft painterly lighting. Four tall dark red coffins with silver thorn-shaped frames, each with its own
+silver emblem (diamond, spade, heart, spiked figure, from left to right), stand inside tall layered
+pink, coral and gold flames.
+
+The camera is locked off, frontal, no cuts.
+Seconds 0-2: the fire breathes and grows taller, embers swirl faster, the coffins tremble slightly.
+A thin line of hot magenta light glows along the seams of each lid, like molten metal.
+Seconds 2-4: the glow intensifies, heat shimmer distorts the air, sparks pour out of the seams.
+Seconds 4-5: the four lids burst open at the same moment in a bright, short flash; dark red wood
+fragments and pink rose petals fly outward in slow motion, trailing sparks and soft smoke.
+Seconds 5-8: from the four open coffins, luminous painterly fire rises and unfolds into a pair of huge
+wings of flame, rose pink at the tips and molten gold at the center, filling the frame with warm
+light, embers drifting across the screen.
+
+Each coffin keeps its own different emblem until it bursts. Exactly four coffins.
+Avoid: cartoon look, flat cel-shaded fire, round puffy cloud-like fireballs, lightning bolts, purple
+clouds, children's animation style, photorealistic fire, people, faces, text, letters, logos,
+watermarks, camera movement, scene changes.
+```
+
+### Resultado da parte 2 (9/dez) e prompt corrigido
+
+A primeira parte 2 do Gemini (10 s) ficou ótima até ~4,6 s: fogo em camadas, linha magenta nas tampas, fagulhas e o estouro. Depois disso vieram **nuvens de fumaça fofas**, um **risco de luz magenta** e, a partir de ~6 s, **asas de anjo com penas** literais. A culpa foi do prompt: pedir fogo "em forma de par de asas" fez o modelo desenhar asas de verdade. O prompt corrigido abaixo troca as asas por uma **parede de fogo que toma a tela**, que também serve melhor de passagem para o site.
+
+```
+Continue this exact image and art style: premium stylized 3D animation with hand-painted textures and
+soft painterly lighting. Four tall dark red coffins with silver thorn-shaped frames, each with its own
+silver emblem (diamond, spade, heart, spiked figure, from left to right), stand inside tall layered
+pink, coral and gold flames.
+
+The camera is locked off, frontal, no cuts.
+First: the fire breathes and grows taller, embers swirl faster, the coffins tremble slightly.
+A thin line of hot magenta light glows along the seams of each lid, like molten metal.
+Then: the glow intensifies, heat shimmer distorts the air, sparks pour out of the seams.
+Then: the four lids burst open at the same moment in a bright, short flash; dark red wood fragments
+and pink rose petals fly outward, trailing sparks and thin wisps of smoke.
+Finally, until the end: from the four open coffins one huge wall of painterly fire surges upward and
+toward the camera, tall tongues of flame in rose pink, coral and molten gold merging together and
+growing until the whole frame is filled with glowing fire and drifting embers. The last frame is
+almost entirely fire.
+
+Each coffin keeps its own different emblem until it bursts. Exactly four coffins.
+The fire never forms any shape: no wings, no feathers, no birds, no phoenix, no figures.
+Avoid: wings, feathers, angel wings, phoenix, any creature or symbol made of fire, puffy smoke clouds,
+cotton-like smoke, light streaks, magic trails, lightning bolts, cartoon look, flat cel-shaded fire,
+round fireballs, purple clouds, children's animation style, photorealistic fire, people, faces, text,
+letters, logos, watermarks, camera movement, scene changes.
+```
+
+**Resultado com o prompt corrigido (9/dez) — escolhido:** sem asas. Fogo em camadas com a linha magenta nas tampas (~1,5 s), espirais de fagulhas (~3 s), estouro com pétalas e fragmentos (~4 s), e a parede de fogo pintado tomando a tela a partir de ~5,6 s até o fim (10 s). O fogo final é pintado em formas rosa e pêssego, bem próximo do estilo do clipe em 1:31, e termina com a tela toda em fogo: passagem perfeita para o site.
+
+**Plano B (descartado):** se nenhuma versão nova acertar o final, use esta primeira parte 2 só até ~4,8 s (logo depois do estouro). O fogo tomando a tela e a passagem para o site são feitos em código.
+
+### Como julgar o resultado
+- O fogo tem **camadas, degradês e brilho** (parecido com o frame de 1:31 e com as asas de 1:11), e não blocos de cor chapada.
+- **Nada de bolas de algodão, raios de desenho ou nuvens roxas.**
+- Gere várias versões de cada parte e escolha pelo checklist de fidelidade abaixo.
+
 ## Depois de gerar
 
 1. Escolha a melhor versão de cada parte usando o checklist abaixo.
@@ -169,6 +277,6 @@ No scroll, a parte 1 ocupa de 0% a ~50% do hero, e a parte 2 de ~50% a ~90%. A t
 - [ ] Os **naipes prateados** continuam visíveis até o estouro.
 - [ ] Escadaria, velas, rosas e coroa iguais ao frame de 0:10 no começo.
 - [ ] **Nenhum texto ou logo**, inclusive na faixa da coroa.
-- [ ] Fogo **2D chapado e pintado**, nas cores do frame de 1:31, nunca fogo realista.
+- [ ] Fogo **pintado com camadas, degradês e brilho**, nas cores do frame de 1:31: nem chapado/infantil, nem fotorrealista.
 - [ ] A parte 1 termina idêntica ao `fim_1`, e a emenda com a parte 2 não "pula".
 - [ ] Nenhum corte de câmera dentro de cada parte.

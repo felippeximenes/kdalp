@@ -19,17 +19,18 @@ export function Capitulos({ reduzido }: { reduzido: boolean }) {
   const [ativo, setAtivo] = useState<CapituloId | null>(null);
   const [navVisivel, setNavVisivel] = useState(false);
 
-  // barra lateral: só aparece dentro da seção
+  // movimento reduzido: barra lateral aparece enquanto a seção cruza o meio da tela
+  // (com movimento, segue o pin dos painéis: ver onToggle abaixo)
   useEffect(() => {
     const s = secao.current;
-    if (!s) return;
+    if (!reduzido || !s) return;
     const obs = new IntersectionObserver(
       ([e]) => setNavVisivel(e?.isIntersecting ?? false),
       MEIO_DA_TELA,
     );
     obs.observe(s);
     return () => obs.disconnect();
-  }, []);
+  }, [reduzido]);
 
   // movimento reduzido: painéis em fluxo, o ativo é o que está no meio da tela
   useEffect(() => {
@@ -56,24 +57,27 @@ export function Capitulos({ reduzido }: { reduzido: boolean }) {
           end: `+=${ULTIMO * 100}%`,
           pin: true,
           scrub: true,
+          onToggle: (s) => setNavVisivel(s.isActive),
           onUpdate: (s) => setAtivo(capitulos[Math.round(s.progress * ULTIMO)]?.id ?? null),
         },
       });
       gatilho.current = tl.scrollTrigger ?? null;
       if (paineis[0])
         gsap.from(texto(paineis[0]), {
-          autoAlpha: 0,
+          clipPath: 'inset(100% 0% 0% 0%)',
           y: 60,
+          clearProps: 'clipPath',
           duration: 1,
           stagger: 0.12,
           ease: 'power3.out',
           scrollTrigger: { trigger: pilha.current, start: 'top 65%' },
         });
       paineis.slice(1).forEach((p, i) => {
+        // a máscara sobe com a borda em degradê (ver .painel no CSS) e o painel acende junto
         tl.fromTo(
           p,
-          { clipPath: 'inset(100% 0% 0% 0%)' },
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8 },
+          { '--mascara': 100, opacity: 0 },
+          { '--mascara': -20, opacity: 1, duration: 0.8 },
           i + 0.1,
         )
           .from(p.querySelector('img'), { scale: 1.2, duration: 0.8 }, i + 0.1)
@@ -86,6 +90,7 @@ export function Capitulos({ reduzido }: { reduzido: boolean }) {
       tl.set({}, {}, ULTIMO);
       return () => {
         gatilho.current = null;
+        setNavVisivel(false);
       };
     },
     { scope: secao, dependencies: [reduzido], revertOnUpdate: true },

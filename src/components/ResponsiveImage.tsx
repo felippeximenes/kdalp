@@ -6,7 +6,7 @@ const arquivos = import.meta.glob<string>('../assets/images/*.{avif,webp}', {
 });
 
 const FORMATOS = {
-  retrato: { larguras: [480, 960, 1050], altura: 1400 }, // 3:4; 1050 = recorte nativo do 4K
+  retrato: { larguras: [480, 960, 1200], altura: 1600 }, // 3:4; altura inteira do 4K (1224×1632), sem ampliar
   paisagem: { larguras: [640, 1280, 1920], altura: 1080 }, // 16:9
 };
 
@@ -16,9 +16,18 @@ interface Props {
   sizes: string;
   formato?: keyof typeof FORMATOS;
   className?: string;
+  /** 'eager' quando a imagem não pode faltar ao entrar na tela */
+  loading?: 'lazy' | 'eager';
 }
 
-export function ResponsiveImage({ nome, alt, sizes, formato = 'paisagem', className }: Props) {
+export function ResponsiveImage({
+  nome,
+  alt,
+  sizes,
+  formato = 'paisagem',
+  className,
+  loading = 'lazy',
+}: Props) {
   const { larguras, altura } = FORMATOS[formato];
   const srcset = (ext: string) =>
     larguras
@@ -41,7 +50,7 @@ export function ResponsiveImage({ nome, alt, sizes, formato = 'paisagem', classN
         alt={alt}
         width={maior}
         height={altura}
-        loading="lazy"
+        loading={loading}
         decoding="async"
       />
     </picture>

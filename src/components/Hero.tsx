@@ -2,9 +2,17 @@ import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { scrubVideo } from '../hooks/scrubVideo';
 import styles from './Hero.module.css';
 
-export function Hero({ reduzido }: { reduzido: boolean }) {
+// segundos de public/media/hero.mp4 (parte 1 + parte 2 sem o quadro repetido da emenda)
+const FIM_PARTE1 = 10; // velório pegando fogo
+const ESTOURO = 13.7; // os caixões estouram
+const FOGO_TOTAL = 16.3; // a tela toda tomada pelo fogo
+const FIM = 19.9;
+
+/** `src` vem do Preloader (o vídeo já baixado); até lá o vídeo fica vazio para não baixar duas vezes */
+export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -13,41 +21,37 @@ export function Hero({ reduzido }: { reduzido: boolean }) {
     () => {
       const v = video.current;
       if (!v) return;
-      let progresso = reduzido ? 0.5 : 0; // movimento reduzido: quadro fixo já em chamas
-      const irPara = () => {
-        if (v.duration) v.currentTime = progresso * (v.duration - 0.05);
-      };
-      v.addEventListener('loadedmetadata', irPara);
-      irPara();
-      const limpar = () => v.removeEventListener('loadedmetadata', irPara);
+      // movimento reduzido: quadro fixo, o último de fogo
+      const { tempo, irPara, limpar } = scrubVideo(v, reduzido ? FIM : 0);
       if (reduzido) return limpar;
 
-      // 400vh fixado, scroll = tempo do vídeo
+      // 450vh fixado; a rolagem anda o vídeo por trechos: parte 1 até 45%, estouro em 60%,
+      // fogo total em 80%, e daí o título sobre as chamas
       gsap
         .timeline({
           defaults: { ease: 'none' },
+          onUpdate: irPara,
           scrollTrigger: {
             trigger: secao.current,
             start: 'top top',
-            end: '+=400%',
+            end: '+=450%',
             pin: true,
             scrub: true,
-            onUpdate: (s) => {
-              progresso = s.progress;
-              irPara();
-            },
           },
         })
+        .to(tempo, { t: FIM_PARTE1, duration: 0.45 }, 0)
+        .to(tempo, { t: ESTOURO, duration: 0.15 }, 0.45)
+        .to(tempo, { t: FOGO_TOTAL, duration: 0.2 }, 0.6)
+        .to(tempo, { t: FIM, duration: 0.2 }, 0.8)
         .to(`.${styles.dica}`, { autoAlpha: 0, duration: 0.15 }, 0)
         .to(`.${styles.rotulo}`, { autoAlpha: 0, duration: 0.1 }, 0.45)
+        .from(`.${styles.sombra}`, { opacity: 0, duration: 0.06 }, 0.78)
         .fromTo(
           `.${styles.titulo}`,
           { autoAlpha: 0, y: 40 },
-          { autoAlpha: 1, y: 0, duration: 0.15 },
-          0.75,
-        )
-        .from(`.${styles.sombra}`, { opacity: 0, duration: 0.15 }, 0.75)
-        .set({}, {}, 1);
+          { autoAlpha: 1, y: 0, duration: 0.08 },
+          0.8,
+        );
 
       return limpar;
     },
@@ -59,7 +63,7 @@ export function Hero({ reduzido }: { reduzido: boolean }) {
       <video
         ref={video}
         className={styles.video}
-        src="/media/hero-a.mp4"
+        src={src ?? undefined}
         muted
         playsInline
         preload="auto"
@@ -68,7 +72,6 @@ export function Hero({ reduzido }: { reduzido: boolean }) {
       <div className={styles.sombra} aria-hidden="true" />
       <p className={`rotulo ${styles.rotulo}`}>{t.hero.rotulo}</p>
       <div className={styles.titulo}>
-        <p className="rotulo">Firestarter</p>
         <h1>
           {t.hero.titulo} <em>{t.hero.tituloEm}</em>
         </h1>

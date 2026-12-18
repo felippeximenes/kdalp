@@ -1,5 +1,6 @@
 /assets/
 prototipos/hero-teste/media/
-media/
+/media/
+public/media/hero*.mp4
 node_modules/
 dist/
