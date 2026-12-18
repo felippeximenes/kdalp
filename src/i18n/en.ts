@@ -19,6 +19,11 @@ export const en: Dicionario = {
       'They were laid to rest by candlelight, four coffins side by side. No one expected the silence to catch fire. They turned their own funeral into a show: chaos became rhythm, ashes became a crown, and a cold world was dyed red.',
     palavrasChave: ['fire', 'chaos', 'crown'],
   },
+  troca: {
+    titulo: 'The flame changes hands',
+    descricao: 'Amid a ribbon of fire, Evelynn gives way to Ahri.',
+    tocar: 'Play the scene',
+  },
   quatro: {
     rotulo: 'The cast',
     titulo: 'The four',

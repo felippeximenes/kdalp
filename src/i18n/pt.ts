@@ -17,6 +17,7 @@ export interface Dicionario {
   carregando: string;
   hero: { rotulo: string; titulo: string; tituloEm: string; subtitulo: string; dica: string };
   manifesto: { rotulo: string; titulo: string; texto: string; palavrasChave: string[] };
+  troca: { titulo: string; descricao: string; tocar: string };
   quatro: { rotulo: string; titulo: string; personagens: Record<PersonagemId, Ficha> };
   capitulos: {
     rotulo: string;
@@ -48,6 +49,11 @@ export const pt: Dicionario = {
     texto:
       'Elas foram veladas à luz de vela, em quatro caixões lado a lado. Ninguém esperava que o silêncio pegasse fogo. Do próprio enterro fizeram um show: o caos virou ritmo, as cinzas viraram coroa, e o mundo frio foi tingido de vermelho.',
     palavrasChave: ['fogo', 'caos', 'coroa'],
+  },
+  troca: {
+    titulo: 'A chama muda de mãos',
+    descricao: 'Em meio a uma fita de fogo, Evelynn dá lugar a Ahri.',
+    tocar: 'Tocar o trecho',
   },
   quatro: {
     rotulo: 'O elenco',

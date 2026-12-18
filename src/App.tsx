@@ -11,6 +11,7 @@ import { Coracao } from './components/Coracao';
 import { AssistaClipe } from './components/AssistaClipe';
 import { Rodape } from './components/Rodape';
 import { Respiro } from './components/Respiro';
+import { Troca } from './components/Troca';
 import { Preloader } from './components/Preloader/Preloader';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -71,6 +72,8 @@ export function App() {
         <Manifesto reduzido={reduzido} />
         {/* 1:11.25: asas de fogo */}
         <Respiro nome="cap2-ignicao" reduzido={reduzido} />
+        {/* 1:02: Evelynn dá lugar a Ahri, logo antes do elenco (que abre com a Ahri) */}
+        <Troca reduzido={reduzido} />
         <AsQuatro reduzido={reduzido} />
         <Capitulos reduzido={reduzido} />
         <Coracao reduzido={reduzido} />

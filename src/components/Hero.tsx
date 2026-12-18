@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { scrubVideo } from '../hooks/scrubVideo';
 import styles from './Hero.module.css';
 
 // segundos de public/media/hero.mp4 (parte 1 + parte 2 sem o quadro repetido da emenda)
@@ -20,13 +21,8 @@ export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null 
     () => {
       const v = video.current;
       if (!v) return;
-      const tempo = { t: reduzido ? FIM : 0 }; // movimento reduzido: quadro fixo, o último de fogo
-      const irPara = () => {
-        if (v.duration) v.currentTime = Math.min(tempo.t, v.duration - 0.05);
-      };
-      v.addEventListener('loadedmetadata', irPara);
-      irPara();
-      const limpar = () => v.removeEventListener('loadedmetadata', irPara);
+      // movimento reduzido: quadro fixo, o último de fogo
+      const { tempo, irPara, limpar } = scrubVideo(v, reduzido ? FIM : 0);
       if (reduzido) return limpar;
 
       // 450vh fixado; a rolagem anda o vídeo por trechos: parte 1 até 45%, estouro em 60%,
