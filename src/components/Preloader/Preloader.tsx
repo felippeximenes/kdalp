@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { carregar, HERO_SRC } from './carregar';
@@ -15,13 +15,12 @@ const TOCA_ALFA =
   !!document.createElement('video').canPlayType('video/webm; codecs="vp09.00.10.08"') &&
   !/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
-// losango, espada, coração, figura pontiaguda
-const NAIPES = [
-  'M12 2 21 12 12 22 3 12Z',
-  'M12 2C9 6 3 9.5 3 14a4 4 0 0 0 7 2.6L9 22h6l-1-5.4A4 4 0 0 0 21 14c0-4.5-6-8-9-12Z',
-  'M12 21C5 15.5 2 12 2 8.5a5 5 0 0 1 10-1.5 5 5 0 0 1 10 1.5C22 12 19 15.5 12 21Z',
-  'M12 1l2.5 8.5L23 12l-8.5 2.5L12 23l-2.5-8.5L1 12l8.5-2.5Z',
-];
+// símbolos em cromo, acendem a 25/50/75/100%
+const SIMBOLOS = ['ahri', 'evelynn', 'akali', 'kaisa'];
+const simbolo = (nome: string) => `/media/loader/simbolos/${nome}`;
+
+/** o brilho em CSS recorta a faixa pela silhueta do próprio poster */
+const mascara = (poster: string) => ({ '--mascara': `url(${poster})` }) as CSSProperties;
 
 interface Props {
   reduzido: boolean;
@@ -39,6 +38,9 @@ export function Preloader({ reduzido, aoCarregar, aoSair }: Props) {
   const palco = useRef<HTMLDivElement>(null);
   const letreiro = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const simbolos = useRef<(HTMLSpanElement | null)[]>([]);
+  const acesos = Math.min(4, Math.floor(pct / 25));
+  const acesosAntes = useRef(0);
   const callbacks = useRef({ aoCarregar, aoSair });
   callbacks.current = { aoCarregar, aoSair };
 
@@ -56,6 +58,22 @@ export function Preloader({ reduzido, aoCarregar, aoSair }: Props) {
     if (reduzido || !canvas.current) return;
     return desenharFitas(canvas.current);
   }, [reduzido]);
+
+  // pulso de cada símbolo ao acender
+  useEffect(() => {
+    if (!reduzido) {
+      simbolos.current
+        .slice(acesosAntes.current, acesos)
+        .forEach((el) =>
+          gsap.fromTo(
+            el,
+            { scale: 1 },
+            { scale: 1.08, duration: 0.3, ease: 'power2.out', yoyo: true, repeat: 1 },
+          ),
+        );
+    }
+    acesosAntes.current = acesos;
+  }, [acesos, reduzido]);
 
   // progresso real + mínimo/máximo + saída
   useEffect(() => {
@@ -83,7 +101,9 @@ export function Preloader({ reduzido, aoCarregar, aoSair }: Props) {
           tl.to(raiz.current, { autoAlpha: 0, duration: 0.5, ease: 'none' });
           return;
         }
-        tl.to(raiz.current, { autoAlpha: 0, duration: 0.9, ease: 'power3.inOut' }, 0)
+        // espera o último símbolo acender antes de sair
+        tl.delay(0.4)
+          .to(raiz.current, { autoAlpha: 0, duration: 0.9, ease: 'power3.inOut' }, 0)
           .to(palco.current, { scale: 0.94, duration: 0.9, ease: 'power3.inOut' }, 0)
           .to(
             letreiro.current,
@@ -129,21 +149,38 @@ export function Preloader({ reduzido, aoCarregar, aoSair }: Props) {
               onError={() => setAlfa(false)}
             />
           ) : (
-            <span className={reduzido ? undefined : styles.brilho}>
+            <span className={reduzido ? undefined : styles.brilho} style={mascara(POSTER)}>
               <img src={POSTER} alt="" />
             </span>
           )}
         </div>
-        <div className={styles.naipes} aria-hidden="true">
-          {NAIPES.map((d, i) => (
-            <svg
-              key={i}
-              viewBox="0 0 24 24"
-              className={pct >= (i + 1) * 25 ? styles.aceso : undefined}
-            >
-              <path d={d} />
-            </svg>
-          ))}
+        <div className={`${styles.simbolos} ${reduzido ? styles.parado : ''}`} aria-hidden="true">
+          {SIMBOLOS.map((nome, i) => {
+            const poster = `${simbolo(`poster-${nome}`)}.webp`;
+            return (
+              <span
+                key={nome}
+                ref={(el) => (simbolos.current[i] = el)}
+                className={`${styles.simbolo} ${i < acesos ? styles.aceso : ''}`}
+              >
+                {alfa ? (
+                  <video
+                    src={`${simbolo(nome)}.webm`}
+                    poster={poster}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    onError={() => setAlfa(false)}
+                  />
+                ) : (
+                  <span className={reduzido ? undefined : styles.brilho} style={mascara(poster)}>
+                    <img src={poster} alt="" />
+                  </span>
+                )}
+              </span>
+            );
+          })}
         </div>
         <p className={styles.texto} aria-hidden="true">
           {t.carregando} {pct}%

@@ -47,8 +47,8 @@
   inset: 0;
   background: linear-gradient(105deg, transparent 46%, #fff 50%, transparent 54%) no-repeat;
   background-size: 300% 100%;
-  -webkit-mask: url('/media/loader/poster.webp') center / 100% 100% no-repeat;
-  mask: url('/media/loader/poster.webp') center / 100% 100% no-repeat;
+  -webkit-mask: var(--mascara) center / 100% 100% no-repeat;
+  mask: var(--mascara) center / 100% 100% no-repeat;
   mix-blend-mode: screen;
   animation: brilho 2.4s ease-in-out infinite;
 }
@@ -61,21 +61,41 @@
   }
 }
 
-.naipes {
+.simbolos {
   display: flex;
-  gap: var(--e1);
+  gap: clamp(8px, 2.5vw, var(--e2));
 }
-.naipes svg {
-  width: 22px;
-  height: 22px;
-  fill: #3a3036;
+.simbolo {
+  height: clamp(56px, 9vh, 96px);
+  aspect-ratio: 320 / 400;
+  filter: grayscale(1) brightness(0.35) drop-shadow(0 0 0 transparent);
+  opacity: 0.6;
   transition:
-    fill 0.4s,
-    filter 0.4s;
+    filter 0.6s,
+    opacity 0.6s;
 }
-.naipes .aceso {
-  fill: var(--magenta);
-  filter: drop-shadow(0 0 6px var(--magenta)) drop-shadow(0 0 14px rgba(224, 33, 138, 0.6));
+.simbolo video,
+.simbolo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* mesma lista de funções nos dois estados: o filtro interpola em vez de pular */
+.simbolo.aceso {
+  filter: grayscale(0) brightness(1)
+    drop-shadow(0 0 10px color-mix(in srgb, var(--magenta) 55%, transparent));
+  opacity: 1;
+}
+/* no símbolo, o brilho passa uma vez, quando ele acende */
+.simbolo .brilho::after {
+  animation: none;
+}
+.simbolo.aceso .brilho::after {
+  animation: brilho 1s ease-out 1;
+}
+/* movimento reduzido: acender é só a troca de filtro */
+.parado .simbolo {
+  transition: none;
 }
 
 .texto {
