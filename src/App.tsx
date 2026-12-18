@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -11,6 +11,7 @@ import { Coracao } from './components/Coracao';
 import { AssistaClipe } from './components/AssistaClipe';
 import { Rodape } from './components/Rodape';
 import { Respiro } from './components/Respiro';
+import { Preloader } from './components/Preloader/Preloader';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useLanguage } from './i18n/LanguageContext';
@@ -18,7 +19,14 @@ import { useLanguage } from './i18n/LanguageContext';
 export function App() {
   const reduzido = useReducedMotion();
   const { idioma } = useLanguage();
-  useLenis(!reduzido);
+  const [heroSrc, setHeroSrc] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(true);
+  useLenis(!reduzido && !carregando);
+
+  // loader saiu: a rolagem destrava, recalcula os gatilhos medidos com a página travada
+  useEffect(() => {
+    if (!carregando) ScrollTrigger.refresh();
+  }, [carregando]);
 
   // entrada das seções: títulos e imagens de tela cheia se revelam de baixo para cima por máscara.
   // A máscara final passa da caixa (o glow dos títulos não é cortado) e sai ao terminar.
@@ -50,9 +58,16 @@ export function App() {
 
   return (
     <>
+      {carregando && (
+        <Preloader
+          reduzido={reduzido}
+          aoCarregar={setHeroSrc}
+          aoSair={() => setCarregando(false)}
+        />
+      )}
       <Header />
       <main>
-        <Hero reduzido={reduzido} />
+        <Hero reduzido={reduzido} src={heroSrc} />
         <Manifesto reduzido={reduzido} />
         {/* 1:11.25: asas de fogo */}
         <Respiro nome="cap2-ignicao" reduzido={reduzido} />

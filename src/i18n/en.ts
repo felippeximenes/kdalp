@@ -4,6 +4,7 @@ export const en: Dicionario = {
   htmlLang: 'en',
   idiomaRotulo: 'Language',
   verNoClipe: 'See it in the video',
+  carregando: 'Awakening',
   hero: {
     rotulo: 'A fan project · Firestarter',
     titulo: 'From funeral',

@@ -10,10 +10,8 @@ const ESTOURO = 13.7; // os caixões estouram
 const FOGO_TOTAL = 16.3; // a tela toda tomada pelo fogo
 const FIM = 19.9;
 
-// celular: mesmo corte, mais comprimido
-const SRC = matchMedia('(max-width: 899px)').matches ? '/media/hero-mobile.mp4' : '/media/hero.mp4';
-
-export function Hero({ reduzido }: { reduzido: boolean }) {
+/** `src` vem do Preloader (o vídeo já baixado); até lá o vídeo fica vazio para não baixar duas vezes */
+export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -69,7 +67,7 @@ export function Hero({ reduzido }: { reduzido: boolean }) {
       <video
         ref={video}
         className={styles.video}
-        src={SRC}
+        src={src ?? undefined}
         muted
         playsInline
         preload="auto"

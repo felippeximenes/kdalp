@@ -14,6 +14,7 @@ export interface Dicionario {
   htmlLang: string;
   idiomaRotulo: string;
   verNoClipe: string;
+  carregando: string;
   hero: { rotulo: string; titulo: string; tituloEm: string; subtitulo: string; dica: string };
   manifesto: { rotulo: string; titulo: string; texto: string; palavrasChave: string[] };
   quatro: { rotulo: string; titulo: string; personagens: Record<PersonagemId, Ficha> };
@@ -33,6 +34,7 @@ export const pt: Dicionario = {
   htmlLang: 'pt-BR',
   idiomaRotulo: 'Idioma',
   verNoClipe: 'Ver no clipe',
+  carregando: 'Despertando',
   hero: {
     rotulo: 'Um projeto de fã · Firestarter',
     titulo: 'Do velório',
