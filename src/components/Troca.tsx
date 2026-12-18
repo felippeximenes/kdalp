@@ -9,9 +9,13 @@ import styles from './Troca.module.css';
 const MOBILE = matchMedia('(max-width: 899px)').matches;
 const SRC = MOBILE ? '/media/troca/troca-mobile.mp4' : '/media/troca/troca.mp4';
 const DURACAO = 4.2;
-// card inicial: ~62vw × 62vh (celular ~86vw × 70vh)
-const CARD = MOBILE ? { y: 15, x: 7 } : { y: 19, x: 19 };
-const RAIO = 28;
+// o zoom segue os rostos: da Evelynn de perfil até a Ahri revelada.
+// No celular o próprio corte do vídeo já os acompanha, então o foco fica parado
+const FOCO = MOBILE
+  ? { de: { '--x': '50%', '--y': '40%' }, ate: { '--x': '50%', '--y': '40%' } }
+  : { de: { '--x': '42%', '--y': '45%' }, ate: { '--x': '50%', '--y': '40%' } };
+// o vídeo tem 1920px: acima disso, menos zoom para não borrar
+const ZOOM = innerWidth > 1920 ? 1.2 : 1.28;
 
 /** primeiro quadro (Evelynn) ou último (Ahri revelada), AVIF/WebP, recorte vertical no celular */
 function Poster({ nome }: { nome: 'poster' | 'fim' }) {
@@ -57,14 +61,13 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
     return () => io.disconnect();
   }, [reduzido]);
 
-  // 300vh: o card cresce até a tela cheia (0–65%) com zoom lento no conteúdo,
-  // o vídeo anda com a rolagem (0–85%) e o título entra com a Ahri revelada (85–100%)
+  // 250vh em tela cheia: o zoom aproxima o tempo todo (0–100%), o vídeo anda com a rolagem (0–85%)
+  // e o título entra com a Ahri revelada (85–100%)
   useGSAP(
     () => {
       const v = video.current;
       if (reduzido || !v) return;
       const { tempo, irPara, limpar } = scrubVideo(v);
-      const card = `inset(${CARD.y}% ${CARD.x}% round ${RAIO}px)`;
       gsap
         .timeline({
           defaults: { ease: 'none' },
@@ -72,31 +75,17 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
           scrollTrigger: {
             trigger: secao.current,
             start: 'top top',
-            end: '+=200%',
+            end: '+=150%',
             pin: true,
             scrub: true,
           },
         })
         .fromTo(
-          `.${styles.card}`,
-          { clipPath: card },
-          { clipPath: 'inset(0% 0% round 0px)', duration: 0.65 },
+          `.${styles.zoom}`,
+          { scale: 1, ...FOCO.de },
+          { scale: ZOOM, ...FOCO.ate, duration: 1, ease: 'power1.inOut' },
           0,
         )
-        .fromTo(
-          `.${styles.moldura}`,
-          {
-            top: `${CARD.y}%`,
-            bottom: `${CARD.y}%`,
-            left: `${CARD.x}%`,
-            right: `${CARD.x}%`,
-            borderRadius: RAIO,
-            opacity: 1,
-          },
-          { top: 0, bottom: 0, left: 0, right: 0, borderRadius: 0, opacity: 0, duration: 0.65 },
-          0,
-        )
-        .fromTo(`.${styles.zoom}`, { scale: 1.18 }, { scale: 1, duration: 0.65 }, 0)
         .fromTo(tempo, { t: 0 }, { t: DURACAO, duration: 0.85 }, 0)
         .fromTo(
           `.${styles.texto}`,
@@ -127,7 +116,7 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
       <p id="troca-descricao" className="sr-only">
         {t.troca.descricao}
       </p>
-      <div className={`vinheta ${styles.card}`}>
+      <div className={`vinheta ${styles.tela}`}>
         <div className={styles.zoom}>
           <Poster nome={reduzido ? 'fim' : 'poster'} />
           {(!reduzido || tocando) && (
@@ -144,7 +133,6 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
           )}
         </div>
       </div>
-      {!reduzido && <div className={styles.moldura} aria-hidden="true" />}
       <div className={styles.texto}>
         <p className="rotulo">1:02</p>
         <h2 id="troca-titulo">{t.troca.titulo}</h2>
