@@ -12,6 +12,7 @@ import { AssistaClipe } from './components/AssistaClipe';
 import { Rodape } from './components/Rodape';
 import { Respiro } from './components/Respiro';
 import { Troca } from './components/Troca';
+import { CaixaoKaisa } from './components/CaixaoKaisa/CaixaoKaisa';
 import { Preloader } from './components/Preloader/Preloader';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -70,6 +71,8 @@ export function App() {
       <main>
         <Hero reduzido={reduzido} src={heroSrc} />
         <Manifesto reduzido={reduzido} />
+        {/* 0:50: o manifesto fala dos caixões; daqui a Kai'Sa sai do dela para o palco */}
+        <CaixaoKaisa reduzido={reduzido} />
         {/* 1:11.25: asas de fogo */}
         <Respiro nome="cap2-ignicao" reduzido={reduzido} />
         {/* 1:02: Evelynn dá lugar a Ahri, logo antes do elenco (que abre com a Ahri) */}
