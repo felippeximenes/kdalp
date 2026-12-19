@@ -11,6 +11,10 @@ import styles from './CaixaoKaisa.module.css';
 const DEITADO = matchMedia('(max-width: 899px) and (orientation: landscape)').matches;
 const SRC = DEITADO ? '/media/kaisa/kaisa-mobile.mp4' : '/media/kaisa/kaisa.mp4';
 const DURACAO = 3.58;
+// loop de 6s do palco vazio, atrás do caixão
+const PALCO = matchMedia('(max-width: 899px)').matches
+  ? '/media/caixao/palco-mobile.mp4'
+  : '/media/caixao/palco.mp4';
 const WEBGL = (() => {
   try {
     const c = document.createElement('canvas');
@@ -27,20 +31,18 @@ const kaisaX = (t: number) => lerp(0.29, 0.365, clamp(0, 1, (t - 1.2) / 2.3));
 /** altura dela em relação à do quadro */
 const KAISA_ALTURA = 0.87;
 
-// o quadro 2,35:1 cobre a tela: em pé, a largura vem da altura
-const TAMANHOS = 'max(100vw, 235vh)';
-
-function Poster({ nome }: { nome: 'poster' | 'fim' }) {
-  const base = `/media/kaisa/${nome}`;
+// imagens que cobrem a tela: em pé, a largura vem da altura e da proporção do quadro
+function Poster({ base, proporcao }: { base: string; proporcao: number }) {
+  const tamanhos = `max(100vw, ${proporcao * 100}vh)`;
   const srcset = (ext: string) => `${base}-960.${ext} 960w, ${base}-1920.${ext} 1920w`;
   return (
     <picture>
-      <source type="image/avif" srcSet={srcset('avif')} sizes={TAMANHOS} />
+      <source type="image/avif" srcSet={srcset('avif')} sizes={tamanhos} />
       <img
         className={styles.midia}
         src={`${base}-1920.webp`}
         srcSet={srcset('webp')}
-        sizes={TAMANHOS}
+        sizes={tamanhos}
         alt=""
         loading="lazy"
         decoding="async"
@@ -59,7 +61,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const cena = useRef<Cena | null>(null);
   const pose = useRef<Pose & { video: number; tempo: number }>({
-    y: -0.3,
+    y: -0.12,
     trajeto: 0,
     giro: -25,
     tampa: 0,
@@ -67,12 +69,14 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     video: 0,
     tempo: 0,
   });
+  const desenhado = useRef(-1);
   const [perto, setPerto] = useState(false);
   const [tocando, setTocando] = useState(false);
 
   // aplica a pose: desenha o caixão e faz o vídeo nascer da abertura dele.
   // A Kai'Sa começa do tamanho da porta e cresce até o vídeo cobrir a tela; a máscara cresce junto
   const atualizar = () => {
+    desenhado.current = gsap.ticker.frame;
     const c = cena.current;
     const el = tela.current;
     const q = quadro.current;
@@ -118,7 +122,6 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     return () => io.disconnect();
   }, [estatico]);
 
-  // a cena só desenha quando a rolagem muda algo: fora da seção não há loop
   useEffect(() => {
     const cv = canvas.current;
     if (estatico || !perto || !cv) return;
@@ -144,8 +147,8 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     };
   }, [estatico, perto]);
 
-  // 450vh: entrada à direita (0–10%), travessia até ficar de perfil (10–50%), a tampa abre e a luz
-  // acende (50–64%); com a porta aberta a Kai'Sa aparece nela e o palco toma a tela (64–86%);
+  // 450vh: o fundo vira o palco e o caixão entra à direita (0–10%), travessia até ficar de perfil (10–50%), a tampa abre e a luz
+  // acende (50–64%); com a porta aberta a Kai'Sa aparece nela e o vídeo toma a tela, com o palco por baixo (64–86%);
   // no fim (85–100%) o preto cobre a cena sob o vídeo
   useGSAP(
     () => {
@@ -153,6 +156,10 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
       if (estatico || !v) return;
       const { tempo, irPara, limpar } = scrubVideo(v);
       const p = pose.current;
+      // a névoa deriva com a rolagem parada: com a seção presa, desenha os quadros que a rolagem não desenhou
+      const nevoa = () => {
+        if (desenhado.current !== gsap.ticker.frame) cena.current?.render(p);
+      };
       gsap
         .timeline({
           defaults: { ease: 'none' },
@@ -167,17 +174,19 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
             end: '+=350%',
             pin: true,
             scrub: true,
+            onToggle: ({ isActive }) =>
+              isActive ? gsap.ticker.add(nevoa) : gsap.ticker.remove(nevoa),
           },
         })
+        .fromTo(`.${styles.palco}`, { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0)
         .fromTo(canvas.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0)
-        .fromTo(p, { y: -0.3 }, { y: 0, duration: 0.1, ease: 'back.out(3)' }, 0)
+        .fromTo(p, { y: -0.12 }, { y: 0, duration: 0.1, ease: 'back.out(3)' }, 0)
         .fromTo(
           p,
           { trajeto: 0, giro: -25 },
           { trajeto: 1, giro: 425, duration: 0.4, ease: 'power1.inOut' },
           0.1,
         )
-        .fromTo(`.${styles.ameixa}`, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.1)
         .fromTo(
           `.${styles.texto}`,
           { autoAlpha: 0, x: 40 },
@@ -189,12 +198,14 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         .fromTo(tela.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.62)
         .fromTo(p, { video: 0 }, { video: 1, duration: 0.22, ease: 'power1.inOut' }, 0.64)
         .fromTo(tempo, { t: 0 }, { t: DURACAO, duration: 0.36 }, 0.64)
-        .fromTo(`.${styles.palco}`, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.62)
         // em screen, o que está atrás atravessa a Kai'Sa: o caixão recua antes de sumir
         .to(canvas.current, { opacity: 0.4, duration: 0.15 }, 0.7)
         // screen sobre preto é igual a normal: este fade já é o crossfade entre os dois modos
         .fromTo(`.${styles.preto}`, { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.85);
-      return limpar;
+      return () => {
+        gsap.ticker.remove(nevoa);
+        limpar();
+      };
     },
     { scope: secao, dependencies: [estatico], revertOnUpdate: true },
   );
@@ -217,17 +228,31 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
       <p id="caixao-descricao" className="sr-only">
         {t.caixao.descricao}
       </p>
+      <div className={styles.palco} aria-hidden="true">
+        <Poster base="/media/caixao/poster" proporcao={1.78} />
+        {!estatico && (
+          <video
+            className={styles.midia}
+            src={perto ? PALCO : undefined}
+            autoPlay
+            muted
+            loop
+            playsInline
+          />
+        )}
+      </div>
       {!estatico && (
         <>
-          <div className={styles.ameixa} aria-hidden="true" />
-          <div className={styles.palco} aria-hidden="true" />
           <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
           <div className={styles.preto} aria-hidden="true" />
         </>
       )}
-      <div ref={tela} className={`vinheta ${styles.tela} ${estatico ? '' : styles.funde}`}>
+      <div
+        ref={tela}
+        className={`vinheta ${styles.tela} ${estatico ? styles.parado : styles.funde}`}
+      >
         <div ref={quadro} className={styles.quadro}>
-          <Poster nome={estatico ? 'fim' : 'poster'} />
+          <Poster base={`/media/kaisa/${estatico ? 'fim' : 'poster'}`} proporcao={2.35} />
           {(!estatico || tocando) && (
             <video
               ref={video}

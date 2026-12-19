@@ -6,31 +6,15 @@
   background: var(--noite);
 }
 
-/* fundo da nova seção: gradiente ameixa que entra por cima do escuro do manifesto */
-.ameixa {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-      ellipse 60% 70% at 30% 55%,
-      color-mix(in srgb, var(--magenta) 22%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(ellipse at 40% 50%, var(--fumaca), #2a1030 55%, var(--noite) 100%);
-}
-
-/* o palco do vídeo: cores amostradas do poster (topo, névoa e chão) */
+/* palco vazio em névoa (poster + loop); no fim o preto cobre tudo sob o vídeo da Kai'Sa */
 .palco,
 .preto {
   position: absolute;
   inset: 0;
-  opacity: 0;
-}
-.palco {
-  background: radial-gradient(ellipse 90% 32% at 35% 68%, rgb(143 131 178 / 0.28), transparent),
-    linear-gradient(#17121f, #0d0c18 45%, #181523);
 }
 .preto {
   background: #000;
+  opacity: 0;
 }
 
 .canvas {
@@ -55,6 +39,11 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* parado: a Kai'Sa em screen sobre o poster do palco */
+.parado {
+  mix-blend-mode: screen;
 }
 
 /* com rolagem: o preto do palco some no screen e a máscara nasce na porta (variáveis em atualizar()) */
@@ -106,6 +95,15 @@
 }
 .texto h2 {
   font-size: clamp(2.75rem, 6vw, 6rem);
+  text-wrap: balance;
+}
+
+/* o título, sem o rótulo, é que fica no meio do caixão */
+@media (min-width: 900px) {
+  .texto > :first-child {
+    position: absolute;
+    bottom: calc(100% + var(--e1));
+  }
 }
 
 /* celular: texto embaixo, e o recorte parado centraliza a Kai'Sa */
@@ -116,6 +114,10 @@
   /* no começo do trecho ela está mais à esquerda que no quadro final */
   video.midia {
     object-position: 29% 50%;
+  }
+  /* um dos cones do vídeo cai a 25% da tela, onde está a luz de recorte da cena */
+  .palco .midia {
+    object-position: 25% 50%;
   }
   .texto {
     top: auto;

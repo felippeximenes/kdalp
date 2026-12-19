@@ -27,6 +27,22 @@ export interface Abertura {
 const FOV = 30;
 const DISTANCIA = 7;
 const rad = THREE.MathUtils.degToRad;
+/** meia altura visível a uma unidade da câmera */
+const TAN = Math.tan(rad(FOV / 2));
+/** Onde o caixão pisa (altura da tela, no plano dele) e o tamanho. Com a perspectiva, em qualquer giro e
+ *  com a porta aberta ele ocupa ~18–81% da tela (celular: ~20–73%, acima do texto), sempre abaixo das
+ *  luzes do vídeo. */
+const PALCO = { chao: 0.785, escala: 1.035 };
+const PALCO_CELULAR = { chao: 0.715, escala: 0.88 };
+/** base e altura do caixão no espaço do modelo, com a moldura */
+const BASE = -0.025;
+const ALTURA = 1.95;
+/** névoa na frente da base: centro em relação ao chão e altura (0–1 da tela), profundidade, opacidade e deriva (larguras/s) */
+const NEVOAS = [
+  { z: 1, dy: -0.015, h: 0.2, opacidade: 0.2, deriva: 0.012 },
+  { z: 1.4, dy: 0.03, h: 0.2, opacidade: 0.18, deriva: -0.018 },
+  { z: 1.8, dy: 0.07, h: 0.26, opacidade: 0.15, deriva: 0.026 },
+];
 // abertura frontal do corpo (espaço do modelo: x ±0,33, y 0–1,9, frente em z 0,64)
 const ABERTURA = [
   [-0.29, 1.86],
@@ -34,6 +50,80 @@ const ABERTURA = [
   [0.29, 0.04],
   [-0.29, 0.04],
 ].map(([x, y]) => new THREE.Vector3(x, y, 0.64));
+
+function textura(w: number, h: number, desenhar: (c: CanvasRenderingContext2D) => void) {
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+  if (ctx) desenhar(ctx);
+  return new THREE.CanvasTexture(cv);
+}
+
+/** manchas macias em alfa; emendam na horizontal para a textura correr sem costura */
+function texturaNevoa() {
+  const t = textura(512, 128, (c) => {
+    for (let i = 0; i < 55; i++) {
+      const r = 18 + Math.random() * 46;
+      const x = Math.random() * 512;
+      const y = Math.random() * 128;
+      for (const dx of [-512, 0, 512]) {
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, 'rgb(255 255 255 / 0.9)');
+        g.addColorStop(1, 'rgb(255 255 255 / 0)');
+        c.setTransform(1.8, 0, 0, 0.7, x + dx, y);
+        c.fillStyle = g;
+        c.fillRect(-r, -r, 2 * r, 2 * r);
+      }
+    }
+  });
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+
+/** esfuma a névoa em cima e embaixo */
+const texturaBorda = () =>
+  textura(1, 64, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 64);
+    g.addColorStop(0, '#000');
+    g.addColorStop(0.5, '#fff');
+    g.addColorStop(1, '#000');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 1, 64);
+  });
+
+/** Material do reflexo: grava cor × alfa direto no canvas (premultiplicado), sem blending. Assim o teste
+ *  de profundidade vale como em material opaco e as faces de dentro não vazam pelas da frente. */
+function materialReflexo(
+  original: THREE.MeshStandardMaterial,
+  uniforms: Record<'uChao' | 'uSome', THREE.IUniform<number>>,
+) {
+  const m = original.clone();
+  m.blending = THREE.NoBlending;
+  m.clippingPlanes = null;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uniforms);
+    s.vertexShader = s.vertexShader
+      .replace('void main() {', 'varying float vY;\nvoid main() {')
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nvY = (modelMatrix * vec4(transformed, 1.0)).y;',
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        'void main() {',
+        'varying float vY;\nuniform float uChao;\nuniform float uSome;\nvoid main() {',
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+        float fundo = (uChao - vY) / uSome;
+        if (fundo < 0.0 || fundo > 1.0) discard;
+        gl_FragColor *= 0.18 * (1.0 - fundo);`,
+      );
+  };
+  return m;
+}
 
 export async function criarCena(canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -45,17 +135,16 @@ export async function criarCena(canvas: HTMLCanvasElement) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const ambiente = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   cena.environment = ambiente;
-  cena.environmentIntensity = 0.35;
+  cena.environmentIntensity = 0.2;
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
   camera.position.z = DISTANCIA;
 
-  // chave branca suave de cima/direita, recorte magenta da esquerda, na lateral do caixão
-  const chave = new THREE.DirectionalLight(0xffffff, 1.3);
-  chave.position.set(3, 4, 5);
-  const recorte = new THREE.DirectionalLight(0xe0218a, 4);
-  recorte.position.set(-5, 4, 2);
-  cena.add(chave, recorte);
+  // chave branca-rosada de cima; os dois recortes magenta saem dos cones do vídeo, no alto e atrás
+  const chave = new THREE.DirectionalLight(0xffd6e6, 1.3);
+  chave.position.set(0.5, 6, 4);
+  const recortes = [-1, 1].map(() => new THREE.PointLight(0xe0218a, 9, 0, 0));
+  cena.add(chave, ...recortes);
 
   const draco = new DRACOLoader().setDecoderPath('/draco/');
   const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync('/media/caixao/caixao.glb');
@@ -64,11 +153,16 @@ export async function criarCena(canvas: HTMLCanvasElement) {
   const dobradica = modelo.getObjectByName('dobradica');
   if (!dobradica) throw new Error('caixao.glb sem o nó "dobradica"');
 
+  // os espinhos de baixo passam da base: o que fica sob o chão não aparece
+  const piso = new THREE.Plane(new THREE.Vector3(0, 1, 0));
+  renderer.localClippingEnabled = true;
+
   // o estanho e os espinhos refletem mais que a madeira
   modelo.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     const m = o.material as THREE.MeshStandardMaterial;
     m.envMapIntensity = m.name === 'metal' ? 2.2 : 0.6;
+    m.clippingPlanes = [piso];
   });
 
   // luz magenta dentro do corpo, que acende quando a tampa abre
@@ -82,6 +176,44 @@ export async function criarCena(canvas: HTMLCanvasElement) {
   pivo.add(modelo);
   cena.add(pivo);
 
+  // reflexo: cópia espelhada pela base, dentro do mesmo pivô (giro e posição vêm de graça)
+  const reflexo = modelo.clone(true);
+  reflexo.remove(...reflexo.children.filter((o) => o instanceof THREE.PointLight));
+  reflexo.scale.y = -1;
+  reflexo.position.y += 2 * BASE;
+  const chao = { uChao: { value: 0 }, uSome: { value: 1 } };
+  const espelhados = new Map<THREE.Material, THREE.Material>();
+  reflexo.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const m = o.material as THREE.MeshStandardMaterial;
+    const copia = espelhados.get(m) ?? materialReflexo(m, chao);
+    espelhados.set(m, copia);
+    o.material = copia;
+  });
+  const dobradicaReflexo = reflexo.getObjectByName('dobradica');
+  pivo.add(reflexo);
+
+  const ruido = texturaNevoa();
+  const borda = texturaBorda();
+  const nevoas = NEVOAS.map((n, i) => {
+    const map = ruido.clone();
+    map.offset.x = i * 0.37;
+    const s = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map,
+        alphaMap: borda,
+        color: 0xb9a0f0,
+        opacity: n.opacidade,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    s.renderOrder = 1 + i;
+    cena.add(s);
+    return { ...n, s, map, x0: map.offset.x };
+  });
+
   let largura = 1;
   let altura = 1;
   let trajeto = { ini: 0, fim: 0, y: 0, escala: 1 };
@@ -93,11 +225,28 @@ export async function criarCena(canvas: HTMLCanvasElement) {
     camera.aspect = largura / altura;
     camera.updateProjectionMatrix();
     // meia largura visível no plano do caixão
-    const meia = DISTANCIA * Math.tan(rad(FOV / 2)) * camera.aspect;
+    const meia = DISTANCIA * TAN * camera.aspect;
+    const { chao: alturaChao, escala } = largura < 900 ? PALCO_CELULAR : PALCO;
+    // a base pisa no chão do vídeo
+    const y = (1 - 2 * alturaChao) * DISTANCIA * TAN + (0.95 - BASE) * escala;
     trajeto =
       largura < 900
-        ? { ini: 0.45 * meia, fim: -0.3 * meia, y: 0.4, escala: 0.85 } // direita → centro-esquerda, texto embaixo
-        : { ini: 0.5 * meia, fim: -0.5 * meia, y: 0, escala: 1.3 };
+        ? { ini: 0.4 * meia, fim: -0.3 * meia, y, escala } // direita → centro-esquerda, texto embaixo
+        : { ini: 0.5 * meia, fim: -0.5 * meia, y, escala };
+    chao.uSome.value = 0.3 * ALTURA * escala;
+
+    // cones do vídeo: 25% e 75% da largura, no topo da tela, atrás do caixão
+    const z = -1.5;
+    const alto = (DISTANCIA - z) * TAN;
+    recortes.forEach((l, i) => l.position.set((i - 0.5) * alto * camera.aspect, alto, z));
+
+    for (const n of nevoas) {
+      const h = 2 * (DISTANCIA - n.z) * TAN;
+      n.s.scale.set(h * camera.aspect, h * n.h, 1);
+      n.s.position.set(0, h * (0.5 - alturaChao - n.dy), n.z);
+      // a mancha mantém o tamanho em qualquer tela: no celular aparece só um trecho da textura
+      n.map.repeat.x = camera.aspect / 1.78;
+    }
   }
   redimensionar();
 
@@ -113,7 +262,12 @@ export async function criarCena(canvas: HTMLCanvasElement) {
       // relativo ao olhar: fora do centro, a perspectiva mostraria outro ângulo do caixão
       pivo.rotation.y = rad(p.giro) + Math.atan2(-pivo.position.x, DISTANCIA);
       dobradica.rotation.y = rad(p.tampa); // positivo: a tampa abre para a frente/direita
+      if (dobradicaReflexo) dobradicaReflexo.rotation.y = dobradica.rotation.y;
+      chao.uChao.value = pivo.position.y + (BASE - 0.95) * trajeto.escala;
+      piso.constant = -chao.uChao.value;
       dentro.intensity = p.luz * 9;
+      const t = performance.now() / 1000;
+      for (const n of nevoas) n.map.offset.x = (n.x0 + t * n.deriva) % 1;
       renderer.render(cena, camera);
     },
     abertura(): Abertura {
@@ -126,7 +280,7 @@ export async function criarCena(canvas: HTMLCanvasElement) {
       return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
     },
     dispose() {
-      modelo.traverse((o) => {
+      pivo.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
         o.geometry.dispose();
         const m = o.material as THREE.MeshStandardMaterial;
@@ -134,6 +288,11 @@ export async function criarCena(canvas: HTMLCanvasElement) {
         m.normalMap?.dispose();
         m.dispose();
       });
+      for (const n of nevoas) {
+        n.map.dispose();
+        n.s.material.dispose();
+      }
+      borda.dispose();
       ambiente.dispose();
       pmrem.dispose();
       renderer.dispose();
