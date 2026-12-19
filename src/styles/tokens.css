@@ -21,10 +21,10 @@
   /* brilho magenta atrás das letras dos títulos */
   --glow-titulo: 0 0 40px rgba(224, 33, 138, 0.45), 0 0 120px rgba(224, 33, 138, 0.3);
 
-  /* fontes: display condensada nos títulos, Bodoni itálica só em impacto e citações */
-  --f-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  /* fontes oficiais (src/styles/fonts.css): Big Shoulders nos títulos, Bodoni Moda itálica em impacto e citações, Instrument Sans no texto (pesos 400–700) */
+  --f-display: 'Big Shoulders', 'Arial Narrow', sans-serif;
   --f-impacto: 'Bodoni Moda', Didot, Georgia, serif;
-  --f-texto: 'Manrope', system-ui, sans-serif;
+  --f-texto: 'Instrument Sans', system-ui, sans-serif;
 
   /* escala de espaços 14 · 26 · 60 · 76 · 154 */
   --e1: 14px;

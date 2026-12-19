@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import 'lenis/dist/lenis.css';
+import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/global.css';
 import { LanguageProvider } from './i18n/LanguageContext';

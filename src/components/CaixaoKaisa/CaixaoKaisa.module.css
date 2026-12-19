@@ -95,7 +95,6 @@
 }
 .texto h2 {
   font-size: clamp(2.75rem, 6vw, 6rem);
-  text-wrap: balance;
 }
 
 /* o título, sem o rótulo, é que fica no meio do caixão */

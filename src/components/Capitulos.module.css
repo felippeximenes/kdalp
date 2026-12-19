@@ -34,7 +34,7 @@
 }
 .nav a {
   display: block;
-  font: 800 0.7rem/1 var(--f-texto);
+  font: 700 0.7rem/1 var(--f-texto);
   letter-spacing: 0.1em;
   text-decoration: none;
   padding: 8px 10px 8px 14px;
