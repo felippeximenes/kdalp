@@ -214,6 +214,26 @@ blockquote {
     translate: none;
   }
 }
+/* botão redondo só com seta */
+.botao-seta {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(232, 220, 200, 0.3);
+  border-radius: 50%;
+  background: rgba(20, 10, 18, 0.6);
+  color: var(--marfim);
+  cursor: pointer;
+}
+.botao-seta:hover:not(:disabled) {
+  background: var(--magenta);
+  border-color: var(--magenta);
+}
+.botao-seta:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 /* vinheta nas imagens de tela cheia: escurece as bordas por cima da foto */
 .vinheta {
   position: relative;

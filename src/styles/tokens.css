@@ -18,6 +18,13 @@
   --vermelho-final: #e0102a;
   --negativo-azul: #3a4bd8;
   --negativo-rosa: #f2a6e0;
+  /* eras da linha do tempo */
+  --era-pop: #bfa2ff;
+  --era-pop-2: #2de2e6;
+  --era-more: #f2b84b;
+  --era-more-2: #36d6e7;
+  --era-fogo: var(--chama);
+  --era-fogo-2: var(--magenta);
 
   /* sombra com brilho magenta em vez de preto */
   --glow: 0 2px 50px rgba(224, 33, 138, 0.22);

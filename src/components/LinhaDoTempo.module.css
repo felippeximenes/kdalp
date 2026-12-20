@@ -1,0 +1,268 @@
+/* cada era redefine as duas cores; tudo aqui dentro herda */
+.tempo [data-era='pop'],
+.tempo[data-era='pop'] {
+  --era: var(--era-pop);
+  --era-2: var(--era-pop-2);
+}
+.tempo [data-era='more'],
+.tempo[data-era='more'] {
+  --era: var(--era-more);
+  --era-2: var(--era-more-2);
+}
+.tempo [data-era='fogo'],
+.tempo[data-era='fogo'] {
+  --era: var(--era-fogo);
+  --era-2: var(--era-fogo-2);
+}
+
+.tempo {
+  --margem: max(var(--gutter), (100vw - var(--larga)) / 2);
+  --item: min(82vw, 560px);
+  --passo: calc(var(--item) + 56px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* clip, não hidden: focar um marco fora da tela não pode rolar a seção de lado */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 5vh, 48px);
+  padding-block: clamp(72px, 8vw, 110px);
+}
+.fixa {
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  padding-block: clamp(56px, 9vh, 80px) clamp(32px, 7vh, 64px);
+}
+
+/* os três fundos empilhados; só o da era ativa aparece */
+.era {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.era[data-acesa='true'] {
+  opacity: 1;
+}
+.era video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.1);
+}
+.era::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* o véu do esboço, reforçado do lado do texto */
+  background: linear-gradient(90deg, rgba(10, 8, 24, 0.6), transparent 60%),
+    linear-gradient(var(--veu));
+}
+.era[data-era='pop'] {
+  --veu: rgba(14, 10, 40, 0.72), rgba(20, 10, 48, 0.55) 45%, rgba(10, 8, 30, 0.9);
+}
+.era[data-era='more'] {
+  --veu: rgba(18, 14, 40, 0.7), rgba(24, 30, 70, 0.5) 45%, rgba(12, 10, 32, 0.9);
+}
+.era[data-era='fogo'] {
+  --veu: rgba(20, 10, 18, 0.72), rgba(40, 8, 18, 0.5) 45%, rgba(20, 10, 18, 0.9);
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--e2);
+  padding-inline: var(--margem);
+}
+.topo > div:first-child > p:first-child {
+  color: var(--petala);
+}
+.topo h2 {
+  font-size: clamp(3.5rem, 6.2vw, 5.5rem);
+}
+.nomeEra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--e1);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--era);
+  transition: color 0.9s;
+}
+.nomeEra::before {
+  content: '';
+  width: 28px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+}
+.setas {
+  display: flex;
+  gap: 10px;
+}
+
+.trilho {
+  list-style: none;
+  display: flex;
+  gap: 56px;
+  margin: 0;
+  padding: 0 var(--margem);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--margem);
+  scrollbar-width: none;
+}
+.fixa .trilho {
+  overflow: visible;
+  width: max-content;
+  transition: translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.trilho li {
+  flex: 0 0 var(--item);
+  scroll-snap-align: start;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  transition:
+    opacity 0.6s,
+    filter 0.6s;
+}
+.proximo {
+  opacity: 0.4;
+  filter: blur(3px);
+}
+.longe {
+  opacity: 0.18;
+  filter: blur(6px);
+}
+.ano {
+  font: italic 500 clamp(6rem, min(10.5vw, 18vh), 9.375rem) / 0.85 var(--f-impacto);
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--era);
+}
+.data {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--era);
+}
+.trilho h3 {
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+  line-height: 0.92;
+  color: #fff;
+}
+.trilho li > p:last-child {
+  max-width: 26em;
+  font-size: 1.125rem;
+  color: var(--marfim);
+}
+
+/* linha de baixo: um ponto por marco */
+.linha {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-inline: var(--margem);
+}
+.linha::before,
+.progresso {
+  content: '';
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 21px;
+  height: 2px;
+  background: rgba(232, 220, 200, 0.16);
+}
+.progresso {
+  background: linear-gradient(90deg, var(--era-2), var(--era));
+  box-shadow: 0 0 18px var(--era);
+  transform-origin: 0 50%;
+  transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.linha button {
+  all: unset;
+  position: relative;
+  width: 44px;
+  height: 64px;
+  cursor: pointer;
+}
+.linha button:focus-visible {
+  outline: 2px solid var(--magenta);
+  outline-offset: 3px;
+}
+.linha button::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--noite);
+  border-radius: 50%;
+  outline: 2px solid var(--era);
+  background: var(--noite);
+  transition: background 0.3s;
+}
+.linha button[data-passou='true']::before {
+  background: var(--era);
+}
+.linha button span {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--areia);
+}
+.linha button[aria-current] span {
+  color: #fff;
+}
+
+@media (max-width: 899px) {
+  .setas {
+    display: none;
+  }
+  .trilho {
+    gap: 24px;
+  }
+  /* as datas das pontas não podem sair da tela */
+  .linha button:first-of-type span {
+    left: 12px;
+    translate: none;
+  }
+  .linha button:last-of-type span {
+    left: auto;
+    right: 12px;
+    translate: none;
+  }
+  /* sete datas não cabem: aparece só a do marco ativo */
+  .linha button:not([aria-current]) span {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .era,
+  .nomeEra,
+  .progresso,
+  .trilho li {
+    transition: none;
+  }
+}

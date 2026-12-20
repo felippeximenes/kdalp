@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 
-const QUERY = '(prefers-reduced-motion: reduce)';
-
-export function useReducedMotion() {
-  const [reduzido, setReduzido] = useState(() => matchMedia(QUERY).matches);
+/** acompanha uma media query */
+export function useMedia(query: string) {
+  const [casa, setCasa] = useState(() => matchMedia(query).matches);
 
   useEffect(() => {
-    const mq = matchMedia(QUERY);
-    const onChange = () => setReduzido(mq.matches);
+    const mq = matchMedia(query);
+    const onChange = () => setCasa(mq.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
-  }, []);
+  }, [query]);
 
-  return reduzido;
+  return casa;
 }
+
+export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');

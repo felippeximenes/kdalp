@@ -9,6 +9,7 @@ import { Manifesto } from './components/Manifesto';
 import { Mapa } from './components/Mapa/Mapa';
 import { AsQuatro } from './components/AsQuatro';
 import { Vozes } from './components/Vozes';
+import { LinhaDoTempo } from './components/LinhaDoTempo';
 import { Coracao } from './components/Coracao';
 import { AssistaClipe } from './components/AssistaClipe';
 import { Rodape } from './components/Rodape';
@@ -83,6 +84,7 @@ export function App() {
         <Troca reduzido={reduzido} />
         <AsQuatro reduzido={reduzido} />
         <Vozes />
+        <LinhaDoTempo reduzido={reduzido} />
         <Coracao reduzido={reduzido} />
         <AssistaClipe />
       </main>
