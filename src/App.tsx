@@ -11,6 +11,7 @@ import { AsQuatro } from './components/AsQuatro';
 import { Vozes } from './components/Vozes';
 import { LinhaDoTempo } from './components/LinhaDoTempo';
 import { OEp } from './components/OEp';
+import { Fas } from './components/Fas/Fas';
 import { Coracao } from './components/Coracao';
 import { AssistaClipe } from './components/AssistaClipe';
 import { Rodape } from './components/Rodape';
@@ -87,6 +88,7 @@ export function App() {
         <Vozes />
         <LinhaDoTempo reduzido={reduzido} />
         <OEp reduzido={reduzido} />
+        <Fas reduzido={reduzido} />
         <Coracao reduzido={reduzido} />
         <AssistaClipe />
       </main>
