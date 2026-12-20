@@ -13,7 +13,10 @@ export function AssistaClipe() {
     <section className={styles.assista} id="assista" aria-labelledby="assista-titulo">
       <header className="cabecalho">
         <p className="rotulo">{t.assista.rotulo}</p>
-        <h2 id="assista-titulo">{t.assista.titulo}</h2>
+        <h2 className="cromo" id="assista-titulo">
+          {t.assista.titulo}
+        </h2>
+        <p className={styles.apoio}>{t.assista.apoio}</p>
       </header>
       <div className={styles.player} data-revelar>
         {carregado ? (

@@ -6,27 +6,61 @@ export const en: Dicionario = {
   verNoClipe: 'See it in the video',
   carregando: 'Awakening',
   hero: {
-    rotulo: 'A fan project · Firestarter',
-    titulo: 'From funeral',
-    tituloEm: 'to wildfire',
-    subtitulo: 'The story of the four, told by fire',
-    dica: 'Scroll to awaken',
+    rotulo: 'Fan project · The 2026 comeback',
+    titulo: 'From the wake',
+    tituloEm: 'to the wildfire',
+    subtitulo: 'Six years on, Ahri, Evelynn, Akali and Kai’Sa return with FIRESTARTER.',
+    dica: 'Scroll to wake them',
   },
-  manifesto: {
-    rotulo: 'Manifesto',
-    titulo: 'The silence caught fire',
+  retorno: {
+    rotulo: 'The comeback',
+    titulo: 'Six years of silence',
     texto:
-      'They were laid to rest by candlelight, four coffins side by side. No one expected the silence to catch fire. They turned their own funeral into a show: chaos became rhythm, ashes became a crown, and a cold world was dyed red.',
-    palavrasChave: ['fire', 'chaos', 'crown'],
+      'Their last new song came out in 2020. In October 2026, the group returned with a video by Fortiche, the studio behind Arcane, and a new era: older, couture-sharp and smelling of smoke. The silence turned to fire, the pause became a premiere, and the wake became a runway.',
+    palavrasChave: ['fire', 'premiere', 'runway'],
+    numeros: [
+      { valor: '6 years', legenda: 'since the last new song' },
+      { valor: '9.2M', legenda: 'views in the first 24 hours' },
+      { valor: '4 tracks', legenda: 'on the FIRESTARTER EP' },
+      { valor: 'Oct 19, 2026', legenda: 'video premiere' },
+    ],
+  },
+  mapa: {
+    rotulo: 'Their world',
+    titulo: 'Before the stage,',
+    tituloEm: 'Runeterra',
+    texto:
+      'Outside K/DA, the four lead another life: they are League of Legends champions, each from a different corner of Runeterra.',
+    regioes: {
+      jonia: {
+        nome: 'Ionia',
+        quem: 'Ahri and Akali',
+        texto:
+          'Islands where spirit magic runs wild. One is a vastaya, part fox. The other was trained to keep the balance and chose to break it.',
+      },
+      shurima: {
+        nome: 'Shurima and the Void',
+        quem: 'Kai’Sa',
+        texto:
+          'Born in the Shurima desert. At ten, the ground opened and the Void took her. She came back years later, wearing it.',
+      },
+      sombra: {
+        nome: 'Everywhere',
+        quem: 'Evelynn',
+        texto:
+          'She has no homeland. Born from the pain of a war, she lives in the cracks of the world, where no one looks.',
+      },
+    },
+    marcas: { jonia: 'Ionia', shurima: 'Shurima' },
   },
   caixao: {
     titulo: 'From the coffin to the stage',
     descricao:
-      "A wooden coffin with iron spikes crosses the screen, opens, and Kai'Sa walks out onto the stage.",
+      'A wooden coffin with iron thorns crosses the screen, opens, and Kai’Sa walks out onto the stage.',
   },
   troca: {
     titulo: 'The flame changes hands',
-    descricao: 'Amid a ribbon of fire, Evelynn gives way to Ahri.',
+    descricao: 'Inside a ribbon of fire, Evelynn gives way to Ahri.',
     tocar: 'Play the scene',
   },
   quatro: {
@@ -34,96 +68,219 @@ export const en: Dicionario = {
     titulo: 'The four',
     personagens: {
       ahri: {
-        papel: 'The firestarter',
-        gancho: 'She woke up at her own funeral and decided the silence had gone on long enough.',
-        bio: 'She was the first to open her eyes. She leads without asking permission and turns any pile of ash into a stage.',
+        titulo: 'The Nine-Tailed Fox',
+        regiao: 'Ionia',
+        gancho: 'She lives on other people’s memories and spent her life looking for her own.',
+        historia:
+          'A vastaya raised among ice foxes, with no idea where she came from. She learned to feel what she takes, and chose to carry the guilt instead of forgetting it. In K/DA she is the leader, the first to open her eyes.',
         falas: [
           'They buried me with flowers. I brought the match.',
-          "I didn't come to ask for room. I came to light up the whole place.",
+          'I keep memories that aren’t mine. This one I made sure to live.',
         ],
+        noKda: 'The leader · voiced by MIYEON',
         retratoAlt:
           'Ahri in a frontal close-up, with a pink feline visor and whisker marks on her face',
       },
       evelynn: {
-        papel: 'The dark diva',
-        gancho: 'She was never afraid of the dark: that is where she learned to shine.',
-        bio: 'She stepped out of the coffin as if stepping out of a limo: cold, calculating and impossible to ignore.',
+        titulo: 'Agony’s Embrace',
+        regiao: 'No homeland',
+        gancho: 'Born from the pain of a war, she never lost the taste for it.',
+        historia:
+          'A demon who wears a human face the way others wear a gown. She lures her prey with promises and leaves them with nothing, one at a time. In K/DA she is the diva who sets the pose and the temperature of the stage.',
         falas: [
-          'Funeral or premiere? To me it was always the same night.',
-          'Whoever stares at me too long forgets to blink.',
+          'A wake or a premiere? To me it was always the same night.',
+          'Look at me too long and you forget to blink.',
         ],
+        noKda: 'The diva · voiced by Sophie Powers',
         retratoAlt:
-          'Evelynn in close-up, with purple glasses and platinum hair, under violet light',
+          'Evelynn in close-up, with golden eyes, red lipstick and a metal choker, lit by fire',
       },
       akali: {
-        papel: 'The rebel',
-        gancho: 'She turned down eternal rest, because resting was never her thing.',
-        bio: 'She brought the street into the mausoleum. Where the others burn slowly, she goes off all at once.',
+        titulo: 'The Rogue Assassin',
+        regiao: 'Ionia',
+        gancho: 'Raised to keep the balance, she chose to act instead.',
+        historia:
+          'She inherited her mother’s title, Fist of Shadow, in the Kinkou Order. Tired of waiting while Ionia suffered, she left and started fighting alone. In K/DA she is the rapper who breaks the beat on purpose.',
         falas: [
-          "Funeral etiquette? Never read it. Don't plan to.",
-          'If the floor shook, I was the one who stepped first.',
+          'Funeral etiquette? Never read it. Not planning to.',
+          'I walked out on a whole order. A coffin won’t hold me.',
         ],
+        noKda: 'The rapper · voiced by SOYEON',
         retratoAlt: 'Akali in a fur hat and mirrored pink visor, pink strands of hair in the wind',
       },
       kaisa: {
-        papel: 'The cosmic force',
-        gancho: 'She came back from a place where light has no name yet.',
-        bio: 'She crossed the void and brought back a glow that comes from within. She holds the rhythm when everything threatens to come apart.',
-        falas: [
-          'I spent too long among the stars to be afraid of a coffin.',
-          "My glow doesn't need a match.",
-        ],
-        retratoAlt: "Kai'Sa in close-up, with a pink visor and a choker of silver rings",
+        titulo: 'Daughter of the Void',
+        regiao: 'Shurima and the Void',
+        gancho: 'She survived alone in the dark. A coffin is just another way out.',
+        historia:
+          'Swallowed by the Void at ten, she climbed back out with living armor fused to her skin. She protects people who call her a monster. In K/DA she is the lead dancer who holds the rhythm when everything is about to fall apart.',
+        falas: ['I spent too long in the dark to fear a coffin.', 'My glow doesn’t need a match.'],
+        noKda: 'The lead dancer · voiced by Mimi Webb',
+        retratoAlt: 'Kai’Sa in close-up, with a pink visor and a choker of silver rings',
       },
     },
   },
-  capitulos: {
-    rotulo: 'The story',
-    titulo: 'In five chapters',
-    navRotulo: 'Chapters',
-    capitulo: 'Chapter',
-    itens: {
-      velorio: {
-        titulo: 'Funeral',
-        texto:
-          'Four coffins atop the stairs, a sea of candles and a wreath of lilies. The silence before the fire.',
-        imagemAlt:
-          'Four standing coffins at the top of a stone staircase, surrounded by hundreds of lit candles and a wreath of lilies',
-      },
-      ignicao: {
-        titulo: 'Ignition',
-        texto:
-          'Pink marble tears open and she walks out of an explosion shaped like wings. The dark world catches fire.',
-        imagemAlt: 'Ahri walks at the center of a pair of fiery wings, surrounded by flames',
-      },
-      cosmos: {
-        titulo: 'Cosmos',
-        texto:
-          'A hard cut and the whole palette shifts: glowing gold on violet, and the light comes from within her.',
-        imagemAlt: "Kai'Sa glows in orange neon in the violet cosmos, wrapped in ribbons of energy",
-      },
-      coroacao: {
-        titulo: 'Coronation',
-        texto: 'The four together under a rain of iridescent confetti. The burial became a party.',
-        imagemAlt: 'The four pose together under a rain of iridescent pink confetti',
-      },
-      fogoFinal: {
-        titulo: 'Final fire',
-        texto:
-          "Frame-by-frame cuts, everything in red, and a flash in negative. If you can't take the heat, get out.",
-        imagemAlt: 'The four in a group close-up, all in monochrome red',
-      },
+  vozes: {
+    rotulo: 'Who sings',
+    titulo: 'The voices',
+    tituloEm: 'behind them',
+    texto: 'Two voices have been with the group since the 2018 debut. Two just arrived.',
+    como: 'as',
+    desde: 'Since 2018',
+    estreia: 'New in 2026',
+    perfil: 'Official profile',
+    linhas: {
+      ahri: [
+        'Vocalist of the K-pop group i-dle, born in Incheon.',
+        'The voice of Ahri since POP/STARS, she made her solo debut in 2022 with the EP My.',
+      ],
+      akali: [
+        'Leader, rapper and main producer of i-dle, born in Seoul.',
+        'She broke through on rap TV shows in 2016. She also voices Akali in True Damage, another Riot virtual group.',
+      ],
+      evelynn: [
+        'Canadian hyperpop singer-songwriter.',
+        'She was already writing for K-pop, with credits for IVE, NMIXX and ILLIT, and designs her own looks.',
+      ],
+      kaisa: [
+        'English singer-songwriter from Canterbury.',
+        'She hit the UK top 10 with “Good Without” (2021) and opened Tate McRae’s 2022 North American tour.',
+      ],
     },
+    nota: 'In 2018, Evelynn and Kai’Sa were sung by Madison Beer and Jaira Burns.',
+  },
+  tempo: {
+    rotulo: 'The story so far',
+    titulo: 'From 2018',
+    tituloEm: 'to 2026',
+    eras: {
+      pop: 'Era POP/STARS',
+      more: 'Era ALL OUT · MORE',
+      fogo: 'Era FIRESTARTER',
+    },
+    anterior: 'Previous milestone',
+    proximo: 'Next milestone',
+    navRotulo: 'Milestones',
+    marcos: [
+      {
+        data: 'Nov 2018',
+        titulo: 'POP/STARS',
+        texto:
+          'A live augmented-reality debut at the Worlds opening in Incheon. The video hits 5 million views on day one.',
+      },
+      {
+        data: 'Aug 2020',
+        titulo: 'THE BADDEST',
+        texto: 'The first sign of life in two years.',
+      },
+      {
+        data: 'Nov 2020',
+        titulo: 'ALL OUT',
+        texto: 'The first EP: five tracks, “MORE” as the lead single and Seraphine as a guest.',
+      },
+      {
+        data: '2021',
+        titulo: 'The awards',
+        texto:
+          '“MORE” wins Best Original Song at the G.A.N.G. Awards, and the group takes home a Webby.',
+      },
+      {
+        data: '2022',
+        titulo: 'Platinum',
+        texto: 'POP/STARS is certified platinum in the US.',
+      },
+      {
+        data: 'Oct 2026',
+        titulo: 'FIRESTARTER',
+        texto:
+          'After a six-year break, the return: a Fortiche video, new voices and a four-track EP.',
+      },
+      {
+        data: 'Nov 2026',
+        titulo: 'Back on stage',
+        texto: 'The four return to the Worlds opening, eight years after their debut.',
+      },
+    ],
+  },
+  ep: {
+    rotulo: 'The record',
+    titulo: 'FIRESTARTER,',
+    tituloEm: 'the EP',
+    texto: 'Four tracks, released October 21, 2026.',
+    capaAlt: 'A moment from the video: the four on stage under a rain of confetti',
+    faixas: [
+      {
+        nome: 'FIRESTARTER',
+        quem: 'MIYEON, SOYEON, Sophie Powers and Mimi Webb',
+        nota: 'The title track, all four voices, with a Fortiche video.',
+      },
+      {
+        nome: 'WATCH ME',
+        quem: 'Sophie Powers and Mimi Webb',
+        nota: 'Evelynn and Kai’Sa on their own. A lyric video followed on October 23.',
+      },
+      {
+        nome: 'NEVER GOING BACK',
+        quem: 'MIYEON and SOYEON',
+        nota: 'Ahri and Akali, the two voices from 2018, together again.',
+      },
+      {
+        nome: 'GIRLS',
+        quem: 'with DJ Sona',
+        nota: 'Sophie Powers, Sorana and Royal & the Serpent, with DJ Sona. Video out November 5.',
+      },
+    ],
+    botao: 'Listen to the EP',
+    nota: 'Links to K/DA’s official profiles on music platforms.',
+  },
+  fas: {
+    rotulo: 'Made by fans',
+    titulo: 'The fire',
+    tituloEm: 'spread',
+    texto:
+      'Drawings, paintings and cosplay from people who didn’t wait for the next video to create. Every piece comes straight from its maker’s profile, credited.',
+    filtrarPersonagem: 'Filter by character',
+    filtrarTipo: 'Filter by type',
+    personagens: {
+      todas: 'All',
+      ahri: 'Ahri',
+      evelynn: 'Evelynn',
+      akali: 'Akali',
+      kaisa: 'Kai’Sa',
+      grupo: 'The group',
+      confirmar: 'To be confirmed',
+    },
+    tipos: { todos: 'All', arte: 'Art', cosplay: 'Cosplay', video: 'Video' },
+    ver: 'View post',
+    abrirPostagem: 'Open post by',
+    janela: 'Fan post',
+    fechar: 'Close',
+    anterior: 'Previous piece',
+    proxima: 'Next piece',
+    nota: 'Public Instagram post, embedded. All rights belong to its creator. If it’s yours and you’d rather it came down, let us know.',
+    abrirNo: 'Open on Instagram',
+    convite: {
+      titulo: 'Your work here',
+      texto:
+        'Made art or cosplay of the four? Send it with your handle and permission to publish. The credit is always yours.',
+      botao: 'Submit your work',
+    },
+    vazio: 'The gallery opens soon. The first pieces are on their way.',
   },
   coracao: { rotulo: 'Interlude', frase: 'Every fire starts with a spark.' },
   assista: {
     rotulo: 'Watch',
     titulo: 'The full video',
-    botao: 'Watch the video',
+    apoio: 'From the first match to the last flash, straight from the official channel.',
+    botao: 'Watch on YouTube',
   },
   rodape: {
     projeto: 'A free, non-commercial fan project.',
     clipeOficial: 'Official video',
+    creditos:
+      'Characters, music and video belong to Riot Games. Video animation by Fortiche. Fan works: credited on each piece.',
+    remocao: 'Made a piece shown here and want it taken down?',
+    contato: 'Get in touch.',
     imagemAlt: 'The four in a group close-up, all in monochrome red',
   },
 };

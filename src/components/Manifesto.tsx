@@ -10,7 +10,7 @@ export function Manifesto({ reduzido }: { reduzido: boolean }) {
   const { t, idioma } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const texto = useRef<HTMLParagraphElement>(null);
-  const chaves = t.manifesto.palavrasChave;
+  const chaves = t.retorno.palavrasChave;
 
   // palavras acendem com o scroll
   useGSAP(
@@ -34,10 +34,10 @@ export function Manifesto({ reduzido }: { reduzido: boolean }) {
 
   return (
     <section ref={secao} className={styles.manifesto} id="manifesto">
-      <p className={`rotulo ${styles.rotulo}`}>{t.manifesto.rotulo}</p>
-      <h2>{t.manifesto.titulo}</h2>
+      <p className={`rotulo ${styles.rotulo}`}>{t.retorno.rotulo}</p>
+      <h2 className="cromo">{t.retorno.titulo}</h2>
       <p ref={texto} className={styles.texto}>
-        {t.manifesto.texto.split(/\s+/).map((w, i) => (
+        {t.retorno.texto.split(/\s+/).map((w, i) => (
           <span key={`${idioma}-${i}`}>
             <span className={`${styles.w} ${chaves.includes(normalizar(w)) ? styles.kw : ''}`}>
               {w}

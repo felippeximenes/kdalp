@@ -31,7 +31,9 @@ export function AsQuatro({ reduzido }: { reduzido: boolean }) {
     <section ref={secao} className={styles.quatro} id="as-quatro" aria-labelledby="quatro-titulo">
       <header className="cabecalho">
         <p className="rotulo">{t.quatro.rotulo}</p>
-        <h2 id="quatro-titulo">{t.quatro.titulo}</h2>
+        <h2 className="cromo" id="quatro-titulo">
+          {t.quatro.titulo}
+        </h2>
       </header>
 
       {personagens.map((p, i) => {
@@ -60,16 +62,18 @@ export function AsQuatro({ reduzido }: { reduzido: boolean }) {
             </div>
             <div className={styles.info}>
               <p className="rotulo">
-                {String(i + 1).padStart(2, '0')} · {txt.papel}
+                {String(i + 1).padStart(2, '0')} · {txt.titulo}
               </p>
-              <h3>{p.nome}</h3>
+              <h3 className="cromo">{p.nome}</h3>
+              <p className={`rotulo ${styles.regiao}`}>{txt.regiao}</p>
               <p className={styles.gancho}>{txt.gancho}</p>
-              <p className={styles.bio}>{txt.bio}</p>
+              <p className={styles.bio}>{txt.historia}</p>
               {txt.falas.map((f) => (
                 <blockquote key={f} className={styles.fala}>
                   <p>{f}</p>
                 </blockquote>
               ))}
+              <p className={styles.noKda}>{txt.noKda}</p>
               <a
                 className="pilula"
                 href={linkClipe(p.momento)}

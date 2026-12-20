@@ -59,7 +59,7 @@ export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null 
   );
 
   return (
-    <section ref={secao} className={`vinheta ${styles.hero}`} id="inicio">
+    <section ref={secao} data-cobre className={`vinheta ${styles.hero}`} id="inicio">
       <video
         ref={video}
         className={styles.video}
@@ -72,8 +72,8 @@ export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null 
       <div className={styles.sombra} aria-hidden="true" />
       <p className={`rotulo ${styles.rotulo}`}>{t.hero.rotulo}</p>
       <div className={styles.titulo}>
-        <h1>
-          {t.hero.titulo} <em>{t.hero.tituloEm}</em>
+        <h1 className="cromo">
+          {t.hero.titulo} <em className="cromo-rosa">{t.hero.tituloEm}</em>
         </h1>
         <p>{t.hero.subtitulo}</p>
       </div>

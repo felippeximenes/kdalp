@@ -2,6 +2,10 @@
   padding-top: var(--e5);
 }
 
+.apoio {
+  margin-top: var(--e1);
+}
+
 /* vídeo em tela cheia, play no centro */
 .player {
   position: relative;
@@ -47,8 +51,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(
+  background: radial-gradient(
       ellipse min(560px, 80vw) min(320px, 34svh) at 50% 50%,
       rgba(20, 10, 18, 0.8),
       rgba(20, 10, 18, 0.4) 55%,

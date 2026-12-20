@@ -38,7 +38,7 @@ export const personagens: Personagem[] = [
   },
   {
     id: 'kaisa',
-    nome: "Kai'Sa",
+    nome: 'Kai’Sa',
     cores: { bg: '#2A0F5C', a1: '#8A3FFC', a2: '#FFD54A', fg: '#FFF6DA' },
     momento: 109,
   },

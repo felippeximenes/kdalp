@@ -47,9 +47,8 @@
 }
 
 .titulo {
-  font: 800 clamp(4.5rem, 19vw, 20rem) / 0.8 var(--f-display);
+  font: 800 clamp(4.5rem, 19vw, 20rem) / 0.9 var(--f-display);
   text-transform: uppercase;
-  text-shadow: var(--glow-titulo);
   justify-self: start;
   cursor: default;
 }
@@ -79,8 +78,8 @@
   font-size: 0.8rem;
 }
 .aviso {
-  max-width: 70ch;
-  opacity: 0.8;
+  max-width: 52ch;
+  opacity: 0.85;
 }
 
 @media (prefers-reduced-motion: reduce) {

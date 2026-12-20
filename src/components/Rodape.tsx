@@ -1,5 +1,6 @@
 import { useLanguage } from '../i18n/LanguageContext';
 import { linkClipe } from '../data/personagens';
+import { LINK_CONTATO, linkExterno } from '../data/links';
 import { ResponsiveImage } from './ResponsiveImage';
 import styles from './Rodape.module.css';
 
@@ -21,13 +22,17 @@ export function Rodape() {
         sizes="100vw"
         className={`${styles.fundo} ${styles.negativo}`}
       />
-      <p className={styles.titulo}>Firestarter</p>
+      <p className={`cromo ${styles.titulo}`}>Firestarter</p>
       <div className={styles.linha}>
         <p>
           {t.rodape.projeto}{' '}
           <a href={linkClipe()} target="_blank" rel="noopener noreferrer">
             {t.rodape.clipeOficial}
           </a>
+        </p>
+        <p className={styles.aviso}>
+          {t.rodape.creditos} {t.rodape.remocao}{' '}
+          <a {...linkExterno(LINK_CONTATO)}>{t.rodape.contato}</a>
         </p>
         {/* aviso obrigatório da Riot: fica em inglês nos dois idiomas */}
         <p className={styles.aviso}>

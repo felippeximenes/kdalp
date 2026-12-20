@@ -51,15 +51,70 @@ h3 {
   text-transform: uppercase;
   letter-spacing: 0;
 }
-/* glow magenta atrás dos títulos principais */
-h1,
-h2 {
-  text-shadow: var(--glow-titulo);
+
+/* títulos grandes em cromo. O gradiente se repete a cada linha (line-height .9) e uma segunda camada
+   passa o reflexo. A folga em cima e embaixo é para o fundo alcançar acentos e cedilha */
+.cromo {
+  --folga: 0.14em;
+  padding-block: var(--folga);
+  margin-block: calc(-1 * var(--folga));
+  line-height: 0.9;
+  color: transparent;
+  background:
+    linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 120% 0 /
+      300% 100% no-repeat,
+    linear-gradient(
+        #ffffff 0%,
+        #f1edf4 20%,
+        #cfc8d6 42%,
+        #b3abba 55%,
+        #e6dce5 70%,
+        #fbf4fa 80%,
+        #d3a8c3 90%,
+        #e0218a 97%,
+        #f6d3ea 100%
+      )
+      0 calc(var(--folga) + 0.02em) / 100% 0.9em repeat-y;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1px rgba(30, 6, 22, 0.55);
+  text-shadow: none;
+  filter: drop-shadow(0 2px 0 rgba(10, 2, 8, 0.7)) drop-shadow(0 0 28px rgba(224, 33, 138, 0.35));
+  animation: reflexo 7s ease-in-out infinite;
+}
+@keyframes reflexo {
+  0%,
+  55% {
+    background-position:
+      120% 0,
+      0 calc(var(--folga) + 0.02em);
+  }
+  100% {
+    background-position:
+      -20% 0,
+      0 calc(var(--folga) + 0.02em);
+  }
 }
 /* frase de impacto dentro de um título */
-h1 em {
-  font: italic 400 1em/1 var(--f-impacto);
+.cromo-rosa {
+  /* o itálico passa da própria caixa: folga lateral para o gradiente não cortar a letra */
+  padding-inline: 0.1em;
+  margin-inline: -0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  font: italic 500 1em/1 var(--f-impacto);
   text-transform: none;
+  color: transparent;
+  background: linear-gradient(#ffe3f2 0%, #ffb0d8 28%, #f04a9e 55%, #ff7ab8 80%, #ffd6ec 100%) 0
+    0.05em / 100% 1em repeat-y;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cromo {
+    animation: none;
+  }
 }
 
 /* sem palavra sozinha na última linha */

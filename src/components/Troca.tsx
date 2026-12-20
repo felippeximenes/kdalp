@@ -109,6 +109,7 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
   return (
     <section
       ref={secao}
+      data-cobre
       className={styles.troca}
       aria-labelledby="troca-titulo"
       aria-describedby="troca-descricao"
@@ -135,7 +136,9 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
       </div>
       <div className={styles.texto}>
         <p className="rotulo">1:02</p>
-        <h2 id="troca-titulo">{t.troca.titulo}</h2>
+        <h2 className="cromo" id="troca-titulo">
+          {t.troca.titulo}
+        </h2>
         {reduzido && (
           <button type="button" className={styles.tocar} onClick={tocar}>
             {t.troca.tocar}

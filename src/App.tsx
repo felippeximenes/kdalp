@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { Fumaca } from './components/Fumaca/Fumaca';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Manifesto } from './components/Manifesto';
 import { AsQuatro } from './components/AsQuatro';
-import { Capitulos } from './components/Capitulos';
 import { Coracao } from './components/Coracao';
 import { AssistaClipe } from './components/AssistaClipe';
 import { Rodape } from './components/Rodape';
@@ -67,6 +67,7 @@ export function App() {
           aoSair={() => setCarregando(false)}
         />
       )}
+      <Fumaca reduzido={reduzido} />
       <Header />
       <main>
         <Hero reduzido={reduzido} src={heroSrc} />
@@ -78,7 +79,6 @@ export function App() {
         {/* 1:02: Evelynn dá lugar a Ahri, logo antes do elenco (que abre com a Ahri) */}
         <Troca reduzido={reduzido} />
         <AsQuatro reduzido={reduzido} />
-        <Capitulos reduzido={reduzido} />
         <Coracao reduzido={reduzido} />
         <AssistaClipe />
       </main>

@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { scrubVideo } from '../../hooks/scrubVideo';
+import { WEBGL } from '../../hooks/webgl';
 import type { Cena, Pose } from './cena';
 import styles from './CaixaoKaisa.module.css';
 
@@ -15,14 +16,6 @@ const DURACAO = 3.58;
 const PALCO = matchMedia('(max-width: 899px)').matches
   ? '/media/caixao/palco-mobile.mp4'
   : '/media/caixao/palco.mp4';
-const WEBGL = (() => {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-})();
 
 const { clamp, interpolate: lerp } = gsap.utils;
 
@@ -221,6 +214,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
   return (
     <section
       ref={secao}
+      data-cobre
       className={styles.caixao}
       aria-labelledby="caixao-titulo"
       aria-describedby="caixao-descricao"
@@ -269,7 +263,9 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
       </div>
       <div className={styles.texto}>
         <p className="rotulo">0:50</p>
-        <h2 id="caixao-titulo">{t.caixao.titulo}</h2>
+        <h2 className="cromo" id="caixao-titulo">
+          {t.caixao.titulo}
+        </h2>
         {estatico && (
           <button type="button" className={styles.tocar} onClick={tocar}>
             {t.troca.tocar}

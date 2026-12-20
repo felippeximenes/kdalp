@@ -70,13 +70,11 @@
 /* nome gigante, invadindo o retrato */
 .info h3 {
   font-size: clamp(5rem, 14vw, 15rem);
-  line-height: 0.8;
-  margin: calc(var(--e1) - var(--e2)) 0 0 -16vw;
-  text-shadow: 0 0 60px color-mix(in srgb, var(--a1) 70%, transparent);
+  margin: calc(var(--e1) - var(--e2) - 0.14em) 0 -0.14em -16vw;
 }
 .direita .info h3 {
   justify-self: end;
-  margin: calc(var(--e1) - var(--e2)) -16vw 0 0;
+  margin: calc(var(--e1) - var(--e2) - 0.14em) -16vw -0.14em 0;
 }
 
 .gancho {
@@ -87,6 +85,11 @@
 .bio {
   max-width: 34em;
   opacity: 0.85;
+}
+
+.noKda {
+  font-weight: 600;
+  color: var(--a2);
 }
 
 /* as duas falas são o destaque da cena */
@@ -131,7 +134,7 @@
   .direita .info h3 {
     order: -1; /* o nome sobe sobre o pé do retrato, acima do rótulo */
     justify-self: start;
-    margin: -0.9em 0 0;
+    margin: -1.05em 0 -0.14em;
     font-size: clamp(4.5rem, 22vw, 7rem);
   }
 }
