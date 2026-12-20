@@ -214,6 +214,25 @@ blockquote {
     translate: none;
   }
 }
+/* botão cheio, em magenta */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 2px;
+  background: var(--magenta-fundo);
+  color: #fff;
+  font: 700 0.875rem/1.2 var(--f-texto);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.botao:hover {
+  box-shadow: var(--glow-forte);
+}
 /* botão redondo só com seta */
 .botao-seta {
   display: grid;

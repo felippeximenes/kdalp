@@ -1,0 +1,255 @@
+.ep {
+  display: grid;
+  grid-template-columns: minmax(0, 720fr) minmax(0, 520fr);
+  gap: 56px;
+  align-items: center;
+}
+
+/* capa, vinil e anel em proporção do palco de 720 × 640: encolhem juntos */
+.palco {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 720 / 640;
+  container-type: inline-size;
+}
+.anel {
+  position: absolute;
+  left: 19.2%;
+  top: 2.8%;
+  width: 83.9%;
+  overflow: clip; /* os cantos do quadrado que gira não podem alargar a página */
+}
+.anel svg {
+  display: block;
+  width: 100%;
+  animation: gira 28s linear infinite reverse;
+}
+.anel text {
+  font: 800 22px var(--f-display);
+  fill: var(--petala);
+  opacity: 0.7;
+}
+.disco {
+  position: absolute;
+  left: 29.2%;
+  top: 14%;
+  width: 63.9%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+      from 30deg,
+      transparent 0deg,
+      rgba(247, 182, 200, 0.32) 30deg,
+      transparent 70deg,
+      transparent 210deg,
+      rgba(247, 182, 200, 0.22) 240deg,
+      transparent 280deg
+    ),
+    repeating-radial-gradient(circle, #170c15 0 2px, #2e1a29 2px 4px);
+  box-shadow:
+    0 0 0 2px rgba(224, 33, 138, 0.45),
+    0 0 60px rgba(224, 33, 138, 0.25),
+    0 10px 80px rgba(0, 0, 0, 0.6);
+  animation: gira 6s linear infinite;
+}
+.disco img {
+  display: block;
+  width: 20.8cqw;
+  height: 20.8cqw;
+  object-fit: cover;
+  border: 6px solid var(--noite);
+  border-radius: 50%;
+}
+.disco::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--noite);
+}
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.capa {
+  position: absolute;
+  left: 0;
+  top: 11%;
+  width: 69.4%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow:
+    0 4px 90px rgba(224, 33, 138, 0.35),
+    20px 0 60px rgba(0, 0, 0, 0.6);
+}
+.capa video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.capa::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 45%, rgba(20, 10, 18, 0.9));
+}
+.capa p {
+  position: absolute;
+  z-index: 1;
+  inset: auto 5.6% 4.8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.capa p span {
+  font: 800 max(2rem, 8.4cqw) / 0.9 var(--f-display);
+  text-transform: uppercase;
+}
+.capa small {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--petala);
+}
+
+.info {
+  display: grid;
+  gap: var(--e2);
+}
+.info h2 {
+  font-size: clamp(3.25rem, 5.3vw, 4.75rem);
+}
+.info header > p:last-child {
+  margin-top: var(--e1);
+  font-size: 1.125rem;
+  color: var(--areia);
+}
+
+.faixas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--fio);
+}
+.faixas li {
+  border-bottom: 1px solid var(--fio);
+}
+.faixas button {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 24px;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 8px;
+  color: var(--areia);
+}
+.faixas button:hover {
+  background: rgba(224, 33, 138, 0.06);
+}
+.faixas button:focus-visible {
+  outline: 2px solid var(--magenta);
+  outline-offset: 3px;
+}
+.numero {
+  font: italic 400 1.75rem/1 var(--f-impacto);
+  color: var(--areia-escura);
+}
+.faixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.nome {
+  font: 800 1.875rem/1 var(--f-display);
+  text-transform: uppercase;
+}
+.faixas [aria-pressed='true'] .numero {
+  color: var(--magenta);
+}
+.faixas [aria-pressed='true'] .nome {
+  color: #fff;
+}
+.quem {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--petala);
+}
+.notaFaixa {
+  flex-basis: 100%;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.equalizador {
+  display: flex;
+  gap: 3px;
+}
+.equalizador span {
+  width: 3px;
+  height: 14px;
+  background: var(--magenta);
+  transform-origin: bottom;
+  animation: equaliza 0.9s ease-in-out infinite;
+}
+.equalizador span:nth-child(2) {
+  animation-delay: -0.7s;
+}
+.equalizador span:nth-child(3) {
+  animation-delay: -0.45s;
+}
+@keyframes equaliza {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.ouvir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) 24px;
+}
+.ouvir p {
+  flex: 1 1 200px;
+  max-width: 300px;
+  font-size: 0.8125rem;
+  color: var(--areia);
+}
+
+/* celular: capa em cima, vinil menor, lista embaixo */
+@media (max-width: 899px) {
+  .ep {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .palco {
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anel svg,
+  .disco,
+  .equalizador span {
+    animation: none;
+  }
+}
