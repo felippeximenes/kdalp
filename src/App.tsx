@@ -6,6 +6,7 @@ import { Fumaca } from './components/Fumaca/Fumaca';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Manifesto } from './components/Manifesto';
+import { Mapa } from './components/Mapa/Mapa';
 import { AsQuatro } from './components/AsQuatro';
 import { Coracao } from './components/Coracao';
 import { AssistaClipe } from './components/AssistaClipe';
@@ -72,6 +73,7 @@ export function App() {
       <main>
         <Hero reduzido={reduzido} src={heroSrc} />
         <Manifesto reduzido={reduzido} />
+        <Mapa reduzido={reduzido} />
         {/* 0:50: o manifesto fala dos caixões; daqui a Kai'Sa sai do dela para o palco */}
         <CaixaoKaisa reduzido={reduzido} />
         {/* 1:11.25: asas de fogo */}

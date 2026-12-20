@@ -11,6 +11,9 @@
   --petala: #f7b6c8;
   --violeta: #8a3ffc;
   --cromo: #c9ced6;
+  --areia: #cfc2ae; /* texto de apoio */
+  --areia-escura: #a99a86; /* notas e legendas */
+  --fio: rgba(232, 220, 200, 0.18); /* linhas finas */
   --vermelho-final: #e0102a;
   --negativo-azul: #3a4bd8;
   --negativo-rosa: #f2a6e0;
@@ -35,5 +38,6 @@
 
   --gutter: clamp(16px, 4vw, 64px);
   --coluna: 1100px;
+  --larga: 1296px;
   --titulo-secao: clamp(3.5rem, 9vw, 8.5rem);
 }

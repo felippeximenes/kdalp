@@ -150,6 +150,31 @@ blockquote {
 .cabecalho h2 {
   font-size: var(--titulo-secao);
 }
+/* seções de coluna larga, transparentes: a fumaça de fundo aparece */
+.secao {
+  width: min(var(--larga), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  padding-block: clamp(72px, 8vw, 110px);
+}
+.secao .rotulo {
+  color: var(--petala);
+}
+/* título de um lado, texto de apoio do outro */
+.secao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--e2) 48px;
+}
+.secao-topo h2 {
+  font-size: clamp(3.5rem, 6.2vw, 5.5rem);
+}
+.secao-topo > p {
+  max-width: 26em;
+  font-size: 1.125rem;
+  color: var(--areia);
+}
 .pilula {
   display: inline-flex;
   align-items: center;
