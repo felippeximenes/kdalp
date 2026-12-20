@@ -8,6 +8,7 @@ import { Hero } from './components/Hero';
 import { Manifesto } from './components/Manifesto';
 import { Mapa } from './components/Mapa/Mapa';
 import { AsQuatro } from './components/AsQuatro';
+import { Vozes } from './components/Vozes';
 import { Coracao } from './components/Coracao';
 import { AssistaClipe } from './components/AssistaClipe';
 import { Rodape } from './components/Rodape';
@@ -81,6 +82,7 @@ export function App() {
         {/* 1:02: Evelynn dá lugar a Ahri, logo antes do elenco (que abre com a Ahri) */}
         <Troca reduzido={reduzido} />
         <AsQuatro reduzido={reduzido} />
+        <Vozes />
         <Coracao reduzido={reduzido} />
         <AssistaClipe />
       </main>

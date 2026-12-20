@@ -131,11 +131,11 @@ export const en: Dicionario = {
     perfil: 'Official profile',
     linhas: {
       ahri: [
-        'Vocalist of the K-pop group i-dle, born in Incheon.',
+        'Vocalist of the K-pop group i\u2060-\u2060dle, born in Incheon.',
         'The voice of Ahri since POP/STARS, she made her solo debut in 2022 with the EP My.',
       ],
       akali: [
-        'Leader, rapper and main producer of i-dle, born in Seoul.',
+        'Leader, rapper and main producer of i\u2060-\u2060dle, born in Seoul.',
         'She broke through on rap TV shows in 2016. She also voices Akali in True Damage, another Riot virtual group.',
       ],
       evelynn: [

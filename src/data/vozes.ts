@@ -1,0 +1,18 @@
+import type { PersonagemId } from './personagens';
+
+export interface Voz {
+  nome: string;
+  /** personagem que ela canta; também o nome da faixa em public/media/vozes */
+  personagem: PersonagemId;
+  foto: string;
+  desde2018: boolean;
+  /** TODO: preencher com o endereço do perfil oficial (vazio = link desativado) */
+  perfil: string;
+}
+
+export const vozes: Voz[] = [
+  { nome: 'MIYEON', personagem: 'ahri', foto: 'miyeon', desde2018: true, perfil: '' },
+  { nome: 'SOYEON', personagem: 'akali', foto: 'soyeon', desde2018: true, perfil: '' },
+  { nome: 'Sophie Powers', personagem: 'evelynn', foto: 'sophie', desde2018: false, perfil: '' },
+  { nome: 'Mimi Webb', personagem: 'kaisa', foto: 'mimi', desde2018: false, perfil: '' },
+];
