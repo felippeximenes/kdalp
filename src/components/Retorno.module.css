@@ -1,0 +1,77 @@
+/* bloco de história: coluna de texto, parágrafo grande em rosa-pétala */
+.retorno {
+  width: min(var(--coluna), 100% - 2 * var(--gutter));
+  margin: 0 auto;
+  padding-block: var(--e5);
+}
+.retorno h2 {
+  font-size: var(--titulo-secao);
+  margin-bottom: var(--e3);
+}
+
+.rotulo {
+  color: var(--petala);
+}
+
+.texto {
+  max-width: 30ch;
+  font: 500 clamp(1.75rem, 3.4vw, 3rem) / 1.3 var(--f-texto);
+  letter-spacing: -0.015em;
+  color: var(--petala);
+}
+
+.w {
+  opacity: 0.35;
+}
+.kw {
+  font: italic 400 1.08em/1 var(--f-impacto);
+}
+.aceso {
+  opacity: 1;
+}
+.kw.aceso {
+  color: var(--magenta);
+  text-shadow: 0 0 24px rgba(224, 33, 138, 0.6);
+}
+
+/* quatro números em linha (dois por linha no celular) */
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: var(--e2);
+  margin-top: var(--e4);
+  padding-top: var(--e2);
+  border-top: 1px solid var(--fio);
+}
+.numeros div {
+  display: flex;
+  flex-direction: column-reverse; /* o número em cima, a legenda (dt) embaixo */
+  justify-content: flex-end;
+  gap: 8px;
+}
+.numeros dd {
+  font: 800 clamp(2.25rem, 4.4vw, 3.75rem) / 0.95 var(--f-display);
+  text-transform: uppercase;
+  color: #fff;
+}
+.numeros dt {
+  max-width: 16em;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--areia);
+}
+@media (max-width: 899px) {
+  .numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w {
+    opacity: 1;
+  }
+  .kw {
+    color: var(--magenta);
+  }
+}

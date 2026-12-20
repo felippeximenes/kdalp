@@ -16,19 +16,20 @@ export const linkClipe = (segundos?: number) =>
 
 export const tempo = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
+/** na ordem da página */
 export const personagens: Personagem[] = [
+  {
+    id: 'evelynn',
+    nome: 'Evelynn',
+    cores: { bg: '#2B1838', a1: '#E0218A', a2: '#B9A3E3', fg: '#F4EEF8' },
+    momento: 50,
+  },
   {
     id: 'ahri',
     nome: 'Ahri',
     cores: { bg: '#14070A', a1: '#B3122E', a2: '#FFC94A', fg: '#E8DCC8' },
     momento: 71,
     foco: '0%', // orelhas encostam no topo do quadro
-  },
-  {
-    id: 'evelynn',
-    nome: 'Evelynn',
-    cores: { bg: '#2B1838', a1: '#E0218A', a2: '#B9A3E3', fg: '#F4EEF8' },
-    momento: 50,
   },
   {
     id: 'akali',

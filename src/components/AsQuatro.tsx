@@ -1,9 +1,11 @@
-import { useRef, type CSSProperties } from 'react';
+import { Fragment, useRef, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { linkClipe, personagens, tempo } from '../data/personagens';
+import { CaixaoKaisa } from './CaixaoKaisa/CaixaoKaisa';
 import { ResponsiveImage } from './ResponsiveImage';
+import { Troca } from './Troca';
 import styles from './AsQuatro.module.css';
 
 export function AsQuatro({ reduzido }: { reduzido: boolean }) {
@@ -29,7 +31,7 @@ export function AsQuatro({ reduzido }: { reduzido: boolean }) {
 
   return (
     <section ref={secao} className={styles.quatro} id="as-quatro" aria-labelledby="quatro-titulo">
-      <header className="cabecalho">
+      <header className={`cabecalho emenda-base ${styles.cabeca}`}>
         <p className="rotulo">{t.quatro.rotulo}</p>
         <h2 className="cromo" id="quatro-titulo">
           {t.quatro.titulo}
@@ -46,44 +48,46 @@ export function AsQuatro({ reduzido }: { reduzido: boolean }) {
           '--foco': p.foco,
         } as CSSProperties;
         return (
-          <article
-            key={p.id}
-            className={`${styles.ficha} ${i % 2 ? styles.direita : ''}`}
-            style={cores}
-          >
-            <div className={styles.retrato}>
-              <ResponsiveImage
-                nome={`retrato-${p.id}`}
-                formato="retrato"
-                alt={txt.retratoAlt}
-                sizes="(min-width: 900px) 55vw, 100vw"
-                loading="eager"
-              />
-            </div>
-            <div className={styles.info}>
-              <p className="rotulo">
-                {String(i + 1).padStart(2, '0')} · {txt.titulo}
-              </p>
-              <h3 className="cromo">{p.nome}</h3>
-              <p className={`rotulo ${styles.regiao}`}>{txt.regiao}</p>
-              <p className={styles.gancho}>{txt.gancho}</p>
-              <p className={styles.bio}>{txt.historia}</p>
-              {txt.falas.map((f) => (
-                <blockquote key={f} className={styles.fala}>
-                  <p>{f}</p>
-                </blockquote>
-              ))}
-              <p className={styles.noKda}>{txt.noKda}</p>
-              <a
-                className="pilula"
-                href={linkClipe(p.momento)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.verNoClipe} · {tempo(p.momento)}
-              </a>
-            </div>
-          </article>
+          <Fragment key={p.id}>
+            {/* 1:02: a chama passa da Evelynn para a Ahri */}
+            {p.id === 'ahri' && <Troca reduzido={reduzido} />}
+            {/* 0:50: o caixão se abre e revela a Kai’Sa */}
+            {p.id === 'kaisa' && <CaixaoKaisa reduzido={reduzido} />}
+            <article className={`${styles.ficha} ${i % 2 ? styles.direita : ''}`} style={cores}>
+              <div className={styles.retrato}>
+                <ResponsiveImage
+                  nome={`retrato-${p.id}`}
+                  formato="retrato"
+                  alt={txt.retratoAlt}
+                  sizes="(min-width: 900px) 55vw, 100vw"
+                  loading="eager"
+                />
+              </div>
+              <div className={styles.info}>
+                <p className="rotulo">
+                  {String(i + 1).padStart(2, '0')} · {txt.titulo}
+                </p>
+                <h3 className="cromo">{p.nome}</h3>
+                <p className={`rotulo ${styles.regiao}`}>{txt.regiao}</p>
+                <p className={styles.gancho}>{txt.gancho}</p>
+                <p className={styles.bio}>{txt.historia}</p>
+                {txt.falas.map((f) => (
+                  <blockquote key={f} className={styles.fala}>
+                    <p>{f}</p>
+                  </blockquote>
+                ))}
+                <p className={styles.noKda}>{txt.noKda}</p>
+                <a
+                  className="pilula"
+                  href={linkClipe(p.momento)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t.verNoClipe} · {tempo(p.momento)}
+                </a>
+              </div>
+            </article>
+          </Fragment>
         );
       })}
     </section>

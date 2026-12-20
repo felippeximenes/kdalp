@@ -44,6 +44,7 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.9s ease;
+  mask-image: linear-gradient(transparent, #000 14%, #000 88%, transparent);
 }
 .era[data-acesa='true'] {
   opacity: 1;

@@ -2,11 +2,11 @@ import { useRef } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
-import styles from './Manifesto.module.css';
+import styles from './Retorno.module.css';
 
 const normalizar = (w: string) => w.toLowerCase().replace(/[^\p{L}]/gu, '');
 
-export function Manifesto({ reduzido }: { reduzido: boolean }) {
+export function Retorno({ reduzido }: { reduzido: boolean }) {
   const { t, idioma } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const texto = useRef<HTMLParagraphElement>(null);
@@ -33,9 +33,16 @@ export function Manifesto({ reduzido }: { reduzido: boolean }) {
   );
 
   return (
-    <section ref={secao} className={styles.manifesto} id="manifesto">
+    <section
+      ref={secao}
+      className={`emenda-topo ${styles.retorno}`}
+      id="retorno"
+      aria-labelledby="retorno-titulo"
+    >
       <p className={`rotulo ${styles.rotulo}`}>{t.retorno.rotulo}</p>
-      <h2 className="cromo">{t.retorno.titulo}</h2>
+      <h2 className="cromo" id="retorno-titulo" data-revelar>
+        {t.retorno.titulo}
+      </h2>
       <p ref={texto} className={styles.texto}>
         {t.retorno.texto.split(/\s+/).map((w, i) => (
           <span key={`${idioma}-${i}`}>
@@ -45,6 +52,14 @@ export function Manifesto({ reduzido }: { reduzido: boolean }) {
           </span>
         ))}
       </p>
+      <dl className={styles.numeros}>
+        {t.retorno.numeros.map((n) => (
+          <div key={n.valor}>
+            <dt>{n.legenda}</dt>
+            <dd>{n.valor}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

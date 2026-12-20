@@ -10,8 +10,12 @@ export function AssistaClipe() {
   const [carregado, setCarregado] = useState(false); // o YouTube só carrega no clique
 
   return (
-    <section className={styles.assista} id="assista" aria-labelledby="assista-titulo">
-      <header className="cabecalho">
+    <section
+      className={`emenda-topo ${styles.assista}`}
+      id="assista"
+      aria-labelledby="assista-titulo"
+    >
+      <header className={`cabecalho emenda-base ${styles.cabeca}`}>
         <p className="rotulo">{t.assista.rotulo}</p>
         <h2 className="cromo" id="assista-titulo">
           {t.assista.titulo}

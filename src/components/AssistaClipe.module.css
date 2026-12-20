@@ -2,6 +2,11 @@
   padding-top: var(--e5);
 }
 
+/* a emenda precisa encostar no vídeo */
+.assista .cabeca {
+  margin-bottom: 0;
+  padding-bottom: var(--e4);
+}
 .apoio {
   margin-top: var(--e1);
 }

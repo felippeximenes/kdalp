@@ -5,7 +5,7 @@ import { useGSAP } from '@gsap/react';
 import { Fumaca } from './components/Fumaca/Fumaca';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { Manifesto } from './components/Manifesto';
+import { Retorno } from './components/Retorno';
 import { Mapa } from './components/Mapa/Mapa';
 import { AsQuatro } from './components/AsQuatro';
 import { Vozes } from './components/Vozes';
@@ -15,9 +15,6 @@ import { Fas } from './components/Fas/Fas';
 import { Coracao } from './components/Coracao';
 import { AssistaClipe } from './components/AssistaClipe';
 import { Rodape } from './components/Rodape';
-import { Respiro } from './components/Respiro';
-import { Troca } from './components/Troca';
-import { CaixaoKaisa } from './components/CaixaoKaisa/CaixaoKaisa';
 import { Preloader } from './components/Preloader/Preloader';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -40,7 +37,7 @@ export function App() {
   useGSAP(
     () => {
       if (reduzido) return;
-      gsap.utils.toArray<HTMLElement>('.cabecalho, #manifesto h2, [data-revelar]').forEach((el) =>
+      gsap.utils.toArray<HTMLElement>('.cabecalho, [data-revelar]').forEach((el) =>
         gsap.fromTo(
           el,
           { clipPath: 'inset(100% -10% -20% -10%)', y: 40 },
@@ -76,14 +73,8 @@ export function App() {
       <Header />
       <main>
         <Hero reduzido={reduzido} src={heroSrc} />
-        <Manifesto reduzido={reduzido} />
+        <Retorno reduzido={reduzido} />
         <Mapa reduzido={reduzido} />
-        {/* 0:50: o manifesto fala dos caixões; daqui a Kai'Sa sai do dela para o palco */}
-        <CaixaoKaisa reduzido={reduzido} />
-        {/* 1:11.25: asas de fogo */}
-        <Respiro nome="cap2-ignicao" reduzido={reduzido} />
-        {/* 1:02: Evelynn dá lugar a Ahri, logo antes do elenco (que abre com a Ahri) */}
-        <Troca reduzido={reduzido} />
         <AsQuatro reduzido={reduzido} />
         <Vozes />
         <LinhaDoTempo reduzido={reduzido} />

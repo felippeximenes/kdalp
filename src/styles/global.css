@@ -34,6 +34,11 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* o que gira ou sangra para fora das seções não pode alargar a página */
+main {
+  overflow-x: clip;
+}
+
 a {
   color: inherit;
 }
@@ -158,6 +163,30 @@ blockquote {
 }
 .secao .rotulo {
   color: var(--petala);
+}
+/* emenda entre a fumaça e uma seção opaca vizinha: o escuro dela se desfaz na fumaça */
+.emenda-topo,
+.emenda-base {
+  position: relative;
+}
+.emenda-topo::before,
+.emenda-base::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  width: 100vw;
+  height: 200px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.emenda-topo::before {
+  top: 0;
+  background: linear-gradient(var(--noite), transparent);
+}
+.emenda-base::after {
+  bottom: 0;
+  background: linear-gradient(transparent, var(--noite));
 }
 /* título de um lado, texto de apoio do outro */
 .secao-topo {

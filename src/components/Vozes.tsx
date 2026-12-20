@@ -8,7 +8,7 @@ import styles from './Vozes.module.css';
 export function Vozes() {
   const { t } = useLanguage();
   return (
-    <section className="secao" id="vozes" aria-labelledby="vozes-titulo">
+    <section className="secao emenda-topo" id="vozes" aria-labelledby="vozes-titulo">
       <header className="secao-topo" data-revelar>
         <div>
           <p className="rotulo">{t.vozes.rotulo}</p>

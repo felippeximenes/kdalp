@@ -2,6 +2,12 @@
   padding-top: var(--e5);
 }
 
+/* a emenda precisa encostar na primeira ficha */
+.quatro .cabeca {
+  margin-bottom: 0;
+  padding-bottom: var(--e4);
+}
+
 /* cada personagem é uma cena de tela cheia: retrato sangrando de um lado, texto do outro */
 .ficha {
   --lado: 22%; /* centro da luz, do lado do retrato */
