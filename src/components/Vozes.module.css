@@ -1,210 +1,280 @@
-.grade {
+.vozes {
+  --letra: clamp(4.5rem, 14vw, 15rem);
+}
+
+/* número da página, vazado, atrás de tudo */
+.numero {
+  position: absolute;
+  z-index: -1;
+  top: 40px;
+  right: 0;
+  font: 800 clamp(11rem, 29vw, 32rem) / 0.8 var(--f-display);
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(247, 182, 200, 0.3);
+}
+/* rótulo na margem, de baixo para cima */
+.lateral {
+  position: absolute;
+  right: calc(100% + 14px);
+  top: calc(var(--e5) / 2);
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--petala);
+}
+
+/* título na linha de cima; embaixo, a introdução à esquerda e o itálico deslocado para a direita */
+.topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.topo > * {
+  grid-area: 1 / 1;
+}
+.topo > :global(.rotulo) {
+  display: none; /* repete o rótulo da margem; volta no celular */
+}
+.topo h2 {
+  font-size: var(--letra);
+}
+.topo h2 em {
+  display: block;
+  width: fit-content;
+  margin: -0.12em 0 -0.2em 26vw;
+  padding-bottom: 0.2em; /* o rosa alcança a perna do p */
+  font-size: 0.55em;
+}
+.intro {
+  align-self: start;
+  width: 21vw;
+  max-width: 340px;
+  margin-top: calc(var(--letra) * 0.9 + 40px);
+  padding-top: 14px;
+  border-top: 1px solid var(--fio);
+  font-size: var(--corpo);
+}
+
+/* cada voz ocupa uma coluna: foto na primeira linha, bio na segunda */
+.colagem {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-  margin-block: clamp(32px, 3.4vw, 44px);
+  margin-block: var(--e3);
 }
-
-.cartao {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--painel);
-  border: 1px solid rgba(232, 220, 200, 0.12);
-  border-radius: 4px;
-  transition:
-    border-color 0.3s,
-    box-shadow 0.3s,
-    translate 0.3s;
+.voz {
+  display: contents;
 }
-.cartao img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(1) brightness(0.62) contrast(1.05);
-  transition:
-    filter 0.45s,
-    scale 0.6s;
-}
-
-/* só o cartão em foco tem cor; sem nenhum, o primeiro */
-.cartao:hover,
-.cartao:focus-within,
-.grade:not(:hover, :focus-within) .cartao:first-child {
-  border-color: rgba(224, 33, 138, 0.65);
-  box-shadow: 0 4px 60px rgba(224, 33, 138, 0.3);
-  translate: 0 -6px;
-}
-.cartao:hover img,
-.cartao:focus-within img,
-.grade:not(:hover, :focus-within) .cartao:first-child img {
-  filter: none;
-}
-.cartao:hover .foto img,
-.cartao:focus-within .foto img,
-.grade:not(:hover, :focus-within) .cartao:first-child .foto img {
-  scale: 1.04;
-}
-.cartao:hover .faixa,
-.cartao:focus-within .faixa,
-.grade:not(:hover, :focus-within) .cartao:first-child .faixa {
-  border-color: var(--magenta);
-}
-
+/* sem z-index em repouso: etiqueta e selo ficam por cima das fotos vizinhas */
 .foto {
   position: relative;
-  height: 310px;
-  overflow: hidden;
+  grid-row: 1;
+  align-self: start;
+  justify-self: center;
+  width: var(--largura);
+  margin-top: var(--desce);
+  outline: none; /* o foco aparece na moldura */
 }
-.foto img {
+.voz:nth-child(1) {
+  --giro: -3deg;
+  --largura: 102%;
+  --desce: 4.5vw;
+}
+.voz:nth-child(2) {
+  --giro: 2deg;
+  --largura: 116%;
+  --desce: 0px;
+}
+.voz:nth-child(3) {
+  --giro: -1.5deg;
+  --largura: 103%;
+  --desce: 6vw;
+}
+.voz:nth-child(4) {
+  --giro: 3deg;
+  --largura: 98%;
+  --desce: 2vw;
+}
+.foto img:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
   object-position: center 15%;
+  border: 6px solid var(--marfim);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  rotate: var(--giro);
+  transition:
+    rotate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.4s;
 }
-.foto::after {
-  content: '';
+.etiqueta {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 35%, transparent, rgba(20, 10, 18, 0.3) 80%);
+  z-index: 1;
+  left: -10px;
+  top: 24px;
+  padding: 6px 12px;
+  rotate: -6deg;
+  background: var(--petala);
+  color: var(--noite);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.nova {
+  background: var(--ouro);
 }
 .selo {
   position: absolute;
   z-index: 1;
-  top: 14px;
-  left: 14px;
-  padding: 6px 10px;
-  background: rgba(20, 10, 18, 0.82);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--petala);
-}
-.nova {
-  color: var(--ouro);
+  right: -14px;
+  bottom: -26px;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  object-position: 62% center;
+  border: 4px solid var(--magenta);
+  border-radius: 50%;
+  background: var(--noite);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
 }
 
-.faixa {
-  --para: 90deg;
-  position: relative;
-  height: 120px;
-  overflow: hidden;
-  border-top: 2px solid rgba(232, 220, 200, 0.12);
-  transition: border-color 0.3s;
-}
-.faixa::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--para), rgba(20, 10, 18, 0.88), rgba(20, 10, 18, 0.2) 70%);
-}
-.faixa p {
-  position: absolute;
-  z-index: 1;
-  left: 18px;
-  bottom: 14px;
+.bio {
+  grid-row: 2;
   display: grid;
-  gap: 2px;
-  font: italic 400 1.875rem/1 var(--f-impacto);
-  color: #fff;
+  align-content: start;
+  justify-items: start;
+  margin-top: var(--e3);
+  padding: 18px 20px 14px;
+  border-top: 1px solid var(--fio);
+  font-size: clamp(0.9rem, 0.5vw + 0.6rem, 1.125rem);
+  line-height: 1.55;
+  color: var(--areia);
+  transition:
+    background 0.4s,
+    border-color 0.4s;
 }
-.direita {
-  --para: 270deg;
+.voz + .voz .bio {
+  border-left: 1px solid var(--fio);
 }
-.direita p {
-  left: auto;
-  right: 18px;
-  justify-items: end;
+.como {
+  font: italic 400 1.375rem/1.2 var(--f-impacto);
+  color: var(--magenta);
 }
-.faixa span {
-  font: 600 0.6875rem/1.4 var(--f-texto);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--petala);
+.bio h3 {
+  margin-block: calc(10px - 0.14em) calc(12px - 0.14em);
+  font-size: clamp(2rem, 3.2vw, 3.5rem);
 }
-
-.texto {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 22px 22px 24px;
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-.texto h3 {
-  font-size: 2.375rem;
-  line-height: 0.95;
-}
-.texto p:nth-of-type(2) {
-  flex-grow: 1;
-  color: var(--areia-escura);
-}
-.texto a {
-  align-self: flex-start;
+.bio a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
+  margin-top: 12px;
   border-bottom: 1px solid currentColor;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--petala);
 }
-.texto a:hover {
+.bio a:hover {
   color: #fff;
 }
 .nota {
   font-size: 0.8125rem;
-  color: var(--areia);
+  color: var(--areia-escura);
 }
 
-@media (max-width: 1023px) {
-  .grade {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* a voz apontada (mouse ou teclado) vem para a frente com a bio; as outras escurecem */
+.colagem:has(.voz:hover, :focus-visible) .foto img:first-child {
+  filter: brightness(0.5);
 }
-@media (max-width: 599px) {
-  .grade {
-    gap: 12px;
+.colagem .voz:is(:hover, :has(:focus-visible)) .foto {
+  z-index: 2;
+}
+.colagem .voz:is(:hover, :has(:focus-visible)) .foto img:first-child {
+  rotate: 0deg;
+  scale: 1.04;
+  filter: none;
+}
+.foto:focus-visible img:first-child {
+  border-color: var(--magenta);
+}
+.voz:is(:hover, :has(:focus-visible)) .bio {
+  background: rgba(224, 33, 138, 0.14);
+  border-top-color: var(--magenta);
+}
+
+/* celular: título empilhado e grade 2×2, com a bio embaixo de cada foto */
+@media (max-width: 899px) {
+  .lateral {
+    display: none;
+  }
+  .topo > * {
+    grid-area: auto;
+  }
+  .topo > :global(.rotulo) {
+    display: block;
+  }
+  .topo h2 em {
+    margin-left: 14vw;
+  }
+  .intro {
+    width: 70%;
+    max-width: none;
+    margin-top: var(--e2);
+  }
+  .colagem {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e3) 16px;
+  }
+  .voz {
+    display: block;
   }
   .foto {
-    height: 210px;
+    width: 100%;
+    margin-top: 0;
   }
-  /* no recorte estreito, em cima o selo cobriria o rosto */
-  .selo {
-    top: auto;
-    bottom: 8px;
-    left: 8px;
+  .foto img:first-child {
+    border-width: 5px;
+    rotate: calc(var(--giro) / 2);
+  }
+  .etiqueta {
+    left: -6px;
+    top: -14px; /* mais embaixo cobriria os rostos */
+    padding: 5px 8px;
+    font-size: 0.625rem;
     letter-spacing: 0.1em;
   }
-  .faixa {
-    height: 92px;
+  .selo {
+    right: -6px;
+    width: 76px;
+    height: 76px;
   }
-  .faixa p {
-    left: 12px;
-    bottom: 10px;
-    font-size: 1.5rem;
+  .bio,
+  .voz + .voz .bio {
+    margin-top: 36px;
+    padding-inline: 0;
+    border-left: 0;
   }
-  .direita p {
-    left: auto;
-    right: 12px;
-  }
-  .texto {
-    padding: 16px 14px 18px;
-  }
-  .texto h3 {
-    font-size: 1.75rem;
-  }
-  .texto a {
+  .bio a {
     letter-spacing: 0.06em;
+  }
+  .voz:is(:hover, :has(:focus-visible)) .bio {
+    background: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cartao,
-  .cartao img {
+  .foto img:first-child,
+  .bio {
     transition: none;
   }
 }

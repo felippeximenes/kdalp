@@ -8,24 +8,33 @@ import styles from './Vozes.module.css';
 export function Vozes() {
   const { t } = useLanguage();
   return (
-    <section className="secao emenda-topo" id="vozes" aria-labelledby="vozes-titulo">
-      <header className="secao-topo" data-revelar>
-        <div>
-          <p className="rotulo">{t.vozes.rotulo}</p>
-          <h2 className="cromo" id="vozes-titulo">
-            {t.vozes.titulo} <em className="cromo-rosa">{t.vozes.tituloEm}</em>
-          </h2>
-        </div>
-        <p>{t.vozes.texto}</p>
+    <section
+      className={`secao emenda-topo ${styles.vozes}`}
+      id="vozes"
+      aria-labelledby="vozes-titulo"
+    >
+      <span className={styles.numero} aria-hidden="true">
+        03
+      </span>
+      <p className={styles.lateral} aria-hidden="true">
+        {Array(3).fill(t.vozes.rotulo).join(' — ')}
+      </p>
+
+      <header className={styles.topo} data-revelar>
+        <p className="rotulo">{t.vozes.rotulo}</p>
+        <h2 className="cromo" id="vozes-titulo">
+          {t.vozes.titulo} <em className="cromo-rosa">{t.vozes.tituloEm}</em>
+        </h2>
+        <p className={styles.intro}>{t.vozes.texto}</p>
       </header>
 
-      <div className={styles.grade}>
-        {vozes.map((v) => {
+      <div className={styles.colagem}>
+        {vozes.map((v, i) => {
           const personagem = personagens.find((p) => p.id === v.personagem)?.nome;
-          const [linha1, linha2] = t.vozes.linhas[v.personagem];
           return (
-            <article key={v.foto} className={styles.cartao}>
-              <div className={styles.foto}>
+            <article key={v.foto} className={styles.voz}>
+              {/* focável: pelo teclado, a foto se endireita e destaca a bio como no mouse */}
+              <figure className={styles.foto} tabIndex={0}>
                 <img
                   src={`/media/vozes/${v.foto}.webp`}
                   alt={v.nome}
@@ -34,30 +43,27 @@ export function Vozes() {
                   loading="lazy"
                   decoding="async"
                 />
-                <span className={`${styles.selo} ${v.desde2018 ? '' : styles.nova}`}>
+                <span className={`${styles.etiqueta} ${v.desde2018 ? '' : styles.nova}`}>
                   {v.desde2018 ? t.vozes.desde : t.vozes.estreia}
                 </span>
-              </div>
-              {/* o rosto da Evelynn fica à esquerda da arte: a legenda vai para o outro lado */}
-              <div
-                className={`${styles.faixa} ${v.personagem === 'evelynn' ? styles.direita : ''}`}
-              >
                 <img
+                  className={styles.selo}
                   src={`/media/vozes/${v.personagem}-faixa.webp`}
                   alt=""
                   width={760}
                   height={294}
                   loading="lazy"
                   decoding="async"
+                  // o rosto da Evelynn fica à esquerda da arte
+                  style={v.personagem === 'evelynn' ? { objectPosition: '25% center' } : undefined}
                 />
-                <p>
-                  <span>{t.vozes.como}</span> {personagem}
+              </figure>
+              <div className={styles.bio}>
+                <p className={styles.como}>
+                  {String(i + 1).padStart(2, '0')} · {t.vozes.como} {personagem}
                 </p>
-              </div>
-              <div className={styles.texto}>
-                <h3>{v.nome}</h3>
-                <p>{linha1}</p>
-                <p>{linha2}</p>
+                <h3 className="cromo">{v.nome}</h3>
+                <p>{t.vozes.linhas[v.personagem].join(' ')}</p>
                 <a {...linkExterno(v.perfil)} aria-label={`${t.vozes.perfil}: ${v.nome}`}>
                   {t.vozes.perfil}
                   <SetaFora />
