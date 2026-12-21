@@ -74,7 +74,7 @@ export function LinhaDoTempo({ reduzido }: { reduzido: boolean }) {
                 onClick={(e) =>
                   largo
                     ? abrir()
-                    : // já está aberta: o toque a leva para o meio da tela, onde o vídeo toca
+                    : // já está aberta: o toque só a leva para o meio da tela, onde o vídeo toca
                       e.currentTarget.scrollIntoView({
                         block: 'center',
                         behavior: reduzido ? 'auto' : 'smooth',

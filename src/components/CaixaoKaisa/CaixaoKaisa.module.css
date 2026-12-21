@@ -88,13 +88,13 @@
   right: var(--gutter);
   top: 50%;
   translate: 0 -50%;
-  width: min(36vw, 560px);
+  width: min(36vw, 35rem);
   display: grid;
   justify-items: start;
   gap: var(--e1);
 }
 .texto h2 {
-  font-size: clamp(2.75rem, 6vw, 6rem);
+  font-size: clamp(2.75rem, 6vw, 7rem);
 }
 
 /* o título, sem o rótulo, é que fica no meio do caixão */

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LINK_CONTATO, linkExterno } from '../../data/links';
 import { obras, type FiltroPersonagem, type TipoObra } from '../../data/fas';
@@ -93,7 +93,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
               key={o.id}
               type="button"
               className={styles.obra}
-              style={{ height: o.altura }}
+              style={{ '--altura': o.altura } as CSSProperties}
               // fora do filtro a obra fica apagada no lugar, para o mosaico não pular
               disabled={!visiveis.includes(o)}
               aria-label={`${t.fas.abrirPostagem} ${o.autor}: ${descricao}`}

@@ -118,7 +118,7 @@ export function Mapa({ reduzido }: { reduzido: boolean }) {
                   nome={`retrato-${id}`}
                   formato="retrato"
                   alt={personagens.find((p) => p.id === id)?.nome ?? ''}
-                  sizes="64px"
+                  sizes="88px"
                 />
               ))}
           </div>

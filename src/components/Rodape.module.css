@@ -47,7 +47,7 @@
 }
 
 .titulo {
-  font: 800 clamp(4.5rem, 19vw, 20rem) / 0.9 var(--f-display);
+  font: 800 clamp(4.5rem, 19vw, 24rem) / 0.9 var(--f-display);
   text-transform: uppercase;
   justify-self: start;
   cursor: default;
@@ -78,7 +78,7 @@
   font-size: 0.8rem;
 }
 .aviso {
-  max-width: 52ch;
+  max-width: 48ch;
   opacity: 0.85;
 }
 

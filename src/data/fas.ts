@@ -10,7 +10,7 @@ export interface Obra {
   tipo: TipoObra;
   personagem: PersonagemId | 'grupo' | 'confirmar';
   url: string;
-  /** altura do cartão no mosaico, em px */
+  /** altura do cartão no mosaico, em px na tela de 1440 */
   altura: number;
 }
 

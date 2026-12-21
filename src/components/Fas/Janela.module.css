@@ -35,8 +35,8 @@
 .quadro {
   display: grid;
   grid-template-columns: minmax(0, 560fr) minmax(0, 420fr);
-  width: min(980px, 100%);
-  height: min(700px, 100%);
+  width: min(61.25rem, 100%);
+  height: min(43.75rem, 100%);
   overflow: hidden;
   border: 1px solid rgba(224, 33, 138, 0.4);
   border-radius: 6px;

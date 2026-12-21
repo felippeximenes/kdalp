@@ -75,7 +75,7 @@
 
 /* nome gigante, invadindo o retrato */
 .info h3 {
-  font-size: clamp(5rem, 14vw, 15rem);
+  font-size: clamp(5rem, 14vw, 18rem);
   margin: calc(var(--e1) - var(--e2) - 0.14em) 0 -0.14em -16vw;
 }
 .direita .info h3 {
@@ -89,7 +89,7 @@
   color: var(--a2);
 }
 .bio {
-  max-width: 34em;
+  max-width: var(--linha);
   opacity: 0.85;
 }
 

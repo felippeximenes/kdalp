@@ -20,10 +20,10 @@
   color: var(--petala);
 }
 .topo h2 {
-  font-size: clamp(3.5rem, min(9vw, 18vh), 10rem);
+  font-size: clamp(3.5rem, min(9vw, 18vh), 11rem);
 }
 .apoio {
-  flex: 0 1 260px;
+  flex: 0 1 16.25rem;
   margin-bottom: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--fio);
@@ -118,7 +118,7 @@
   position: absolute;
   left: 24px;
   bottom: 24px;
-  width: min(560px, (var(--coluna) - 2 * var(--vao)) * var(--aberta) / (var(--aberta) + 2) - 48px);
+  width: min(35rem, (var(--coluna) - 2 * var(--vao)) * var(--aberta) / (var(--aberta) + 2) - 48px);
   display: grid;
   gap: 10px;
   font-size: var(--corpo);
@@ -141,7 +141,7 @@
   color: var(--era);
 }
 .corpo h3 {
-  font-size: clamp(2.75rem, 4.4vw, 4.5rem);
+  font-size: clamp(2.75rem, 4.4vw, 5rem);
 }
 
 /* a coluna inteira é o botão */

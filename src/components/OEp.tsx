@@ -25,7 +25,7 @@ export function OEp({ reduzido }: { reduzido: boolean }) {
         </div>
         <div className={styles.disco} aria-hidden="true">
           {/* 1:11: asas de fogo, no selo do vinil */}
-          <ResponsiveImage nome="cap2-ignicao" alt="" sizes="150px" />
+          <ResponsiveImage nome="cap2-ignicao" alt="" sizes="(min-width: 900px) 12vw, 25vw" />
         </div>
         <div className={styles.capa}>
           {/* 2:24 a 2:27 do clipe, em vai e volta */}

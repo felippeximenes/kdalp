@@ -36,7 +36,7 @@
   gap: var(--e1);
 }
 .texto h2 {
-  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  font-size: clamp(2.75rem, 7vw, 8rem);
   max-width: 10em;
 }
 

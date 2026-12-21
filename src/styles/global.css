@@ -6,6 +6,10 @@
 * {
   margin: 0;
 }
+/* acima de ~1600px tudo que está em rem cresce com a tela */
+html {
+  font-size: clamp(100%, 0.45vw + 0.55rem, 137.5%);
+}
 html.lenis,
 html.lenis body {
   height: auto;

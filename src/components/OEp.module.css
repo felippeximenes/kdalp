@@ -1,5 +1,5 @@
 .ep {
-  --capa: clamp(320px, 38vw, 640px);
+  --capa: clamp(320px, 38vw, 900px);
   grid-template-columns: auto minmax(0, 1fr);
   gap: clamp(24px, 4vw, 72px);
   align-items: center;
@@ -148,7 +148,7 @@
   width: 100%;
   cursor: pointer;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 24px;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 24px;
   gap: 14px;
   align-items: center;
   padding: 16px 8px;
@@ -190,6 +190,7 @@
 }
 .notaFaixa {
   flex-basis: 100%;
+  max-width: var(--linha);
   font-size: var(--corpo);
   line-height: 1.5;
 }
@@ -229,7 +230,7 @@
 }
 .ouvir p {
   flex: 1 1 200px;
-  max-width: 300px;
+  max-width: 18.75rem;
   font-size: 0.8125rem;
   color: var(--areia);
 }

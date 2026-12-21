@@ -80,6 +80,8 @@
   position: relative;
   display: block;
   width: 100%;
+  /* a altura vem dos dados para a coluna de 1440px; em tela maior, cresce na mesma proporção */
+  height: max(var(--altura) * 1px, var(--altura) * var(--coluna) / 1325);
   margin: 0 0 16px;
   padding: 0;
   border: 0;
@@ -148,8 +150,8 @@
   margin: auto;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 3.5rem;
+  height: 3.5rem;
   border: 1px solid rgba(232, 220, 200, 0.35);
   border-radius: 50%;
   background: rgba(20, 10, 18, 0.55);

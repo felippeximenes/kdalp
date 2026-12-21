@@ -255,7 +255,7 @@ export const pt: Dicionario = {
       fogo: 'Era FIRESTARTER',
     },
     apoio: 'Três eras, três clipes. Passe o mouse para abrir cada uma.',
-    apoioToque: 'Três eras, três clipes. Toque para abrir cada uma.',
+    apoioToque: 'Role para ver as três eras.',
     marcos: [
       {
         data: 'Nov 2018',

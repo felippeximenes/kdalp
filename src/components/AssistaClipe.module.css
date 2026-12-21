@@ -57,7 +57,7 @@
   inset: 0;
   z-index: -1;
   background: radial-gradient(
-      ellipse min(560px, 80vw) min(320px, 34svh) at 50% 50%,
+      ellipse min(35rem, 80vw) min(20rem, 34svh) at 50% 50%,
       rgba(20, 10, 18, 0.8),
       rgba(20, 10, 18, 0.4) 55%,
       transparent
@@ -75,7 +75,7 @@
   translate: none;
 }
 .capa svg {
-  width: 18px;
+  width: 1.125rem;
   fill: var(--magenta);
 }
 

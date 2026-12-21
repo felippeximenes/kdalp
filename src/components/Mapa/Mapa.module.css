@@ -4,7 +4,7 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   grid-template-rows: 1fr 1fr;
   align-content: stretch;
-  column-gap: clamp(32px, 4.5vw, 72px);
+  column-gap: clamp(32px, 4.5vw, 5rem);
   row-gap: var(--e2);
   padding: 0 0 0 var(--margem);
 }
@@ -15,11 +15,12 @@
   padding-top: calc(var(--e5) / 2);
 }
 .cabeca h2 {
-  font-size: clamp(3.5rem, 7vw, 8.5rem);
+  font-size: clamp(3.5rem, 7vw, 9rem);
   position: relative;
   z-index: 1; /* a palavra em itálico pode encostar no painel */
 }
 .cabeca > p:last-child {
+  max-width: var(--linha);
   color: var(--areia);
   font-size: max(1.125rem, var(--corpo));
 }
@@ -77,6 +78,7 @@
     visibility 0.35s;
 }
 .dobra p {
+  max-width: var(--linha);
   overflow: hidden;
   font-size: var(--corpo);
   line-height: 1.55;
@@ -221,7 +223,7 @@
   z-index: 2;
   top: calc(var(--e5) / 2);
   right: var(--gutter);
-  width: 260px;
+  width: 16.25rem;
   display: grid;
   gap: 10px;
   padding: 16px;
@@ -236,8 +238,8 @@
 }
 .cartao img {
   display: block;
-  width: 64px;
-  height: 80px;
+  width: 4rem;
+  height: 5rem;
   object-fit: cover;
   object-position: center 20%;
   border-radius: 2px;

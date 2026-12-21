@@ -159,7 +159,7 @@ export const en: Dicionario = {
       fogo: 'Era FIRESTARTER',
     },
     apoio: 'Three eras, three videos. Hover to open each one.',
-    apoioToque: 'Three eras, three videos. Tap to open each one.',
+    apoioToque: 'Scroll through all three eras.',
     marcos: [
       {
         data: 'Nov 2018',
