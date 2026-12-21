@@ -23,7 +23,8 @@ function lerRelevo(img: HTMLImageElement) {
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
-  const ctx = cv.getContext('2d');
+  // lido uma vez na CPU: sem isso o navegador lê o canvas de volta da GPU no meio da rolagem
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('canvas 2D indisponível');
   ctx.drawImage(img, 0, 0, W, H);
   const { data } = ctx.getImageData(0, 0, W, H);
@@ -52,6 +53,8 @@ export async function criarCena({ palco, secao, marcas, aberta, reduzido }: Opco
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // em produção não lê o log de cada shader da GPU (leitura síncrona que trava a página)
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -149,6 +152,11 @@ export async function criarCena({ palco, secao, marcas, aberta, reduzido }: Opco
     );
     desenhar(0, performance.now()); // mudar o tamanho apaga o canvas
   }
+  // shaders e texturas prontos antes do primeiro quadro: a cena monta a meia tela de distância
+  await renderer.compileAsync(cena, camera);
+  renderer.initTexture(cor);
+  renderer.initTexture(alfa);
+
   const tamanho = new ResizeObserver(redimensionar);
   tamanho.observe(canvas);
   redimensionar();

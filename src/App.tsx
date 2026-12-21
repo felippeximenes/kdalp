@@ -69,7 +69,7 @@ export function App() {
           aoSair={() => setCarregando(false)}
         />
       )}
-      <Fumaca reduzido={reduzido} />
+      <Fumaca reduzido={reduzido} ligar={heroSrc !== null} />
       <Header />
       <main>
         <Hero reduzido={reduzido} src={heroSrc} />

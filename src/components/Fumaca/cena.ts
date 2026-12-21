@@ -67,9 +67,11 @@ void main() {
   gl_FragColor = vec4(paleta(v), 1.0);
 }`;
 
-/** liga a fumaça no canvas; devolve a função que desliga */
-export function criarFumaca(canvas: HTMLCanvasElement) {
+/** liga a fumaça no canvas, com o shader já compilado; devolve a função que desliga */
+export async function criarFumaca(canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'low-power' });
+  // em produção não lê o log de cada shader da GPU (leitura síncrona que trava a página)
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const uniforms = { uTempo: { value: 3 }, uProporcao: { value: 1 } };
   const geometria = new THREE.PlaneGeometry(2, 2);
   const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms });
@@ -86,6 +88,10 @@ export function criarFumaca(canvas: HTMLCanvasElement) {
     uniforms.uProporcao.value = w / h;
   };
   // no celular a altura muda quando a barra do navegador some: o canvas acompanha a camada
+  redimensionar();
+  // compila sem travar a página e desenha um quadro, ainda sob o preloader: o primeiro quadro na rolagem já sai pronto
+  await renderer.compileAsync(cena, camera);
+  renderer.render(cena, camera);
   const ro = new ResizeObserver(redimensionar);
   ro.observe(canvas);
 

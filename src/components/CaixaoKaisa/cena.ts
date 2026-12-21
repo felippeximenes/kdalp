@@ -130,6 +130,8 @@ export async function criarCena(canvas: HTMLCanvasElement) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  // em produção não lê o log de cada shader da GPU (leitura síncrona que trava a página)
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
 
   const cena = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -249,6 +251,16 @@ export async function criarCena(canvas: HTMLCanvasElement) {
     }
   }
   redimensionar();
+
+  // shaders e texturas prontos antes do primeiro quadro: a cena monta a 1,5 tela de distância, então a
+  // compilação acontece fora da tela e não trava a rolagem
+  await renderer.compileAsync(cena, camera);
+  modelo.traverse((o) => {
+    const map = o instanceof THREE.Mesh && (o.material as THREE.MeshStandardMaterial).map;
+    if (map) renderer.initTexture(map);
+  });
+  for (const n of nevoas) renderer.initTexture(n.map);
+  renderer.initTexture(borda);
 
   return {
     redimensionar,

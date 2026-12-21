@@ -1,25 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { WEBGL } from '../../hooks/webgl';
 import styles from './Fumaca.module.css';
 
 const FRACO = innerWidth <= 768 && navigator.hardwareConcurrency <= 4;
 
 /** fumaça de fundo da página inteira: anda com a rolagem e quase para quando ela para */
-export function Fumaca({ reduzido }: { reduzido: boolean }) {
+/** `ligar`: o vídeo do hero já baixou. O three.js vem depois dele, e o shader compila ainda sob o preloader,
+ *  que leva mais de 1 s para sair: a compilação não cai no meio da rolagem nem atrasa o download do hero */
+export function Fumaca({ reduzido, ligar }: { reduzido: boolean; ligar: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const parada = reduzido || !WEBGL || FRACO;
-  const [ligar, setLigar] = useState(false);
-
-  // o shader (e o three.js) só baixa quando o hero, que cobre a tela, já está pela metade
-  useEffect(() => {
-    if (parada || ligar) return;
-    const conferir = () => {
-      if (scrollY > innerHeight * 2) setLigar(true);
-    };
-    conferir();
-    addEventListener('scroll', conferir, { passive: true });
-    return () => removeEventListener('scroll', conferir);
-  }, [parada, ligar]);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -27,8 +17,10 @@ export function Fumaca({ reduzido }: { reduzido: boolean }) {
     let vivo = true;
     let limpar: (() => void) | undefined;
     import('./cena')
-      .then(({ criarFumaca }) => {
-        if (vivo) limpar = criarFumaca(cv);
+      .then(async ({ criarFumaca }) => {
+        const desligar = await criarFumaca(cv);
+        if (vivo) limpar = desligar;
+        else desligar();
       })
       .catch((erro: unknown) => console.error('fumaça:', erro));
     return () => {
