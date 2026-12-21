@@ -18,7 +18,7 @@
 }
 
 .svg {
-  width: min(56vw, 300px);
+  width: clamp(220px, 26vw, 440px);
   overflow: visible;
   filter: drop-shadow(0 0 24px rgba(255, 122, 26, 0.6))
     drop-shadow(0 0 70px rgba(224, 33, 138, 0.55));
@@ -34,7 +34,7 @@
 }
 
 .frase {
-  font: italic 400 clamp(1.75rem, 4vw, 3rem) / 1.2 var(--f-impacto);
+  font: italic 400 clamp(1.75rem, 4.4vw, 4.5rem) / 1.2 var(--f-impacto);
   text-shadow: var(--glow-titulo);
 }
 

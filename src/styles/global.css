@@ -149,17 +149,23 @@ blockquote {
 }
 /* cabeçalho de seção: sobretítulo + título */
 .cabecalho {
-  width: min(var(--coluna), 100% - 2 * var(--gutter));
+  width: var(--coluna);
   margin: 0 auto var(--e4);
 }
 .cabecalho h2 {
   font-size: var(--titulo-secao);
 }
-/* seções de coluna larga, transparentes: a fumaça de fundo aparece */
+/* seções transparentes, de tela cheia: a fumaça de fundo aparece.
+   Cada uma traz metade do respiro: entre duas vizinhas, --e5 */
 .secao {
-  width: min(var(--larga), 100% - 2 * var(--gutter));
+  width: var(--coluna);
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
   margin-inline: auto;
-  padding-block: clamp(72px, 8vw, 110px);
+  padding-block: calc(var(--e5) / 2);
 }
 .secao .rotulo {
   color: var(--petala);
@@ -197,19 +203,16 @@ blockquote {
   gap: var(--e2) 48px;
 }
 .secao-topo h2 {
-  font-size: clamp(3.5rem, 6.2vw, 5.5rem);
+  font-size: var(--titulo-secao);
 }
 @media (min-width: 900px) {
   .secao-topo {
     flex-wrap: nowrap;
   }
-  .secao-topo > :first-child {
-    flex-shrink: 0;
-  }
 }
 .secao-topo > p {
   max-width: 26em;
-  font-size: 1.125rem;
+  font-size: max(1.125rem, var(--corpo));
   color: var(--areia);
 }
 .pilula {

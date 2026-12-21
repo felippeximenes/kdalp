@@ -188,7 +188,7 @@
   break-inside: avoid;
   background: var(--magenta-fundo);
   color: #fff;
-  font-size: 0.875rem;
+  font-size: var(--corpo);
   line-height: 1.5;
 }
 .convite h3 {

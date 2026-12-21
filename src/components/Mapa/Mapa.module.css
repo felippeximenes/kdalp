@@ -1,27 +1,33 @@
+/* o texto começa na coluna; o painel sangra até a borda direita e ocupa a altura toda */
 .mapa {
-  display: grid;
-  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  column-gap: clamp(32px, 4.5vw, 64px);
+  width: auto;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  grid-template-rows: 1fr 1fr;
+  align-content: stretch;
+  column-gap: clamp(32px, 4.5vw, 72px);
   row-gap: var(--e2);
+  padding: 0 0 0 var(--margem);
 }
 .cabeca {
   display: grid;
   gap: 18px;
-  align-content: start;
+  align-self: end;
+  padding-top: calc(var(--e5) / 2);
 }
 .cabeca h2 {
-  font-size: clamp(3.5rem, 6.6vw, 6rem);
+  font-size: clamp(3.5rem, 7vw, 8.5rem);
   position: relative;
   z-index: 1; /* a palavra em itálico pode encostar no painel */
 }
 .cabeca > p:last-child {
   color: var(--areia);
-  font-size: 1.125rem;
+  font-size: max(1.125rem, var(--corpo));
 }
 
 /* sanfona: uma região aberta por vez */
 .lista {
+  align-self: start;
+  margin-bottom: calc(var(--e5) / 2);
   border-top: 1px solid var(--fio);
 }
 .regiao {
@@ -72,7 +78,7 @@
 }
 .dobra p {
   overflow: hidden;
-  font-size: 1rem;
+  font-size: var(--corpo);
   line-height: 1.55;
 }
 .dobra p::after {
@@ -91,10 +97,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 724px;
   overflow: hidden;
-  border: 1px solid rgba(232, 220, 200, 0.1);
-  border-radius: 4px;
+  border-left: 1px solid rgba(232, 220, 200, 0.1);
   background: radial-gradient(
     ellipse at 55% 40%,
     rgba(43, 26, 28, 0.75),
@@ -134,7 +138,8 @@
 
 .plano {
   position: relative;
-  width: 100%;
+  width: 118%;
+  margin-inline: -9%;
   aspect-ratio: 800 / 680;
   transform: perspective(1100px) rotateX(46deg);
   transform-origin: 50% 60%;
@@ -214,8 +219,8 @@
 .cartao {
   position: absolute;
   z-index: 2;
-  top: 28px;
-  right: 28px;
+  top: calc(var(--e5) / 2);
+  right: var(--gutter);
   width: 260px;
   display: grid;
   gap: 10px;
@@ -254,12 +259,17 @@
   .mapa {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
+    padding: 0;
+  }
+  .cabeca,
+  .lista {
+    margin-inline: var(--gutter);
   }
   .painel {
     grid-column: 1;
     grid-row: auto;
-    min-height: 0;
     height: 460px;
+    border: 0;
     align-items: end;
   }
   .veu {
@@ -268,6 +278,7 @@
   }
   .plano {
     width: 112%;
+    margin-inline: -6%;
     margin-bottom: -12px;
   }
   .cartao {

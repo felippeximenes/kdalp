@@ -1,15 +1,14 @@
 .ep {
-  display: grid;
-  grid-template-columns: minmax(0, 720fr) minmax(0, 520fr);
-  gap: 56px;
+  --capa: clamp(320px, 38vw, 640px);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 72px);
   align-items: center;
 }
 
-/* capa, vinil e anel em proporção do palco de 720 × 640: encolhem juntos */
+/* capa, vinil e anel em proporção do palco de 720 × 640: crescem juntos a partir da capa (69,4%) */
 .palco {
   position: relative;
-  width: 100%;
-  max-width: 720px;
+  width: calc(var(--capa) / 0.694);
   aspect-ratio: 720 / 640;
   container-type: inline-size;
 }
@@ -126,11 +125,11 @@
   gap: var(--e2);
 }
 .info h2 {
-  font-size: clamp(3.25rem, 5.3vw, 4.75rem);
+  font-size: clamp(3.25rem, 6vw, 6.5rem);
 }
 .info header > p:last-child {
   margin-top: var(--e1);
-  font-size: 1.125rem;
+  font-size: max(1.125rem, var(--corpo));
   color: var(--areia);
 }
 
@@ -191,7 +190,7 @@
 }
 .notaFaixa {
   flex-basis: 100%;
-  font-size: 0.875rem;
+  font-size: var(--corpo);
   line-height: 1.5;
 }
 
@@ -235,14 +234,14 @@
   color: var(--areia);
 }
 
-/* celular: capa em cima, vinil menor, lista embaixo */
+/* celular: capa em cima, lista embaixo; o vinil passa da tela à direita, como se saísse da capa */
 @media (max-width: 899px) {
   .ep {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
   .palco {
-    margin-inline: auto;
+    width: max(100%, var(--capa) / 0.694);
   }
 }
 

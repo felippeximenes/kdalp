@@ -16,7 +16,7 @@
 }
 
 .tempo {
-  --margem: max(var(--gutter), (100vw - var(--larga)) / 2);
+  --margem: calc((100vw - var(--coluna)) / 2);
   --item: min(82vw, 560px);
   --passo: calc(var(--item) + 56px);
   position: relative;
