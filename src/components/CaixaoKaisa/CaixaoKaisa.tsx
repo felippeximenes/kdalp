@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { scrubVideo } from '../../hooks/scrubVideo';
+import { useVideoInteiro } from '../../hooks/videoInteiro';
 import { WEBGL } from '../../hooks/webgl';
 import type { Cena, Pose } from './cena';
 import styles from './CaixaoKaisa.module.css';
@@ -65,6 +66,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
   const desenhado = useRef(-1);
   const [perto, setPerto] = useState(false);
   const [tocando, setTocando] = useState(false);
+  const inteiro = useVideoInteiro(secao, SRC, !estatico);
 
   // aplica a pose: desenha o caixão e faz o vídeo nascer da abertura dele.
   // A Kai'Sa começa do tamanho da porta e cresce até o vídeo cobrir a tela; a máscara cresce junto
@@ -188,12 +190,14 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         )
         .fromTo(p, { tampa: 0 }, { tampa: 100, duration: 0.14, ease: 'power1.inOut' }, 0.5)
         .fromTo(p, { luz: 0 }, { luz: 1, duration: 0.14, ease: 'power1.in' }, 0.5)
-        .fromTo(tela.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.62)
+        .fromTo(tela.current, { autoAlpha: 0 }, { autoAlpha: 0.7, duration: 0.04 }, 0.62)
+        // translúcido no começo, o palco e o caixão aparecem através dele; opaco quando a máscara cobre tudo
+        .to(tela.current, { autoAlpha: 1, duration: 0.24, ease: 'power1.in' }, 0.7)
         .fromTo(p, { video: 0 }, { video: 1, duration: 0.22, ease: 'power1.inOut' }, 0.64)
         .fromTo(tempo, { t: 0 }, { t: DURACAO, duration: 0.36 }, 0.64)
-        // em screen, o que está atrás atravessa a Kai'Sa: o caixão recua antes de sumir
+        // enquanto o vídeo é translúcido, o que está atrás atravessa a Kai'Sa: o caixão recua antes de sumir
         .to(canvas.current, { opacity: 0.4, duration: 0.15 }, 0.7)
-        // screen sobre preto é igual a normal: este fade já é o crossfade entre os dois modos
+        // o palco escurece atrás dos últimos restos de transparência
         .fromTo(`.${styles.preto}`, { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.85);
       return () => {
         gsap.ticker.remove(nevoa);
@@ -251,7 +255,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
             <video
               ref={video}
               className={styles.midia}
-              src={estatico || perto ? SRC : undefined}
+              src={estatico ? SRC : inteiro}
               muted
               playsInline
               preload="auto"

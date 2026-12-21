@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { scrubVideo } from '../hooks/scrubVideo';
+import { useVideoInteiro } from '../hooks/videoInteiro';
 import styles from './Troca.module.css';
 
 // all-intra, 24fps, 101 quadros: Evelynn dá lugar a Ahri. Celular: corte vertical 9:16
@@ -43,23 +44,10 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const [perto, setPerto] = useState(false);
   const [tocando, setTocando] = useState(false);
 
-  // só baixa o vídeo quando a seção estiver a ~1 tela de distância; até lá, o poster
-  useEffect(() => {
-    if (reduzido || !secao.current) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
-        setPerto(true);
-        io.disconnect();
-      },
-      { rootMargin: '100% 0px' },
-    );
-    io.observe(secao.current);
-    return () => io.disconnect();
-  }, [reduzido]);
+  // até o vídeo chegar inteiro, o poster
+  const inteiro = useVideoInteiro(secao, SRC, !reduzido);
 
   // 250vh em tela cheia: o zoom aproxima o tempo todo (0–100%), o vídeo anda com a rolagem (0–85%)
   // e o título entra com a Ahri revelada (85–100%)
@@ -124,7 +112,7 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
             <video
               ref={video}
               className={styles.midia}
-              src={reduzido || perto ? SRC : undefined}
+              src={reduzido ? SRC : inteiro}
               muted
               playsInline
               preload="auto"

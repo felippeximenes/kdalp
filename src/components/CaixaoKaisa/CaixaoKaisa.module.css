@@ -46,10 +46,10 @@
   mix-blend-mode: screen;
 }
 
-/* com rolagem: o preto do palco some no screen e a máscara nasce na porta (variáveis em atualizar()) */
+/* com rolagem: a máscara nasce na porta (variáveis em atualizar()) e a opacidade vem da timeline.
+   Sem mix-blend-mode: sobre um vídeo que muda a cada quadro, ele recompõe a tela inteira */
 .funde {
   visibility: hidden;
-  mix-blend-mode: screen;
   mask-image: radial-gradient(
     ellipse var(--rx, 0) var(--ry, 0) at var(--x, 0) var(--y, 0),
     #000 25%,
