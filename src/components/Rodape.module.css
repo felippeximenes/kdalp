@@ -75,11 +75,17 @@
   gap: var(--e1) var(--e3);
   padding-top: var(--e1);
   border-top: 1px solid rgba(255, 241, 244, 0.3);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
+  text-shadow: 0 1px 12px rgba(10, 4, 8, 0.9);
 }
 .aviso {
   max-width: 48ch;
-  opacity: 0.85;
+}
+/* os três textos lado a lado, sem jogar o aviso da Riot para outra linha */
+@media (min-width: 900px) {
+  .linha {
+    flex-wrap: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

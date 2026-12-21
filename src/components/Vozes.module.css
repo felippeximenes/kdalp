@@ -50,12 +50,13 @@
 }
 .intro {
   align-self: start;
-  width: 21vw;
-  max-width: 22rem;
-  margin-top: calc(var(--letra) * 0.9 + 40px);
+  width: 26vw;
+  max-width: 32rem;
+  margin-top: calc(var(--letra) * 1.1);
   padding-top: 14px;
   border-top: 1px solid var(--fio);
-  font-size: var(--corpo);
+  font-size: clamp(var(--corpo), 0.6vw + 0.9rem, 1.6rem);
+  line-height: 1.4;
 }
 
 /* cada voz ocupa uma coluna: foto na primeira linha, bio na segunda */
@@ -231,6 +232,7 @@
     width: 70%;
     max-width: none;
     margin-top: var(--e2);
+    line-height: 1.5;
   }
   .colagem {
     grid-template-columns: repeat(2, minmax(0, 1fr));
