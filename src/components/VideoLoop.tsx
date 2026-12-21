@@ -4,7 +4,7 @@ interface Props {
   /** caminho sem extensão: espera <base>.mp4 e <base>.jpg */
   base: string;
   reduzido: boolean;
-  /** falso = pausado mesmo visível */
+  /** falso = parado no poster, sem baixar o vídeo */
   ativo?: boolean;
   className?: string;
   /** sem rótulo, o vídeo é decorativo */
@@ -46,11 +46,16 @@ export function VideoLoop({ base, reduzido, ativo = true, className, rotulo }: P
     return () => v.pause();
   }, [tocar]);
 
+  // sem src, o load() descarta o quadro em que parou e volta ao poster
+  useEffect(() => {
+    if (!ativo) ref.current?.load();
+  }, [ativo]);
+
   return (
     <video
       ref={ref}
       className={className}
-      src={perto && !reduzido ? `${base}.mp4` : undefined}
+      src={perto && ativo && !reduzido ? `${base}.mp4` : undefined}
       poster={perto ? `${base}.jpg` : undefined}
       muted
       loop

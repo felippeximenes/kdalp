@@ -52,9 +52,9 @@ export interface Dicionario {
   };
   tempo: Titulo & {
     eras: Record<EraId, string>;
-    anterior: string;
-    proximo: string;
-    navRotulo: string;
+    apoio: string;
+    /** no celular, sem mouse */
+    apoioToque: string;
     /** na mesma ordem de src/data/marcos.ts */
     marcos: { data: string; titulo: string; texto: string }[];
   };
@@ -251,12 +251,11 @@ export const pt: Dicionario = {
     tituloEm: 'a 2026',
     eras: {
       pop: 'Era POP/STARS',
-      more: 'Era ALL OUT · MORE',
+      more: 'Era ALL OUT',
       fogo: 'Era FIRESTARTER',
     },
-    anterior: 'Marco anterior',
-    proximo: 'Próximo marco',
-    navRotulo: 'Marcos',
+    apoio: 'Três eras, três clipes. Passe o mouse para abrir cada uma.',
+    apoioToque: 'Três eras, três clipes. Toque para abrir cada uma.',
     marcos: [
       {
         data: 'Nov 2018',
@@ -265,35 +264,16 @@ export const pt: Dicionario = {
           'Estreia ao vivo, em realidade aumentada, na abertura do Mundial em Incheon. O clipe faz 5 milhões de views no primeiro dia.',
       },
       {
-        data: 'Ago 2020',
-        titulo: 'THE BADDEST',
-        texto: 'O primeiro sinal de vida depois de dois anos.',
-      },
-      {
         data: 'Nov 2020',
         titulo: 'ALL OUT',
-        texto: 'Primeiro EP, com cinco faixas, “MORE” como single e Seraphine como convidada.',
-      },
-      {
-        data: '2021',
-        titulo: 'Os prêmios',
-        texto: '“MORE” ganha Melhor Canção Original no G.A.N.G. Awards, e o grupo leva um Webby.',
-      },
-      {
-        data: '2022',
-        titulo: 'Platina',
-        texto: 'POP/STARS recebe disco de platina nos Estados Unidos.',
+        texto:
+          'Primeiro EP, com cinco faixas e “MORE” como single. No ano seguinte, “MORE” ganha Melhor Canção Original no G.A.N.G. Awards.',
       },
       {
         data: 'Out 2026',
         titulo: 'FIRESTARTER',
         texto:
-          'Depois de seis anos de pausa, o retorno: clipe da Fortiche, vozes novas e um EP de quatro faixas.',
-      },
-      {
-        data: 'Nov 2026',
-        titulo: 'De volta ao palco',
-        texto: 'As quatro voltam à abertura do Mundial, oito anos depois da estreia.',
+          'Depois de seis anos de pausa, o retorno: clipe da Fortiche, vozes novas e um EP de quatro faixas. Em novembro, as quatro voltam à abertura do Mundial.',
       },
     ],
   },

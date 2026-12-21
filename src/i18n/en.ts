@@ -155,12 +155,11 @@ export const en: Dicionario = {
     tituloEm: 'to 2026',
     eras: {
       pop: 'Era POP/STARS',
-      more: 'Era ALL OUT · MORE',
+      more: 'Era ALL OUT',
       fogo: 'Era FIRESTARTER',
     },
-    anterior: 'Previous milestone',
-    proximo: 'Next milestone',
-    navRotulo: 'Milestones',
+    apoio: 'Three eras, three videos. Hover to open each one.',
+    apoioToque: 'Three eras, three videos. Tap to open each one.',
     marcos: [
       {
         data: 'Nov 2018',
@@ -169,36 +168,16 @@ export const en: Dicionario = {
           'A live augmented-reality debut at the Worlds opening in Incheon. The video hits 5 million views on day one.',
       },
       {
-        data: 'Aug 2020',
-        titulo: 'THE BADDEST',
-        texto: 'The first sign of life in two years.',
-      },
-      {
         data: 'Nov 2020',
         titulo: 'ALL OUT',
-        texto: 'The first EP: five tracks, “MORE” as the lead single and Seraphine as a guest.',
-      },
-      {
-        data: '2021',
-        titulo: 'The awards',
         texto:
-          '“MORE” wins Best Original Song at the G.A.N.G. Awards, and the group takes home a Webby.',
-      },
-      {
-        data: '2022',
-        titulo: 'Platinum',
-        texto: 'POP/STARS is certified platinum in the US.',
+          'The first EP: five tracks, with “MORE” as the lead single. A year later, “MORE” wins Best Original Song at the G.A.N.G. Awards.',
       },
       {
         data: 'Oct 2026',
         titulo: 'FIRESTARTER',
         texto:
-          'After a six-year break, the return: a Fortiche video, new voices and a four-track EP.',
-      },
-      {
-        data: 'Nov 2026',
-        titulo: 'Back on stage',
-        texto: 'The four return to the Worlds opening, eight years after their debut.',
+          'After a six-year break, the return: a Fortiche video, new voices and a four-track EP. In November, the four return to the Worlds opening.',
       },
     ],
   },
