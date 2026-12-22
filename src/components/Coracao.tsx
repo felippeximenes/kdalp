@@ -1,110 +1,205 @@
-import { useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { ensaiar } from '../hooks/ensaiar';
+import { ocioso } from '../hooks/ocioso';
+import { WEBGL } from '../hooks/webgl';
+import type { CoracaoCena } from './Coracao.cena';
 import styles from './Coracao.module.css';
 
-export const CORACAO_PATH =
-  'M50 88C20 65 4 46 4 28 4 14 15 4 28 4c10 0 18 6 22 14 4-8 12-14 22-14 13 0 24 10 24 24 0 18-16 37-46 60z';
+const HOVER = matchMedia('(hover: hover)').matches;
 
-// fagulhas subindo ao redor do coração: posições fixas, espalhadas sem padrão aparente
-const FAGULHAS = Array.from({ length: 16 }, (_, i) => ({
-  '--x': `${(i * 37) % 100}%`,
-  '--atraso': `${((i * 0.53) % 4).toFixed(2)}s`,
-  '--duracao': `${3 + (i % 4)}s`,
-  '--tam': `${3 + (i % 3) * 2}px`,
-})) as CSSProperties[];
+// tempos do desenho, em segundos: o neon fecha o coração e o fogo sobe da ponta até o topo
+const TRACO = 1.1;
+const FOGO_INICIO = 1;
+const FOGO = 2.4;
 
+const { clamp } = gsap.utils;
+const desacelera = (x: number) => 1 - (1 - clamp(0, 1, x)) ** 3;
+/** o smoothstep do GLSL */
+const suave = (a: number, b: number, v: number) => {
+  const x = clamp(0, 1, (v - a) / (b - a));
+  return x * x * (3 - 2 * x);
+};
+
+/** interlúdio: o coração do charme da Ahri se desenha no ar, pega fogo e dispara contra a tela */
 export function Coracao({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
+  const estatico = reduzido || !WEBGL;
   const secao = useRef<HTMLElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
+  const rotulo = useRef<HTMLParagraphElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const clarao = useRef<HTMLDivElement>(null);
+  const frase = useRef<HTMLParagraphElement>(null);
+  const cena = useRef<CoracaoCena | null>(null);
+  const [perto, setPerto] = useState(false);
 
-  // o coração acende e depois flutua
+  // o three.js e a cena vêm algumas telas antes, para a montagem não cair na chegada
+  useEffect(() => {
+    if (!WEBGL || !secao.current) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        setPerto(true);
+        io.disconnect();
+      },
+      { rootMargin: '300% 0px' },
+    );
+    io.observe(secao.current);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const cv = canvas.current;
+    if (!perto || !cv) return;
+    let vivo = true;
+    const ro = new ResizeObserver(() => cena.current?.medir(cv.clientWidth, cv.clientHeight));
+    ocioso()
+      .then(() => import('./Coracao.cena'))
+      .then(async ({ criarCoracao, PRONTO }) => {
+        const c = await criarCoracao(cv);
+        if (!vivo) return c.dispose();
+        cena.current = c;
+        if (reduzido) c.desenhar(PRONTO); // um quadro só
+        ro.observe(cv);
+      })
+      .catch((erro: unknown) => console.error('coração 3D:', erro));
+    return () => {
+      vivo = false;
+      ro.disconnect();
+      cena.current?.dispose();
+      cena.current = null;
+    };
+  }, [perto, reduzido]);
+
   useGSAP(
     () => {
-      if (reduzido) return;
-      gsap
-        .timeline({ scrollTrigger: { trigger: secao.current, start: 'top 55%' } })
-        .from(svg.current, {
-          scale: 0.4,
-          autoAlpha: 0,
-          transformOrigin: '50% 80%',
-          duration: 1,
-          ease: 'back.out(2)',
-        })
-        .to(svg.current, { y: -12, duration: 2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      const [r, cv, cl, f] = [rotulo.current, canvas.current, clarao.current, frase.current];
+      if (estatico || !r || !cv || !cl || !f) return;
+      const rolagem = { p: 0 };
+      const mouse = { x: 0, y: 0 };
+      const inclina = { x: 0, y: 0 };
+      let entrou = false;
+      let tempo = 0;
+      let idade = 0; // segundos desde que o traço começou
+
+      const quadro = () => {
+        const { p } = rolagem;
+        const passo = Math.min(gsap.ticker.deltaRatio(60), 3);
+        // recua um pouco (a mão puxando) e depois dispara contra a tela
+        const ida = clamp(0, 1, (p - 0.18) / 0.7);
+
+        r.style.opacity = `${1 - suave(0.04, 0.2, p)}`;
+        cl.style.opacity = `${suave(0.5, 0.8, p) * (1 - suave(0.84, 0.98, p))}`;
+        f.style.opacity = `${Math.max(1 - suave(0.04, 0.2, p), suave(0.86, 0.98, p))}`;
+        // invisível no meio do caminho, a frase muda de lugar: volta no centro
+        f.toggleAttribute('data-centro', p > 0.5);
+        f.style.scale = p > 0.5 ? `${1.1 - 0.1 * suave(0.86, 1, p)}` : '';
+        const visivel = 1 - suave(0.86, 0.97, p);
+        cv.style.opacity = `${visivel}`;
+
+        const c = cena.current;
+        if (!c) return;
+        tempo += passo / 60;
+        if (entrou || p > 0) {
+          // rolou antes de o traço fechar: completa na hora. Só falta o fogo: no empurrão ele se apressa
+          if (p > 0.05 && idade < TRACO) idade = FOGO_INICIO + FOGO;
+          const pressa = ida > 0 && idade < FOGO_INICIO + FOGO ? 4 : 1;
+          idade += (passo / 60) * pressa;
+        }
+        if (!visivel) return;
+        const ritmo = 1 - 0.95 ** passo;
+        inclina.x += (mouse.y * 0.35 - inclina.x) * ritmo;
+        inclina.y += (mouse.x * 0.5 - inclina.y) * ritmo;
+        const recuo = 1 - 0.08 * Math.sin(Math.PI * suave(0.05, 0.22, p));
+        const pulso = idade < TRACO ? 1 : 1 + 0.08 * Math.sin(idade * 3.2);
+        c.desenhar({
+          tempo,
+          traco: desacelera(idade / TRACO),
+          fogo: 1.15 * desacelera((idade - FOGO_INICIO) / FOGO),
+          brilho: pulso * (1 + ida * 0.6),
+          escala:
+            recuo * 7.5 ** (ida * ida * (1.6 - 0.6 * ida)) * (1 + 0.015 * Math.sin(tempo * 2.1)),
+          giro: [inclina.x * (1 - ida), inclina.y * (1 - ida), -0.25 * ida ** 1.5],
+          fagulhas: clamp(0, 0.9, idade - 0.6),
+          passo,
+        });
+      };
+
+      const aoMover = (e: PointerEvent) => {
+        mouse.x = e.clientX / innerWidth - 0.5;
+        mouse.y = e.clientY / innerHeight - 0.5;
+      };
+      if (HOVER) addEventListener('pointermove', aoMover, { passive: true });
+
+      // 0–1 enquanto o palco está preso
+      gsap.to(rolagem, {
+        p: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: secao.current,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+        },
+      });
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: secao.current,
+          start: 'top 50%',
+          onEnter: () => (entrou = true),
+        },
+      });
+      // só desenha com a seção na tela
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: secao.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          onToggle: ({ isActive }) =>
+            isActive ? gsap.ticker.add(quadro) : gsap.ticker.remove(quadro),
+        },
+      });
+      return () => {
+        gsap.ticker.remove(quadro);
+        removeEventListener('pointermove', aoMover);
+        for (const el of [r, cv, cl, f]) el.removeAttribute('style');
+        f.removeAttribute('data-centro');
+      };
     },
-    { scope: secao, dependencies: [reduzido], revertOnUpdate: true },
+    { scope: secao, dependencies: [estatico], revertOnUpdate: true },
   );
 
+  // pré-aquece sob o preloader a mistura do palco com a página e o clarão
+  useEffect(() => {
+    if (estatico || !secao.current) return;
+    const ctrl = new AbortController();
+    void ensaiar(
+      secao.current,
+      2,
+      (achar) => achar(styles.clarao).forEach((el) => (el.style.opacity = '0.5')),
+      ctrl.signal,
+    );
+    return () => ctrl.abort();
+  }, [estatico]);
+
   return (
-    <section ref={secao} className={styles.coracao} id="coracao">
-      {!reduzido && (
-        <div className={styles.fagulhas} aria-hidden="true">
-          {FAGULHAS.map((f, i) => (
-            <span key={i} style={f} />
-          ))}
-        </div>
-      )}
-      <p className="rotulo">{t.coracao.rotulo}</p>
-      <svg ref={svg} className={styles.svg} viewBox="-10 -14 120 116" aria-hidden="true">
-        <defs>
-          <linearGradient id="coracao-fogo" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stopColor="#FFF1C2" />
-            <stop offset=".3" stopColor="#FFC94A" />
-            <stop offset=".65" stopColor="#FF7A1A" />
-            <stop offset="1" stopColor="#E0218A" />
-          </linearGradient>
-          {/* borda de chama: ruído largo deslocando o contorno, animado para tremular.
-              O deslocamento sai serrilhado; o desfoque leve depois dele alisa a borda,
-              e um desfoque largo da mesma chama vira o halo */}
-          <filter
-            id="coracao-chama"
-            x="-30%"
-            y="-40%"
-            width="160%"
-            height="180%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.028 0.055"
-              numOctaves="3"
-              seed="3"
-              result="ruido"
-            >
-              {!reduzido && (
-                <animate
-                  attributeName="baseFrequency"
-                  dur="2.4s"
-                  values="0.028 0.055;0.034 0.068;0.028 0.055"
-                  calcMode="spline"
-                  keySplines=".45 0 .55 1;.45 0 .55 1"
-                  repeatCount="indefinite"
-                />
-              )}
-            </feTurbulence>
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="ruido"
-              scale="10"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="chama"
-            />
-            <feGaussianBlur in="chama" stdDeviation="1.1" result="borda" />
-            <feGaussianBlur in="chama" stdDeviation="7" result="halo" />
-            <feMerge>
-              <feMergeNode in="halo" />
-              <feMergeNode in="borda" />
-            </feMerge>
-          </filter>
-        </defs>
-        <path className={styles.brasa} d={CORACAO_PATH} />
-        <path className={styles.fogo} d={CORACAO_PATH} filter="url(#coracao-chama)" />
-      </svg>
-      <p className={styles.frase}>{t.coracao.frase}</p>
+    <section
+      ref={secao}
+      className={`${styles.coracao} ${estatico ? styles.parado : ''}`}
+      id="coracao"
+    >
+      <div className={styles.palco}>
+        {WEBGL && <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />}
+        {!estatico && <div ref={clarao} className={styles.clarao} aria-hidden="true" />}
+        <p ref={rotulo} className={`rotulo ${styles.rotulo}`}>
+          {t.coracao.rotulo}
+        </p>
+        <p ref={frase} className={styles.frase}>
+          {t.coracao.frase}
+        </p>
+      </div>
     </section>
   );
 }

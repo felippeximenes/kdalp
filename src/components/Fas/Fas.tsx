@@ -45,7 +45,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
   };
 
   return (
-    <section className="secao emenda-base" id="feito-por-fas" aria-labelledby="fas-titulo">
+    <section className="secao" id="feito-por-fas" aria-labelledby="fas-titulo">
       <header className="secao-topo" data-revelar>
         <div>
           <p className="rotulo">{t.fas.rotulo}</p>
