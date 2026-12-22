@@ -65,18 +65,22 @@ export function AsQuatro({ reduzido }: { reduzido: boolean }) {
               </div>
               <div className={styles.info}>
                 <p className="rotulo">
-                  {String(i + 1).padStart(2, '0')} · {txt.titulo}
+                  {String(i + 1).padStart(2, '0')} · {txt.papel}
                 </p>
                 <h3 className="cromo">{p.nome}</h3>
-                <p className={`rotulo ${styles.regiao}`}>{txt.regiao}</p>
                 <p className={styles.gancho}>{txt.gancho}</p>
                 <p className={styles.bio}>{txt.historia}</p>
-                {txt.falas.map((f) => (
-                  <blockquote key={f} className={styles.fala}>
-                    <p>{f}</p>
-                  </blockquote>
-                ))}
-                <p className={styles.noKda}>{txt.noKda}</p>
+                <dl className={styles.linhas}>
+                  <div className={styles.fogo}>
+                    <dt className="rotulo">{t.quatro.rotulos.fogo}</dt>
+                    <dd>{txt.fogo}</dd>
+                  </div>
+                  <div className={styles.jogo}>
+                    <dt className="rotulo">{t.quatro.rotulos.jogo}</dt>
+                    <dd>{txt.jogo}</dd>
+                  </div>
+                </dl>
+                <p className={styles.voz}>{txt.voz}</p>
                 <a
                   className="pilula"
                   href={linkClipe(p.momento)}

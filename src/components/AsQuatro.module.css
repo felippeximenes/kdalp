@@ -93,22 +93,32 @@
   opacity: 0.85;
 }
 
-.noKda {
+.voz {
   font-weight: 600;
   color: var(--a2);
 }
 
-/* as duas falas são o destaque da cena */
-.fala {
-  font: italic 400 clamp(1.75rem, 2.9vw, 2.75rem) / 1.15 var(--f-impacto);
-  padding-left: var(--e2);
-  border-left: 2px solid var(--a1);
+/* a banda agora e a campeã no jogo; os dois textos alinham, só o primeiro tem o fio */
+.linhas {
+  display: grid;
+  gap: var(--e1);
+  max-width: var(--linha);
 }
-.fala p::before {
-  content: '“';
+.linhas > div {
+  padding-left: var(--e1);
+  border-left: 2px solid transparent;
 }
-.fala p::after {
-  content: '”';
+.linhas dt {
+  margin-bottom: 0.35em;
+}
+.linhas .fogo {
+  border-color: var(--a1);
+}
+.fogo dt {
+  color: var(--a2);
+}
+.jogo {
+  opacity: 0.7;
 }
 
 .info :global(.pilula) {

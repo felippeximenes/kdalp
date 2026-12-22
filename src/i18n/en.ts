@@ -66,56 +66,49 @@ export const en: Dicionario = {
   quatro: {
     rotulo: 'The cast',
     titulo: 'The four',
+    rotulos: { fogo: 'In FIRESTARTER', jogo: 'In the game' },
     personagens: {
       ahri: {
-        titulo: 'The Nine-Tailed Fox',
-        regiao: 'Ionia',
-        gancho: 'She lives on other people’s memories and spent her life looking for her own.',
+        papel: 'Founder, leader and main vocalist',
+        gancho:
+          'She was once a bubblegum pop star. She tore up the contract to sing what she wanted.',
         historia:
-          'A vastaya raised among ice foxes, with no idea where she came from. She learned to feel what she takes, and chose to carry the guilt instead of forgetting it. In K/DA she is the leader, the first to open her eyes.',
-        falas: [
-          'They buried me with flowers. I brought the match.',
-          'I keep memories that aren’t mine. This one I made sure to live.',
-        ],
-        noKda: 'The leader · voiced by MIYEON',
+          'She started young, with a solo career that sold well but never sounded like her. Tired of the label’s formulas, she walked away, called Evelynn and went looking for who was missing: she found Kai’Sa teaching at a dance studio, and Akali completed the group. She is K/DA’s calm center, the one who insists each of them sound like herself.',
+        fogo: 'She knows coming back unchanged would be the worst mistake. She plays with what fans expect and keeps the mystery to the very end.',
+        jogo: 'The nine-tailed fox of Ionia.',
+        voz: 'Voiced by MIYEON',
         retratoAlt:
           'Ahri in a frontal close-up, with a pink feline visor and whisker marks on her face',
       },
       evelynn: {
-        titulo: 'Agony’s Embrace',
-        regiao: 'No homeland',
-        gancho: 'Born from the pain of a war, she never lost the taste for it.',
+        papel: 'Co-founder and lead vocalist',
+        gancho: 'Born for the stage, never out of the headlines.',
         historia:
-          'A demon who wears a human face the way others wear a gown. She lures her prey with promises and leaves them with nothing, one at a time. In K/DA she is the diva who sets the pose and the temperature of the stage.',
-        falas: [
-          'A wake or a premiere? To me it was always the same night.',
-          'Look at me too long and you forget to blink.',
-        ],
-        noKda: 'The diva · voiced by Sophie Powers',
+          'She was the first one Ahri called. Volatile, vain and impossible to ignore, she shapes the group’s look and pushes all four toward their boldest risks. Behind the scandal she is a perfectionist, and away from the cameras she once helped a fan who was trying to find her own voice.',
+        fogo: 'She was the obvious choice to lead the new era. After the record, she turned mogul, closing deals with her hounds at her side.',
+        jogo: 'A demon who feeds on the pain of others.',
+        voz: 'Voiced by Sophie Powers',
         retratoAlt:
           'Evelynn in close-up, with golden eyes, red lipstick and a metal choker, lit by fire',
       },
       akali: {
-        titulo: 'The Rogue Assassin',
-        regiao: 'Ionia',
-        gancho: 'Raised to keep the balance, she chose to act instead.',
+        papel: 'Rapper, songwriter and producer',
+        gancho: 'She never agreed to stay in one lane.',
         historia:
-          'She inherited her mother’s title, Fist of Shadow, in the Kinkou Order. Tired of waiting while Ionia suffered, she left and started fighting alone. In K/DA she is the rapper who breaks the beat on purpose.',
-        falas: [
-          'Funeral etiquette? Never read it. Not planning to.',
-          'I walked out on a whole order. A coffin won’t hold me.',
-        ],
-        noKda: 'The rapper · voiced by SOYEON',
+          'She came from street style, and her hard-hitting bars built a devoted fandom. She writes, produces and pushes the studio harder than anyone. Between eras, she started True Damage, her hip-hop side project.',
+        fogo: 'She is back with a sharper edge than ever, still forcing the band to change.',
+        jogo: 'An assassin who left her Ionian order to fight her own way.',
+        voz: 'Voiced by SOYEON',
         retratoAlt: 'Akali in a fur hat and mirrored pink visor, pink strands of hair in the wind',
       },
       kaisa: {
-        titulo: 'Daughter of the Void',
-        regiao: 'Shurima and the Void',
-        gancho: 'She survived alone in the dark. A coffin is just another way out.',
+        papel: 'Main dancer and choreographer',
+        gancho: 'She grew up with no place to call home. She found one in dance.',
         historia:
-          'Swallowed by the Void at ten, she climbed back out with living armor fused to her skin. She protects people who call her a monster. In K/DA she is the lead dancer who holds the rhythm when everything is about to fall apart.',
-        falas: ['I spent too long in the dark to fear a coffin.', 'My glow doesn’t need a match.'],
-        noKda: 'The lead dancer · voiced by Mimi Webb',
+          'Her father’s work moved the family from city to city, between new houses and boarding schools. Dance became a shelter, then a career. She was teaching when Ahri and Evelynn showed up at the studio to recruit her. She works in silence and won’t accept a single step out of place.',
+        fogo: 'She spent the hiatus traveling and learning from dancers around the world, and it shows in every eight-count.',
+        jogo: 'The Daughter of the Void, taken by it in the Shurima desert.',
+        voz: 'Voiced by Mimi Webb',
         retratoAlt: 'Kai’Sa in close-up, with a pink visor and a choker of silver rings',
       },
     },

@@ -4,14 +4,15 @@ import type { PersonagemId } from '../data/personagens';
 import type { RegiaoId } from '../data/regioes';
 
 type Ficha = {
-  /** título da campeã no jogo */
-  titulo: string;
-  regiao: string;
+  /** papel na banda */
+  papel: string;
   gancho: string;
   historia: string;
-  /** falas originais, escritas para o site: nunca trechos da letra */
-  falas: [string, string];
-  noKda: string;
+  /** a fase atual, no FIRESTARTER */
+  fogo: string;
+  /** quem é a campeã no jogo */
+  jogo: string;
+  voz: string;
   retratoAlt: string;
 };
 
@@ -39,7 +40,12 @@ export interface Dicionario {
   };
   caixao: { titulo: string; descricao: string };
   troca: { titulo: string; descricao: string; tocar: string };
-  quatro: { rotulo: string; titulo: string; personagens: Record<PersonagemId, Ficha> };
+  quatro: {
+    rotulo: string;
+    titulo: string;
+    rotulos: { fogo: string; jogo: string };
+    personagens: Record<PersonagemId, Ficha>;
+  };
   vozes: Titulo & {
     texto: string;
     como: string;
@@ -160,58 +166,47 @@ export const pt: Dicionario = {
   quatro: {
     rotulo: 'O elenco',
     titulo: 'As quatro',
+    rotulos: { fogo: 'No FIRESTARTER', jogo: 'No jogo' },
     personagens: {
       ahri: {
-        titulo: 'A Raposa de Nove Caudas',
-        regiao: 'Jônia',
-        gancho: 'Vive das memórias dos outros e passou a vida procurando a própria.',
+        papel: 'Fundadora, líder e voz principal',
+        gancho: 'Já foi estrela de pop chiclete. Rasgou o contrato para cantar o que queria.',
         historia:
-          'Vastaya criada entre raposas do gelo, sem saber de onde veio. Aprendeu a sentir o que rouba e decidiu carregar a culpa em vez de esquecê-la. No K/DA, é a líder: a primeira a abrir os olhos.',
-        falas: [
-          'Me enterraram com flores. Eu trouxe o fósforo.',
-          'Guardo memórias que não são minhas. Esta eu fiz questão de viver.',
-        ],
-        noKda: 'A líder · voz de MIYEON',
+          'Começou cedo, numa carreira solo que fazia sucesso mas não a representava. Cansada das fórmulas da gravadora, saiu, chamou Evelynn e foi atrás de quem faltava: encontrou Kai’Sa dando aula num estúdio de dança, e Akali fechou o grupo. É o centro calmo do K/DA, quem defende que cada uma soe como si mesma.',
+        fogo: 'Sabe que voltar igual seria o pior erro. Brinca com o que os fãs esperam e guarda o mistério até o fim.',
+        jogo: 'A raposa de nove caudas de Jônia.',
+        voz: 'Voz de MIYEON',
         retratoAlt: 'Ahri em close frontal, com visor felino rosa e marcas de bigode no rosto',
       },
       evelynn: {
-        titulo: 'O Abraço da Agonia',
-        regiao: 'Sem terra natal',
-        gancho: 'Nasceu da dor de uma guerra e nunca perdeu o gosto por ela.',
+        papel: 'Cofundadora e voz principal',
+        gancho: 'Nasceu para o palco e nunca saiu das manchetes.',
         historia:
-          'É uma demônia que veste um rosto humano como quem veste um vestido. Atrai as vítimas com promessas e as deixa sem nada, uma por vez. No K/DA, é a diva: quem dita a pose e a temperatura do palco.',
-        falas: [
-          'Velório ou estreia? Para mim sempre foi a mesma noite.',
-          'Quem me olha por tempo demais esquece de piscar.',
-        ],
-        noKda: 'A diva · voz de Sophie Powers',
+          'Foi a primeira que Ahri chamou. Imprevisível, vaidosa e impossível de ignorar, define a estética do grupo e empurra as quatro para os riscos mais ousados. Por trás do escândalo, é perfeccionista, e longe das câmeras já ajudou uma fã que tentava encontrar a própria voz.',
+        fogo: 'Foi a escolha óbvia para puxar a nova fase. Depois do disco, virou empresária: fecha contratos com os cães de guarda ao lado.',
+        jogo: 'Uma demônia que se alimenta da dor alheia.',
+        voz: 'Voz de Sophie Powers',
         retratoAlt:
           'Evelynn em close, com olhos dourados, batom vermelho e gargantilha de metal, iluminada pelo fogo',
       },
       akali: {
-        titulo: 'A Assassina Renegada',
-        regiao: 'Jônia',
-        gancho: 'Foi criada para guardar o equilíbrio. Preferiu agir.',
+        papel: 'Rapper, compositora e produtora',
+        gancho: 'Nunca aceitou ficar numa faixa só.',
         historia:
-          'Herdou da mãe o posto de Punho das Sombras na Ordem Kinkou. Cansada de esperar enquanto Jônia sofria, deixou a ordem e passou a lutar sozinha. No K/DA, é a rapper: quem quebra o ritmo de propósito.',
-        falas: [
-          'Regra de velório? Nunca li. Não pretendo ler.',
-          'Saí de uma ordem inteira. Um caixão não me segura.',
-        ],
-        noKda: 'A rapper · voz de SOYEON',
+          'Veio do estilo de rua, e as rimas pesadas criaram uma legião de fãs. Escreve, produz e é quem mais tensiona o estúdio. Entre uma era e outra, montou o True Damage, seu projeto paralelo de hip-hop.',
+        fogo: 'Volta com mais corte do que nunca, ainda forçando a banda a mudar.',
+        jogo: 'Uma assassina que abandonou a ordem de Jônia para lutar do próprio jeito.',
+        voz: 'Voz de SOYEON',
         retratoAlt: 'Akali com chapéu de pelo e visor espelhado rosa, mechas rosa ao vento',
       },
       kaisa: {
-        titulo: 'A Filha do Vazio',
-        regiao: 'Shurima e o Vazio',
-        gancho: 'Sobreviveu sozinha no escuro. Um caixão é só mais uma saída.',
+        papel: 'Dançarina principal e coreógrafa',
+        gancho: 'Cresceu sem um lugar para chamar de casa. Encontrou um na dança.',
         historia:
-          'Engolida pelo Vazio aos dez anos, voltou à superfície com uma armadura viva colada à pele. Protege quem a chama de monstro. No K/DA, é a dançarina principal: quem segura o ritmo quando tudo ameaça desmoronar.',
-        falas: [
-          'Passei tempo demais no escuro para ter medo de um caixão.',
-          'Meu brilho não precisa de fósforo.',
-        ],
-        noKda: 'A dançarina principal · voz de Mimi Webb',
+          'O trabalho do pai levou a família de cidade em cidade, entre mudanças e internatos. A dança virou abrigo e depois profissão. Dava aulas quando Ahri e Evelynn apareceram no estúdio para chamá-la. Trabalha em silêncio e não aceita um passo fora do lugar.',
+        fogo: 'Usou a pausa para viajar e aprender com dançarinos do mundo todo, e isso aparece em cada contagem de oito.',
+        jogo: 'A Filha do Vazio, levada por ele no deserto de Shurima.',
+        voz: 'Voz de Mimi Webb',
         retratoAlt: 'Kai’Sa em close, com visor rosa e choker de anéis prateados',
       },
     },
