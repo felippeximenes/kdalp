@@ -139,14 +139,14 @@
 
 /* mais alto que o vídeo: preencher a tela cortaria uma das quatro. Fica na largura inteira, encostado
    embaixo, e o céu dele se desfaz no fundo */
-@media (max-aspect-ratio: 9/16) {
+@media (max-aspect-ratio: 3/5) {
   .player {
     background: var(--noite);
   }
   .fundo {
     top: auto;
     height: auto;
-    aspect-ratio: 9 / 16;
+    aspect-ratio: 3 / 5;
     mask-image: linear-gradient(transparent, #000 25%);
   }
 }
