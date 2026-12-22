@@ -153,6 +153,21 @@
   .trilho .atual span {
     padding-right: 14px;
     font-size: 0.85rem;
+    animation: nome 2.4s both; /* recomeça a cada troca de seção */
+  }
+  .trilho a span {
+    pointer-events: none;
+  }
+}
+/* aparece por uns 2 s e some, para não ficar sobre o conteúdo */
+@keyframes nome {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  85% {
+    opacity: 1;
   }
 }
 
@@ -163,5 +178,9 @@
   .trilho a::before,
   .trilho span {
     transition: none;
+  }
+  .trilho .atual span {
+    animation-timing-function: step-end;
+    animation-delay: -0.2s; /* já no trecho visível */
   }
 }

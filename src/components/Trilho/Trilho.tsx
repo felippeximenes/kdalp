@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
 import type Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -164,11 +171,18 @@ export function Trilho({ reduzido, ligar, lenis }: Props) {
     secao.focus({ preventScroll: true });
   };
 
+  // no celular, o nome da atual some sozinho (CSS); tocar no trilho o traz de volta
+  const mostrarNome = (e: PointerEvent<HTMLElement>) =>
+    e.currentTarget.getAnimations({ subtree: true }).forEach((a) => {
+      if (a instanceof CSSAnimation) a.currentTime = 0;
+    });
+
   return (
     <>
       <nav
         className={`${styles.trilho} ${ligado ? styles.ligado : ''}`}
         aria-label={t.navegacao.rotulo}
+        onPointerDown={mostrarNome}
       >
         {SECOES.map((id, i) => (
           <a
