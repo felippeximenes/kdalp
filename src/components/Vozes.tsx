@@ -38,8 +38,8 @@ export function Vozes() {
                 <img
                   src={`/media/vozes/${v.foto}.webp`}
                   alt={v.nome}
-                  width={620}
-                  height={662}
+                  width={v.largura}
+                  height={v.altura}
                   loading="lazy"
                   decoding="async"
                 />

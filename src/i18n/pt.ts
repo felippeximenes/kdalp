@@ -116,11 +116,11 @@ export const pt: Dicionario = {
     rotulo: 'O retorno',
     titulo: 'Seis anos de silêncio',
     texto:
-      'A última música inédita tinha saído em 2020. Em outubro de 2026, o grupo voltou com um clipe da Fortiche, o estúdio de Arcane, e uma fase nova: mais madura, com cara de alta-costura e cheiro de fumaça. O silêncio virou fogo, a pausa virou estreia, e o velório virou passarela.',
-    palavrasChave: ['fogo', 'estreia', 'passarela'],
+      'A última música inédita tinha saído em 2020, no EP ALL OUT. Em 19 de outubro de 2026, o K/DA voltou com um clipe da Fortiche, o estúdio de Arcane, que começa num velório e termina num palco sob chuva de confete. Duas vozes de 2018 ficaram, e duas chegaram agora.',
+    palavrasChave: ['Fortiche', 'velório', 'confete'],
     numeros: [
       { valor: '6 anos', legenda: 'desde o último inédito' },
-      { valor: '9,2 mi', legenda: 'views nas primeiras 24 horas' },
+      { valor: '3 mi', legenda: 'views nas primeiras seis horas' },
       { valor: '4 faixas', legenda: 'no EP FIRESTARTER' },
       { valor: '19 out 2026', legenda: 'estreia do clipe' },
     ],
@@ -343,11 +343,14 @@ export const pt: Dicionario = {
     },
     vazio: 'A galeria abre em breve. As primeiras obras estão a caminho.',
   },
-  coracao: { rotulo: 'Interlúdio', frase: 'Todo fogo começa com uma faísca.' },
+  coracao: {
+    rotulo: 'Interlúdio',
+    frase: 'Seis anos de espera. Três minutos e vinte e seis segundos de fogo.',
+  },
   assista: {
     rotulo: 'Assista',
     titulo: 'O clipe inteiro',
-    apoio: 'Do primeiro fósforo ao último flash, direto do canal oficial.',
+    apoio: 'No canal oficial do League of Legends, em 4K a 60 quadros.',
     botao: 'Assistir no YouTube',
   },
   rodape: {

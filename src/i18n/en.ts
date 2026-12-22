@@ -16,11 +16,11 @@ export const en: Dicionario = {
     rotulo: 'The comeback',
     titulo: 'Six years of silence',
     texto:
-      'Their last new song came out in 2020. In October 2026, the group returned with a video by Fortiche, the studio behind Arcane, and a new era: older, couture-sharp and smelling of smoke. The silence turned to fire, the pause became a premiere, and the wake became a runway.',
-    palavrasChave: ['fire', 'premiere', 'runway'],
+      'Their last new song came out in 2020, on the ALL OUT EP. On October 19, 2026, K/DA returned with a music video by Fortiche, the studio behind Arcane, that opens at a funeral and ends on a stage under falling confetti. Two voices from 2018 stayed, and two are new.',
+    palavrasChave: ['Fortiche', 'funeral', 'confetti'],
     numeros: [
       { valor: '6 years', legenda: 'since the last new song' },
-      { valor: '9.2M', legenda: 'views in the first 24 hours' },
+      { valor: '3M', legenda: 'views in the first six hours' },
       { valor: '4 tracks', legenda: 'on the FIRESTARTER EP' },
       { valor: 'Oct 19, 2026', legenda: 'video premiere' },
     ],
@@ -245,11 +245,15 @@ export const en: Dicionario = {
     },
     vazio: 'The gallery opens soon. The first pieces are on their way.',
   },
-  coracao: { rotulo: 'Interlude', frase: 'Every fire starts with a spark.' },
+  coracao: {
+    rotulo: 'Interlude',
+    // \u2060: não deixa a linha quebrar dentro de twenty-six
+    frase: 'Six years of waiting. Three minutes and twenty-\u2060six seconds of fire.',
+  },
   assista: {
     rotulo: 'Watch',
     titulo: 'The full video',
-    apoio: 'From the first match to the last flash, straight from the official channel.',
+    apoio: 'On the official League of Legends channel, in 4K at 60fps.',
     botao: 'Watch on YouTube',
   },
   rodape: {

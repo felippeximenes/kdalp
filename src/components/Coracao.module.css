@@ -14,14 +14,13 @@
   text-align: center;
 }
 .coracao > :global(.rotulo) {
-  color: var(--magenta);
+  color: var(--carmim-claro);
 }
 
 .svg {
   width: clamp(220px, 26vw, 34rem);
   overflow: visible;
-  filter: drop-shadow(0 0 24px rgba(255, 122, 26, 0.6))
-    drop-shadow(0 0 70px rgba(224, 33, 138, 0.55));
+  filter: drop-shadow(0 0 24px rgba(255, 122, 26, 0.6)) drop-shadow(0 0 70px var(--carmim-brilho));
 }
 .fogo {
   fill: url(#coracao-fogo);
@@ -35,7 +34,8 @@
 
 .frase {
   font: italic 400 clamp(1.75rem, 4.4vw, 4.5rem) / 1.2 var(--f-impacto);
-  text-shadow: var(--glow-titulo);
+  text-shadow: var(--glow-carmim);
+  text-wrap: balance;
 }
 
 .fagulhas {
@@ -53,7 +53,7 @@
   background: var(--ouro);
   box-shadow:
     0 0 8px var(--chama),
-    0 0 16px var(--magenta);
+    0 0 16px var(--carmim);
   opacity: 0;
   animation: subir var(--duracao) var(--atraso) ease-in infinite;
 }

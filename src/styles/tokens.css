@@ -34,6 +34,7 @@
   --glow-forte: 0 4px 90px rgba(224, 33, 138, 0.35);
   /* brilho magenta atrás das letras dos títulos */
   --glow-titulo: 0 0 40px rgba(224, 33, 138, 0.45), 0 0 120px rgba(224, 33, 138, 0.3);
+  --glow-carmim: 0 0 40px rgba(196, 22, 74, 0.45), 0 0 120px rgba(196, 22, 74, 0.3);
 
   /* fontes oficiais (src/styles/fonts.css): Big Shoulders nos títulos, DM Serif Display itálica em impacto e citações, Instrument Sans no texto (pesos 400–700) */
   --f-display: 'Big Shoulders', 'Arial Narrow', sans-serif;

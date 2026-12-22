@@ -11,7 +11,7 @@ export function Retorno({ reduzido }: { reduzido: boolean }) {
   const { t, idioma } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const texto = useRef<HTMLParagraphElement>(null);
-  const chaves = t.retorno.palavrasChave;
+  const chaves = t.retorno.palavrasChave.map(normalizar);
 
   // palavras acendem com o scroll
   useGSAP(
