@@ -1,8 +1,9 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { scrubVideo } from '../hooks/scrubVideo';
+import { TituloFumaca } from './TituloFumaca/TituloFumaca';
 import styles from './Hero.module.css';
 
 // segundos de public/media/hero.mp4 (parte 1 + parte 2 sem o quadro repetido da emenda)
@@ -16,6 +17,8 @@ export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null 
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const [chegou, setChegou] = useState(false);
+  const ativo = reduzido || chegou;
 
   useGSAP(
     () => {
@@ -37,6 +40,8 @@ export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null 
             end: '+=450%',
             pin: true,
             scrub: true,
+            // some um pouco antes de onde aparece: parado na borda, não fica trocando
+            onUpdate: ({ progress: p }) => setChegou((a) => p >= 0.8 || (a && p >= 0.76)),
           },
         })
         .to(tempo, { t: FIM_PARTE1, duration: 0.45 }, 0)
@@ -45,13 +50,7 @@ export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null 
         .to(tempo, { t: FIM, duration: 0.2 }, 0.8)
         .to(`.${styles.dica}`, { autoAlpha: 0, duration: 0.15 }, 0)
         .to(`.${styles.rotulo}`, { autoAlpha: 0, duration: 0.1 }, 0.45)
-        .from(`.${styles.sombra}`, { opacity: 0, duration: 0.06 }, 0.78)
-        .fromTo(
-          `.${styles.titulo}`,
-          { autoAlpha: 0, y: 40 },
-          { autoAlpha: 1, y: 0, duration: 0.08 },
-          0.8,
-        );
+        .from(`.${styles.sombra}`, { opacity: 0, duration: 0.06 }, 0.78);
 
       return limpar;
     },
@@ -72,10 +71,13 @@ export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null 
       <div className={styles.sombra} aria-hidden="true" />
       <p className={`rotulo ${styles.rotulo}`}>{t.hero.rotulo}</p>
       <div className={styles.titulo}>
-        <h1 className="cromo">
-          {t.hero.titulo} <em className="cromo-rosa">{t.hero.tituloEm}</em>
-        </h1>
-        <p>{t.hero.subtitulo}</p>
+        <TituloFumaca
+          linha1={t.hero.titulo}
+          linha2={t.hero.tituloEm}
+          ativo={ativo}
+          reduzido={reduzido}
+        />
+        <p className={`${styles.subtitulo} ${ativo ? styles.mostra : ''}`}>{t.hero.subtitulo}</p>
       </div>
       {!reduzido && (
         <p className={`rotulo ${styles.dica}`} aria-hidden="true">

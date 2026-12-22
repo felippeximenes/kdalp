@@ -105,10 +105,11 @@ export const pt: Dicionario = {
   idiomaRotulo: 'Idioma',
   carregando: 'Despertando',
   hero: {
-    rotulo: 'Projeto de fã · O retorno de 2026',
-    titulo: 'Do velório',
-    tituloEm: 'ao incêndio',
-    subtitulo: 'Seis anos depois, Ahri, Evelynn, Akali e Kai’Sa voltam com FIRESTARTER.',
+    rotulo: 'Projeto de fã · Outubro de 2026',
+    titulo: 'Elas',
+    tituloEm: 'voltaram.',
+    subtitulo:
+      'O K/DA voltou em 19 de outubro de 2026, com clipe da Fortiche, um EP de quatro faixas e duas vozes novas: Sophie Powers e Mimi Webb.',
     dica: 'Role para despertá-las',
   },
   retorno: {

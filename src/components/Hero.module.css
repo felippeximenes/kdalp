@@ -48,14 +48,27 @@
   color: #fff1f4;
   text-shadow: 0 2px 6px rgba(20, 10, 18, 0.55);
 }
-.titulo h1 {
-  font-size: clamp(3.5rem, 12vw, 14rem);
-  margin-top: var(--e1);
-}
-.titulo h1 em {
-  display: block;
-}
-.titulo p:last-child {
-  margin-top: var(--e2);
+.subtitulo {
+  position: relative; /* acima das nuvens */
+  max-width: 46ch;
+  margin: var(--e2) auto 0;
   font-size: clamp(1rem, 1.6vw, 1.35rem);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+/* entra quando as últimas letras acabam de se condensar */
+.mostra {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s 2.2s,
+    transform 0.9s 2.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .subtitulo {
+    transition: none;
+  }
 }

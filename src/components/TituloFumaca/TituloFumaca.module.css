@@ -1,0 +1,61 @@
+.titulo {
+  position: relative;
+  font-size: clamp(72px, 13vw, 240px);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-shadow: none;
+  /* a sombra do .cromo no título inteiro: por letra, o brilho de uma cairia sobre a vizinha */
+  filter: drop-shadow(0 2px 0 rgba(10, 2, 8, 0.7)) drop-shadow(0 0 28px rgba(224, 33, 138, 0.35));
+}
+.linha {
+  display: block;
+}
+.rosa {
+  font: italic 500 clamp(64px, 11vw, 200px) / 1 var(--f-impacto);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.letra {
+  position: relative;
+  display: inline-block;
+  visibility: hidden; /* até a fumaça chegar */
+}
+.tinta,
+.fumo {
+  display: inline-block;
+}
+.linha .tinta {
+  filter: none;
+}
+/* o itálico passa da própria caixa; mais folga que isso abre o espaço entre as letras */
+.rosa .tinta {
+  padding-inline: 0.04em;
+  margin-inline: -0.04em;
+}
+.fumo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 0.9; /* a mesma do .cromo */
+  color: #ff5fae;
+  text-shadow: 0 0 0.25em #ff2d8a;
+}
+.rosa .fumo {
+  line-height: 1;
+}
+
+/* a tela toda do hero, atrás das letras: as nuvens sobem sem corte */
+.nuvens {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.filtros {
+  position: absolute;
+  width: 0;
+  height: 0;
+}

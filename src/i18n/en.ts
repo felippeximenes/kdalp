@@ -5,10 +5,11 @@ export const en: Dicionario = {
   idiomaRotulo: 'Language',
   carregando: 'Awakening',
   hero: {
-    rotulo: 'Fan project · The 2026 comeback',
-    titulo: 'From the wake',
-    tituloEm: 'to the wildfire',
-    subtitulo: 'Six years on, Ahri, Evelynn, Akali and Kai’Sa return with FIRESTARTER.',
+    rotulo: 'Fan project · October 2026',
+    titulo: 'They’re',
+    tituloEm: 'back.',
+    subtitulo:
+      'K/DA returned on October 19, 2026, with a Fortiche music video, a four-track EP and two new voices: Sophie Powers and Mimi Webb.',
     dica: 'Scroll to wake them',
   },
   retorno: {
