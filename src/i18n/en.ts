@@ -63,6 +63,12 @@ export const en: Dicionario = {
     descricao: 'Inside a ribbon of fire, Evelynn gives way to Ahri.',
     tocar: 'Play the scene',
   },
+  rasante: {
+    titulo: 'The ride',
+    descricao:
+      'A pink blade slash splits Ahri’s profile in two; Akali rides past on a board trailing sparks and reaches toward the camera.',
+    tocar: 'Play the clip',
+  },
   quatro: {
     rotulo: 'The cast',
     titulo: 'The four',

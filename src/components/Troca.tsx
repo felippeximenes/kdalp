@@ -18,9 +18,8 @@ const FOCO = MOBILE
 // o vídeo tem 1920px: acima disso, menos zoom para não borrar
 const ZOOM = innerWidth > 1920 ? 1.2 : 1.28;
 
-/** primeiro quadro (Evelynn) ou último (Ahri revelada), AVIF/WebP, recorte vertical no celular */
-function Poster({ nome }: { nome: 'poster' | 'fim' }) {
-  const base = `/media/troca/${nome}`;
+/** primeiro ou último quadro do vídeo em tela cheia, AVIF/WebP, recorte vertical no celular */
+export function Poster({ base }: { base: string }) {
   const srcset = (ext: string) => `${base}-1280.${ext} 1280w, ${base}-1920.${ext} 1920w`;
   return (
     <picture>
@@ -107,7 +106,7 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
       </p>
       <div className={`vinheta ${styles.tela}`}>
         <div className={styles.zoom}>
-          <Poster nome={reduzido ? 'fim' : 'poster'} />
+          <Poster base={`/media/troca/${reduzido ? 'fim' : 'poster'}`} />
           {(!reduzido || tocando) && (
             <video
               ref={video}

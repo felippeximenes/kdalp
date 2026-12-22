@@ -1,0 +1,207 @@
+import { useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { useLanguage } from '../i18n/LanguageContext';
+import { criarFaiscas } from '../hooks/faiscas';
+import { scrubVideo } from '../hooks/scrubVideo';
+import { useVideoInteiro } from '../hooks/videoInteiro';
+import { Ficha } from './Ficha';
+import { Poster } from './Troca';
+import troca from './Troca.module.css';
+import styles from './Rasante.module.css';
+
+// all-intra, 24fps, 70 quadros: Akali passa de skate e estende a mão. Celular: corte vertical 9:16
+const SRC = matchMedia('(max-width: 899px)').matches
+  ? '/media/rasante/rasante-mobile.mp4'
+  : '/media/rasante/rasante.mp4';
+const DURACAO = 2.9;
+
+export function Rasante({ reduzido }: { reduzido: boolean }) {
+  const { t } = useLanguage();
+  const secao = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [tocando, setTocando] = useState(false);
+  const inteiro = useVideoInteiro(secao, SRC, !reduzido);
+
+  // a cena fica por cima do fim da ficha da Ahri e do começo da ficha da Akali (margens negativas no
+  // CSS) e só aparece enquanto presa: nas duas pontas a cópia coincide com a ficha real embaixo dela
+  useGSAP(
+    () => {
+      const v = video.current;
+      const el = secao.current;
+      if (reduzido || !v || !el || !canvas.current) return;
+      const { tempo, irPara, limpar } = scrubVideo(v);
+      const faiscas = criarFaiscas(canvas.current);
+      const lamina = el.querySelector(`.${styles.lamina}`);
+      const borda = el.querySelector(`.${styles.borda}`);
+      let largura = 0;
+      let altura = 0;
+
+      gsap
+        .timeline({
+          defaults: { ease: 'none' },
+          onUpdate() {
+            irPara();
+            const p = this.progress();
+            if (p > 0.08 && p < 0.2) {
+              const c = Number(gsap.getProperty(lamina, 'scaleY'));
+              faiscas.soltar(largura * (0.62 - 0.24 * c), altura * (-0.02 + 1.04 * c), 6);
+            } else if (p > 0.86 && p < 0.96) {
+              const x = (Number(gsap.getProperty(borda, 'xPercent')) / 100) * largura;
+              faiscas.soltar(x, Math.random() * altura, 4);
+            }
+          },
+          scrollTrigger: {
+            trigger: el,
+            start: 'top top',
+            end: '+=320%',
+            pin: true,
+            scrub: true,
+            invalidateOnRefresh: true, // os vw/vh viram px: recalcula ao redimensionar
+            onRefresh: () => {
+              largura = el.offsetWidth;
+              altura = el.offsetHeight;
+              faiscas.medir(largura, altura);
+            },
+            onToggle: ({ isActive }) => {
+              el.toggleAttribute('data-presa', isActive);
+              if (!isActive) faiscas.apagar();
+            },
+          },
+        })
+        // a lâmina risca a tela
+        .fromTo(lamina, { scaleY: 0 }, { scaleY: 1, duration: 0.12, ease: 'power2.out' }, 0.08)
+        .fromTo(`.${styles.flash}`, { opacity: 0 }, { opacity: 0.35, duration: 0.04 }, 0.18)
+        .fromTo(
+          `.${styles.flash}`,
+          { opacity: 0.35 },
+          { opacity: 0, duration: 0.04, immediateRender: false },
+          0.22,
+        )
+        // as metades se separam e revelam o skate
+        .fromTo(
+          `.${styles.esquerda}`,
+          { x: 0, y: 0, rotation: 0 },
+          { x: '-70vw', y: '-14vh', rotation: -6, duration: 0.16, ease: 'power2.in' },
+          0.2,
+        )
+        .fromTo(
+          `.${styles.direita}`,
+          { x: 0, y: 0, rotation: 0 },
+          { x: '70vw', y: '14vh', rotation: 6, duration: 0.16, ease: 'power2.in' },
+          0.2,
+        )
+        .fromTo(lamina, { opacity: 1 }, { opacity: 0, duration: 0.1 }, 0.2)
+        .fromTo(tempo, { t: 0 }, { t: DURACAO, duration: 0.64 }, 0.22)
+        .fromTo(
+          `.${troca.texto}`,
+          { autoAlpha: 0, y: 30 },
+          { autoAlpha: 1, y: 0, duration: 0.07, ease: 'power2.out' },
+          0.4,
+        )
+        .fromTo(
+          `.${troca.texto}`,
+          { autoAlpha: 1, y: 0 },
+          { autoAlpha: 0, y: -30, duration: 0.07, ease: 'power2.in', immediateRender: false },
+          0.63,
+        )
+        // chicote: a ficha da Akali varre a tela da direita para a esquerda
+        .fromTo(
+          `.${styles.video}`,
+          { filter: 'blur(0px)', x: 0, scale: 1 },
+          { filter: 'blur(14px)', x: '-12vw', scale: 1.06, duration: 0.1 },
+          0.86,
+        )
+        .fromTo(
+          `.${styles.akali}`,
+          { clipPath: 'inset(0% 0% 0% 100%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.1, ease: 'power2.out' },
+          0.86,
+        )
+        .fromTo(
+          `.${styles.akali} > *`,
+          { x: '6vw' },
+          { x: 0, duration: 0.1, ease: 'power2.out' },
+          0.86,
+        )
+        .fromTo(borda, { xPercent: 100 }, { xPercent: 0, duration: 0.1, ease: 'power2.out' }, 0.86)
+        .fromTo(borda, { opacity: 0 }, { opacity: 1, duration: 0.002 }, 0.86)
+        .fromTo(borda, { opacity: 1 }, { opacity: 0, duration: 0.01, immediateRender: false }, 0.95)
+        .set({}, {}, 1); // 0,96–1: parado na Akali
+      return () => {
+        el.removeAttribute('data-presa');
+        faiscas.apagar();
+        limpar();
+      };
+    },
+    { scope: secao, dependencies: [reduzido], revertOnUpdate: true },
+  );
+
+  const tocar = () => {
+    setTocando(true);
+    const v = video.current;
+    if (!v) return; // primeira vez: o vídeo monta já com autoplay
+    v.currentTime = 0;
+    void v.play();
+  };
+
+  return (
+    <section
+      ref={secao}
+      data-cobre
+      className={`${styles.rasante} ${reduzido ? '' : styles.sobreposta}`}
+      aria-labelledby="rasante-titulo"
+      aria-describedby="rasante-descricao"
+    >
+      <p id="rasante-descricao" className="sr-only">
+        {t.rasante.descricao}
+      </p>
+      <div className={`vinheta ${styles.camada} ${styles.video}`}>
+        <Poster base={`/media/rasante/${reduzido ? 'fim' : 'poster'}`} />
+        {(!reduzido || tocando) && (
+          <video
+            ref={video}
+            className={troca.midia}
+            src={reduzido ? SRC : inteiro}
+            muted
+            playsInline
+            preload="auto"
+            autoPlay={reduzido}
+            aria-hidden="true"
+          />
+        )}
+      </div>
+      <div className={troca.texto}>
+        <p className="rotulo">1:55</p>
+        <h2 className="cromo" id="rasante-titulo">
+          {t.rasante.titulo}
+        </h2>
+        {reduzido && (
+          <button type="button" className={troca.tocar} onClick={tocar}>
+            {t.rasante.tocar}
+          </button>
+        )}
+      </div>
+      {!reduzido && (
+        <div className={`${styles.camada} ${styles.frente}`} aria-hidden="true">
+          <div className={`${styles.camada} ${styles.metade} ${styles.esquerda}`}>
+            <Ficha id="ahri" copia />
+          </div>
+          <div className={`${styles.camada} ${styles.metade} ${styles.direita}`}>
+            <Ficha id="ahri" copia />
+          </div>
+          <div className={styles.diagonal}>
+            <div className={styles.lamina} />
+          </div>
+          <div className={`${styles.camada} ${styles.akali}`}>
+            <Ficha id="akali" copia />
+          </div>
+          <div className={`${styles.camada} ${styles.borda}`} />
+          <canvas ref={canvas} className={`${styles.camada} ${styles.faiscas}`} />
+          <div className={`${styles.camada} ${styles.flash}`} />
+        </div>
+      )}
+    </section>
+  );
+}

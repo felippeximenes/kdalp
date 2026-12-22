@@ -1,10 +1,11 @@
-import { Fragment, useRef, type CSSProperties } from 'react';
+import { Fragment, useRef } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { linkClipe, personagens, tempo } from '../data/personagens';
+import { personagens } from '../data/personagens';
 import { CaixaoKaisa } from './CaixaoKaisa/CaixaoKaisa';
-import { ResponsiveImage } from './ResponsiveImage';
+import { Ficha } from './Ficha';
+import { Rasante } from './Rasante';
 import { Troca } from './Troca';
 import styles from './AsQuatro.module.css';
 
@@ -14,17 +15,22 @@ export function AsQuatro({ reduzido }: { reduzido: boolean }) {
 
   // rack focus: o retrato entra desfocado e já está nítido antes de chegar ao meio da tela
   // (antes ia até 35%: no celular, o retrato de 70svh passava quase todo desfocado)
+  // só as fichas de verdade: as cópias do Rasante já nascem nítidas
   useGSAP(
     () => {
       if (reduzido) return;
-      gsap.utils.toArray<HTMLElement>(`.${styles.retrato}`).forEach((r) =>
-        gsap.from(r, {
-          filter: 'blur(10px)',
-          scale: 1.06,
-          ease: 'none',
-          scrollTrigger: { trigger: r, start: 'top bottom', end: 'top 65%', scrub: true },
-        }),
-      );
+      gsap.utils
+        .toArray<HTMLElement>(`.${styles.quatro} > .${styles.ficha} > .${styles.retrato}`)
+        // a da Akali entra pelo Rasante, já nítida: o desfoque rodaria escondido embaixo dele
+        .filter((_, i) => personagens[i]?.id !== 'akali')
+        .forEach((r) =>
+          gsap.from(r, {
+            filter: 'blur(10px)',
+            scale: 1.06,
+            ease: 'none',
+            scrollTrigger: { trigger: r, start: 'top bottom', end: 'top 65%', scrub: true },
+          }),
+        );
     },
     { scope: secao, dependencies: [reduzido], revertOnUpdate: true },
   );
@@ -38,62 +44,17 @@ export function AsQuatro({ reduzido }: { reduzido: boolean }) {
         </h2>
       </header>
 
-      {personagens.map((p, i) => {
-        const txt = t.quatro.personagens[p.id];
-        const cores = {
-          '--bg': p.cores.bg,
-          '--a1': p.cores.a1,
-          '--a2': p.cores.a2,
-          '--fg': p.cores.fg,
-          '--foco': p.foco,
-        } as CSSProperties;
-        return (
-          <Fragment key={p.id}>
-            {/* 1:02: a chama passa da Evelynn para a Ahri */}
-            {p.id === 'ahri' && <Troca reduzido={reduzido} />}
-            {/* 0:50: o caixão se abre e revela a Kai’Sa */}
-            {p.id === 'kaisa' && <CaixaoKaisa reduzido={reduzido} />}
-            <article className={`${styles.ficha} ${i % 2 ? styles.direita : ''}`} style={cores}>
-              <div className={styles.retrato}>
-                <ResponsiveImage
-                  nome={`retrato-${p.id}`}
-                  formato="retrato"
-                  alt={txt.retratoAlt}
-                  sizes="(min-width: 900px) 55vw, 100vw"
-                  loading="eager"
-                />
-              </div>
-              <div className={styles.info}>
-                <p className="rotulo">
-                  {String(i + 1).padStart(2, '0')} · {txt.papel}
-                </p>
-                <h3 className="cromo">{p.nome}</h3>
-                <p className={styles.gancho}>{txt.gancho}</p>
-                <p className={styles.bio}>{txt.historia}</p>
-                <dl className={styles.linhas}>
-                  <div className={styles.fogo}>
-                    <dt className="rotulo">{t.quatro.rotulos.fogo}</dt>
-                    <dd>{txt.fogo}</dd>
-                  </div>
-                  <div className={styles.jogo}>
-                    <dt className="rotulo">{t.quatro.rotulos.jogo}</dt>
-                    <dd>{txt.jogo}</dd>
-                  </div>
-                </dl>
-                <p className={styles.voz}>{txt.voz}</p>
-                <a
-                  className="pilula"
-                  href={linkClipe(p.momento)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t.verNoClipe} · {tempo(p.momento)}
-                </a>
-              </div>
-            </article>
-          </Fragment>
-        );
-      })}
+      {personagens.map((p) => (
+        <Fragment key={p.id}>
+          {/* 1:02: a chama passa da Evelynn para a Ahri */}
+          {p.id === 'ahri' && <Troca reduzido={reduzido} />}
+          {/* 1:55: Akali passa de skate e corta a ficha da Ahri */}
+          {p.id === 'akali' && <Rasante reduzido={reduzido} />}
+          {/* 0:50: o caixão se abre e revela a Kai’Sa */}
+          {p.id === 'kaisa' && <CaixaoKaisa reduzido={reduzido} />}
+          <Ficha id={p.id} />
+        </Fragment>
+      ))}
     </section>
   );
 }

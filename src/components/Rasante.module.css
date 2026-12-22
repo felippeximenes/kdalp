@@ -1,0 +1,106 @@
+.rasante {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #000;
+}
+
+/* cobre a última tela da ficha da Ahri e a primeira da Akali. Fora do pin fica quase transparente, e
+   não invisível, para o navegador já ter as camadas pintadas quando ela prender */
+.sobreposta {
+  --tela: 100vh;
+  z-index: 1;
+  height: var(--tela);
+  margin-block: calc(-1 * var(--tela));
+  opacity: 0.01;
+  pointer-events: none;
+}
+@supports (height: 100lvh) {
+  .sobreposta {
+    --tela: 100lvh; /* no celular, sem faixa vazia embaixo quando a barra do navegador some */
+  }
+}
+.sobreposta[data-presa] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.camada {
+  position: absolute;
+  inset: 0;
+}
+.video {
+  overflow: hidden;
+  will-change: transform, filter;
+}
+.frente {
+  z-index: 3; /* acima do título */
+  pointer-events: none;
+}
+
+.metade {
+  will-change: transform;
+}
+[data-presa] .metade {
+  pointer-events: auto;
+}
+/* a cópia encosta embaixo: é o fim da ficha que está na tela quando a cena prende */
+.metade > * {
+  position: absolute;
+  inset: auto 0 0;
+}
+/* 1px por baixo da outra: sem fio de antialias na emenda */
+.esquerda {
+  clip-path: polygon(0 0, calc(62% + 1px) 0, calc(38% + 1px) 100%, 0 100%);
+}
+.direita {
+  clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%);
+}
+
+/* de (62%, -2%) a (38%, 102%) */
+.diagonal {
+  position: absolute;
+  left: calc(62% - 2px);
+  top: -2%;
+  width: 4px;
+  height: hypot(24vw, 1.04 * var(--tela));
+  transform-origin: 50% 0;
+  transform: rotate(atan2(24vw, 1.04 * var(--tela)));
+}
+.lamina {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(#fff, #ffd6ea 40%, #ff4fa3);
+  box-shadow:
+    0 0 18px 4px #ff4fa3,
+    0 0 60px 10px #ff4fa388;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+.akali {
+  overflow: hidden;
+  will-change: clip-path;
+}
+.akali > * {
+  will-change: transform;
+}
+.borda::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -3px;
+  width: 6px;
+  background: #fff;
+  box-shadow:
+    0 0 24px 8px #ff4fa3,
+    0 0 80px 20px #ff4fa366;
+}
+.faiscas {
+  width: 100%;
+  height: 100%;
+}
+.flash {
+  background: #ff4fa3;
+  mix-blend-mode: screen;
+}

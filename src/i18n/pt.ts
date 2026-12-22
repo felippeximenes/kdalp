@@ -40,6 +40,7 @@ export interface Dicionario {
   };
   caixao: { titulo: string; descricao: string };
   troca: { titulo: string; descricao: string; tocar: string };
+  rasante: { titulo: string; descricao: string; tocar: string };
   quatro: {
     rotulo: string;
     titulo: string;
@@ -161,6 +162,12 @@ export const pt: Dicionario = {
   troca: {
     titulo: 'A chama muda de mãos',
     descricao: 'Em meio a uma fita de fogo, Evelynn dá lugar a Ahri.',
+    tocar: 'Tocar o trecho',
+  },
+  rasante: {
+    titulo: 'O rasante',
+    descricao:
+      'Um corte de lâmina rosa parte a ficha da Ahri ao meio; Akali passa de skate soltando faíscas e estende a mão para a câmera.',
     tocar: 'Tocar o trecho',
   },
   quatro: {
