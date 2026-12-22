@@ -35,8 +35,14 @@
   opacity: 1;
 }
 .kw.aceso {
-  color: var(--magenta);
-  text-shadow: 0 0 24px rgba(224, 33, 138, 0.6);
+  /* folga lateral: o f passa bastante da própria caixa */
+  padding-inline: 0.18em;
+  margin-inline: -0.18em;
+  color: transparent;
+  background: var(--carmim-gradiente) 0 0.28em / 100% 1em repeat-y;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 24px var(--carmim-brilho));
 }
 
 /* quatro números em linha (dois por linha no celular) */
@@ -78,8 +84,5 @@
 @media (prefers-reduced-motion: reduce) {
   .w {
     opacity: 1;
-  }
-  .kw {
-    color: var(--magenta);
   }
 }

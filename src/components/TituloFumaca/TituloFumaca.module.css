@@ -11,8 +11,8 @@
 .linha {
   display: block;
 }
-.rosa {
-  font: italic 500 clamp(64px, 11vw, 200px) / 1 var(--f-impacto);
+.italico {
+  font: italic 400 clamp(64px, 11vw, 200px) / 1 var(--f-impacto);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -30,7 +30,8 @@
   filter: none;
 }
 /* o itálico passa da própria caixa; mais folga que isso abre o espaço entre as letras */
-.rosa .tinta {
+.italico .tinta {
+  background-position: 0 0.1em;
   padding-inline: 0.04em;
   margin-inline: -0.04em;
 }
@@ -39,10 +40,10 @@
   left: 0;
   top: 0;
   line-height: 0.9; /* a mesma do .cromo */
-  color: #ff5fae;
-  text-shadow: 0 0 0.25em #ff2d8a;
+  color: #ff6f8f;
+  text-shadow: 0 0 0.25em var(--carmim-brilho);
 }
-.rosa .fumo {
+.italico .fumo {
   line-height: 1;
 }
 

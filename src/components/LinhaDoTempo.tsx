@@ -30,7 +30,7 @@ export function LinhaDoTempo({ reduzido }: { reduzido: boolean }) {
         <div>
           <p className="rotulo">{t.tempo.rotulo}</p>
           <h2 className="cromo" id="tempo-titulo">
-            {t.tempo.titulo} <em className="cromo-rosa">{t.tempo.tituloEm}</em>
+            {t.tempo.titulo} <em className="carmim">{t.tempo.tituloEm}</em>
           </h2>
         </div>
         <p className={styles.apoio}>{largo ? t.tempo.apoio : t.tempo.apoioToque}</p>

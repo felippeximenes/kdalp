@@ -176,7 +176,10 @@
   text-transform: uppercase;
 }
 .faixas [aria-pressed='true'] .numero {
-  color: var(--magenta);
+  color: transparent;
+  background: var(--carmim-gradiente);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 .faixas [aria-pressed='true'] .nome {
   color: #fff;

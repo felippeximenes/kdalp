@@ -5,6 +5,11 @@
   --marfim: #e8dcc8;
   --magenta: #e0218a;
   --magenta-fundo: #d91f85; /* atrás de texto branco: contraste 4.5:1 */
+  /* itálicos de impacto: o vinho da fumaça do Retorno, clareado para dar leitura */
+  --carmim: #e0305c; /* cor sólida de referência */
+  --carmim-claro: #ff8aa5;
+  --carmim-brilho: rgba(196, 22, 74, 0.6);
+  --carmim-gradiente: linear-gradient(#ffd0da 0%, #ff6f8f 38%, #c4164a 60%, #ff8aa5 100%);
   --sangue: #b3122e;
   --chama: #ff7a1a;
   --ouro: #ffc94a;
@@ -30,9 +35,9 @@
   /* brilho magenta atrás das letras dos títulos */
   --glow-titulo: 0 0 40px rgba(224, 33, 138, 0.45), 0 0 120px rgba(224, 33, 138, 0.3);
 
-  /* fontes oficiais (src/styles/fonts.css): Big Shoulders nos títulos, Bodoni Moda itálica em impacto e citações, Instrument Sans no texto (pesos 400–700) */
+  /* fontes oficiais (src/styles/fonts.css): Big Shoulders nos títulos, DM Serif Display itálica em impacto e citações, Instrument Sans no texto (pesos 400–700) */
   --f-display: 'Big Shoulders', 'Arial Narrow', sans-serif;
-  --f-impacto: 'Bodoni Moda', Didot, Georgia, serif;
+  --f-impacto: 'DM Serif Display', Georgia, serif;
   --f-texto: 'Instrument Sans', system-ui, sans-serif;
 
   /* escala de espaços 14 · 26 · 60 · 76 · 154; em rem para crescer com a tela (ver html em global.css) */

@@ -50,7 +50,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
         <div>
           <p className="rotulo">{t.fas.rotulo}</p>
           <h2 className="cromo" id="fas-titulo">
-            {t.fas.titulo} <em className="cromo-rosa">{t.fas.tituloEm}</em>
+            {t.fas.titulo} <em className="carmim">{t.fas.tituloEm}</em>
           </h2>
         </div>
         <p>{t.fas.texto}</p>

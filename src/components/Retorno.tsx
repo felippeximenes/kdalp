@@ -33,7 +33,7 @@ export function Retorno({ reduzido }: { reduzido: boolean }) {
     { scope: secao, dependencies: [reduzido, idioma], revertOnUpdate: true },
   );
 
-  // pré-aquece os textos: título pela máscara e palavras acesas, com o brilho rosa
+  // pré-aquece os textos: título pela máscara e palavras acesas, com o brilho carmim
   useEffect(() => {
     if (reduzido || !secao.current) return;
     const ctrl = new AbortController();
@@ -64,7 +64,9 @@ export function Retorno({ reduzido }: { reduzido: boolean }) {
       <p ref={texto} className={styles.texto}>
         {t.retorno.texto.split(/\s+/).map((w, i) => (
           <span key={`${idioma}-${i}`}>
-            <span className={`${styles.w} ${chaves.includes(normalizar(w)) ? styles.kw : ''}`}>
+            <span
+              className={`${styles.w} ${chaves.includes(normalizar(w)) ? styles.kw : ''} ${reduzido ? styles.aceso : ''}`}
+            >
               {w}
             </span>{' '}
           </span>

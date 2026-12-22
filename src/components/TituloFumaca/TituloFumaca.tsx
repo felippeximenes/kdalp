@@ -112,8 +112,8 @@ function criarMotor(h1: HTMLElement, svg: Element, canvas: HTMLCanvasElement) {
       n.y += n.vy * d;
       n.r += 0.35 * dpr * d;
       const g = cx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
-      g.addColorStop(0, `rgba(255, 110, 180, ${0.16 * n.vida})`);
-      g.addColorStop(1, 'rgba(255, 110, 180, 0)');
+      g.addColorStop(0, `rgba(255, 111, 143, ${0.16 * n.vida})`);
+      g.addColorStop(1, 'rgba(255, 111, 143, 0)');
       cx.fillStyle = g;
       cx.beginPath();
       cx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
@@ -179,14 +179,14 @@ function criarMotor(h1: HTMLElement, svg: Element, canvas: HTMLCanvasElement) {
 interface Props {
   /** em cromo */
   linha1: string;
-  /** rosa, em itálico */
+  /** carmim, em itálico */
   linha2: string;
   /** true condensa as letras; false desfaz em fumaça */
   ativo: boolean;
   reduzido: boolean;
 }
 
-/** Título que se condensa letra por letra a partir de fumaça rosa; o mouse levanta a fumaça de novo */
+/** Título que se condensa letra por letra a partir de fumaça carmim; o mouse levanta a fumaça de novo */
 export function TituloFumaca({ linha1, linha2, ativo, reduzido }: Props) {
   const id = useId();
   const h1 = useRef<HTMLHeadingElement>(null);
@@ -233,7 +233,7 @@ export function TituloFumaca({ linha1, linha2, ativo, reduzido }: Props) {
 
   const linhas = [
     { texto: linha1, classe: styles.linha, tinta: 'cromo' },
-    { texto: linha2, classe: `${styles.linha} ${styles.rosa}`, tinta: 'cromo-rosa' },
+    { texto: linha2, classe: `${styles.linha} ${styles.italico}`, tinta: 'carmim' },
   ];
   return (
     <>

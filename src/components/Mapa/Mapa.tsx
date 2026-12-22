@@ -39,7 +39,7 @@ export function Mapa({ reduzido, ligar }: { reduzido: boolean; ligar: boolean })
       <header className={styles.cabeca} data-revelar>
         <p className="rotulo">{t.mapa.rotulo}</p>
         <h2 className="cromo" id="mapa-titulo">
-          {t.mapa.titulo} <em className="cromo-rosa">{t.mapa.tituloEm}</em>
+          {t.mapa.titulo} <em className="carmim">{t.mapa.tituloEm}</em>
         </h2>
         <p>{t.mapa.texto}</p>
       </header>

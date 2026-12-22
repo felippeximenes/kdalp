@@ -23,7 +23,7 @@ export function Vozes() {
       <header className={styles.topo} data-revelar>
         <p className="rotulo">{t.vozes.rotulo}</p>
         <h2 className="cromo" id="vozes-titulo">
-          {t.vozes.titulo} <em className="cromo-rosa">{t.vozes.tituloEm}</em>
+          {t.vozes.titulo} <em className="carmim">{t.vozes.tituloEm}</em>
         </h2>
         <p className={styles.intro}>{t.vozes.texto}</p>
       </header>

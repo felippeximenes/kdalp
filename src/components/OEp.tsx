@@ -45,7 +45,7 @@ export function OEp({ reduzido }: { reduzido: boolean }) {
         <header data-revelar>
           <p className="rotulo">{t.ep.rotulo}</p>
           <h2 className="cromo" id="ep-titulo">
-            {t.ep.titulo} <em className="cromo-rosa">{t.ep.tituloEm}</em>
+            {t.ep.titulo} <em className="carmim">{t.ep.tituloEm}</em>
           </h2>
           <p>{t.ep.texto}</p>
         </header>

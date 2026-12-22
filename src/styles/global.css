@@ -105,17 +105,17 @@ h3 {
   }
 }
 /* frase de impacto dentro de um título */
-.cromo-rosa {
+.carmim {
   /* o itálico passa da própria caixa: folga lateral para o gradiente não cortar a letra */
   padding-inline: 0.1em;
   margin-inline: -0.1em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  font: italic 500 1em/1 var(--f-impacto);
+  font: italic 400 1em/1 var(--f-impacto);
   text-transform: none;
   color: transparent;
-  background: linear-gradient(#ffe3f2 0%, #ffb0d8 28%, #f04a9e 55%, #ff7ab8 80%, #ffd6ec 100%) 0
-    0.05em / 100% 1em repeat-y;
+  /* do alto do l ao pé do p; em bloco a caixa é mais justa e o começo vai para 0.1em */
+  background: var(--carmim-gradiente) 0 0.28em / 100% 1em repeat-y;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-stroke: 0;
