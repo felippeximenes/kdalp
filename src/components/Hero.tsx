@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import type Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
+import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../i18n/LanguageContext';
 import { scrubVideo } from '../hooks/scrubVideo';
 import { travarRolagem } from '../hooks/travarRolagem';
@@ -48,10 +49,11 @@ export function Hero({ reduzido, src, lenis }: Props) {
       // movimento reduzido: quadro fixo, o último de fogo
       const { tempo, irPara, limpar } = scrubVideo(v, reduzido ? FIM : 0);
       if (reduzido) return limpar;
+      const ponto = (st: ScrollTrigger) => Math.ceil(st.start + TITULO * (st.end - st.start));
 
       // 450vh fixado; a rolagem anda o vídeo por trechos: parte 1 até 45%, estouro em 60%,
       // fogo total em 80%, e daí o título sobre as chamas
-      gsap
+      const tl = gsap
         .timeline({
           defaults: { ease: 'none' },
           onUpdate: irPara,
@@ -70,9 +72,7 @@ export function Hero({ reduzido, src, lenis }: Props) {
               // sem Lenis, a página ainda está carregando: foi recarregada já abaixo do título
               if (!lenis.current) return;
               falta.current = new Set(['titulo', 'subtitulo']);
-              soltar.current = travarRolagem(lenis.current, () =>
-                Math.ceil(st.start + TITULO * (st.end - st.start)),
-              );
+              soltar.current = travarRolagem(lenis.current, () => ponto(st));
             },
           },
         })
@@ -84,7 +84,19 @@ export function Hero({ reduzido, src, lenis }: Props) {
         .to(`.${styles.rotulo}`, { autoAlpha: 0, duration: 0.1 }, 0.45)
         .from(`.${styles.sombra}`, { opacity: 0, duration: 0.06 }, 0.78);
 
-      return limpar;
+      // a rolagem do End é do navegador e passaria direto pela trava, sem dar para interromper
+      const irAoTitulo = (e: KeyboardEvent) => {
+        const st = tl.scrollTrigger;
+        if (e.key !== 'End' || jaTravou.current || !lenis.current || !st) return;
+        e.preventDefault();
+        scrollTo({ top: ponto(st), behavior: 'smooth' });
+      };
+      addEventListener('keydown', irAoTitulo);
+
+      return () => {
+        removeEventListener('keydown', irAoTitulo);
+        limpar();
+      };
     },
     { scope: secao, dependencies: [reduzido], revertOnUpdate: true },
   );

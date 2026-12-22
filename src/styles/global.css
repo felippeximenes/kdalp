@@ -17,6 +17,10 @@ html.lenis body {
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
+/* o lenis.css esconde a barra de rolagem quando ele para, e isso refaz o layout da página inteira */
+html.lenis.lenis-stopped {
+  overflow: visible;
+}
 
 body {
   background: var(--noite);
