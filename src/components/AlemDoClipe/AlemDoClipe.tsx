@@ -111,7 +111,12 @@ export function AlemDoClipe({ reduzido }: { reduzido: boolean }) {
   }, [video]);
 
   return (
-    <section ref={secao} className="secao" id="alem-do-clipe" aria-labelledby="videos-titulo">
+    <section
+      ref={secao}
+      className={`secao ${styles.alem}`}
+      id="alem-do-clipe"
+      aria-labelledby="videos-titulo"
+    >
       <header className="secao-topo" data-revelar>
         <div>
           <p className="rotulo">{t.videos.rotulo}</p>

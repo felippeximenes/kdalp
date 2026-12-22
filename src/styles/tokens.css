@@ -51,7 +51,10 @@
   --gutter: clamp(20px, 4vw, 72px);
   --coluna: min(2200px, 100vw - 2 * var(--gutter));
   --margem: calc((100% - var(--coluna)) / 2); /* da borda da tela até a coluna */
-  --titulo-secao: clamp(3.5rem, 12vw, 16rem);
+  /* pela largura e pela altura: na maioria das telas o título ocupa uma linha, de borda a borda, e sobra
+     tela para o conteúdo da seção */
+  --titulo-secao: clamp(3.5rem, min(10.8vw, 19svh), 16rem);
+  --respiro: min(var(--e5) / 2, 8svh); /* em cima e embaixo de cada seção */
   --corpo: clamp(1rem, 0.4vw + 0.9rem, 1.25rem); /* textos de apoio das seções */
   --linha: 50ch; /* ~70 caracteres: o "0", que define o ch, é mais largo que a letra média */
 }

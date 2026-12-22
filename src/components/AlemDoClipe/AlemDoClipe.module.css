@@ -1,3 +1,6 @@
+.alem:lang(en) {
+  --titulo-secao: clamp(3.5rem, min(8.5vw, 19svh), 16rem); /* mais letras na mesma linha */
+}
 .eras,
 .palco,
 .fita {
@@ -10,7 +13,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 2.2rem;
-  margin-top: var(--e3);
+  margin-top: min(var(--e3), 2svh);
   border-bottom: 1px solid var(--fio);
 }
 .eras::after {
@@ -54,10 +57,13 @@
 
 .palco {
   display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  /* o vídeo fica com a altura que sobra da tela: título, texto e abas somam ~15rem mais a letra */
+  grid-template-columns:
+    clamp(40%, (100svh - var(--respiro) - 0.9 * var(--titulo-secao) - 15rem) * 16 / 9, 62%)
+    minmax(0, 1fr);
   gap: clamp(1.5rem, 3vw, 3.5rem);
   align-items: end;
-  margin-top: var(--e2);
+  margin-top: min(var(--e2), 2svh);
 }
 
 /* o fundo aparece enquanto a capa carrega, ou se não houver capa */
@@ -195,8 +201,8 @@
   color: var(--carmim-claro);
 }
 .ficha h3 {
-  margin-top: 1rem;
-  font-size: clamp(2.6rem, 4.6vw, 4.6rem);
+  margin-top: min(1rem, 1.5svh);
+  font-size: clamp(2.6rem, min(4.6vw, 7.5svh), 4.6rem);
 }
 /* em bloco, o gradiente começa no alto do l e a folga embaixo alcança a perna do y */
 .ficha .tipo {
@@ -207,7 +213,7 @@
   font-size: clamp(1.5rem, 2.2vw, 2rem);
 }
 .quem {
-  margin-top: 1rem;
+  margin-top: min(1rem, 1.5svh);
   font-size: 1rem;
 }
 .quem strong {
@@ -220,7 +226,7 @@
 }
 .nota {
   max-width: 34ch;
-  margin-top: 1rem;
+  margin-top: min(1rem, 1.5svh);
   color: var(--petala);
 }
 .acoes {
@@ -228,7 +234,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem 1.4rem;
-  margin-top: 1.8rem;
+  margin-top: min(1.8rem, 2.8svh);
 }
 .acoes .assistir {
   border: 0;

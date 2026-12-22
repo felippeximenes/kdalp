@@ -1,11 +1,17 @@
 .assista {
-  padding-top: var(--e5);
+  --sobe: 14svh; /* o vídeo começa por baixo do cabeçalho: o alto dele é só o degradê */
+  padding-top: var(--respiro);
 }
 
 /* a emenda precisa encostar no vídeo */
 .assista .cabeca {
-  margin-bottom: 0;
-  padding-bottom: var(--e4);
+  z-index: 1;
+  margin-bottom: calc(-1 * var(--sobe));
+  padding-bottom: var(--e2);
+}
+/* a emenda termina onde o vídeo começa */
+.assista .cabeca::after {
+  bottom: var(--sobe);
 }
 .apoio {
   margin-top: var(--e1);

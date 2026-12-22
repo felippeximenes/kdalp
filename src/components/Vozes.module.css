@@ -1,5 +1,5 @@
 .vozes {
-  --letra: clamp(4.5rem, 14vw, 18rem);
+  --letra: clamp(4.5rem, min(14vw, 21svh), 18rem);
 }
 
 /* número da página, vazado, atrás de tudo */
@@ -8,7 +8,7 @@
   z-index: -1;
   top: 40px;
   right: 0;
-  font: 800 clamp(11rem, 29vw, 37rem) / 0.8 var(--f-display);
+  font: 800 clamp(11rem, min(29vw, 46svh), 37rem) / 0.8 var(--f-display);
   color: transparent;
   -webkit-text-stroke: 1.5px rgba(247, 182, 200, 0.3);
 }
@@ -16,7 +16,7 @@
 .lateral {
   position: absolute;
   right: calc(100% + 14px);
-  top: calc(var(--e5) / 2);
+  top: var(--respiro);
   writing-mode: vertical-rl;
   rotate: 180deg;
   font-size: 0.6875rem;
@@ -64,7 +64,7 @@
 .colagem {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-block: var(--e3);
+  margin-block: min(var(--e3), 3svh) var(--e3);
 }
 .voz {
   display: contents;
@@ -82,7 +82,7 @@
 .voz:nth-child(1) {
   --giro: -3deg;
   --largura: 102%;
-  --desce: 4.5vw;
+  --desce: min(4.5vw, 4svh);
 }
 .voz:nth-child(2) {
   --giro: 2deg;
@@ -92,18 +92,19 @@
 .voz:nth-child(3) {
   --giro: -1.5deg;
   --largura: 103%;
-  --desce: 6vw;
+  --desce: min(6vw, 5svh);
 }
 .voz:nth-child(4) {
   --giro: 3deg;
   --largura: 98%;
-  --desce: 2vw;
+  --desce: min(2vw, 2svh);
 }
 .foto img:first-child {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 4;
+  max-height: 44svh; /* a colagem mantém a largura e cabe na tela com o título */
   object-fit: cover;
   object-position: center 15%;
   border: 6px solid var(--marfim);

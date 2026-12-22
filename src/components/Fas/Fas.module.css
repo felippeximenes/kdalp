@@ -4,7 +4,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-block: 36px;
+  margin-block: min(36px, 2.8svh);
 }
 .personagens,
 .tipos {

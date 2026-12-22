@@ -164,7 +164,7 @@ blockquote {
   font-size: var(--titulo-secao);
 }
 /* seções transparentes, de tela cheia: a fumaça de fundo aparece.
-   Cada uma traz metade do respiro: entre duas vizinhas, --e5 */
+   Cada uma traz metade do respiro entre duas vizinhas */
 .secao {
   width: var(--coluna);
   min-height: 100vh;
@@ -173,7 +173,7 @@ blockquote {
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   margin-inline: auto;
-  padding-block: calc(var(--e5) / 2);
+  padding-block: var(--respiro);
 }
 .secao .rotulo {
   color: var(--petala);
@@ -202,7 +202,7 @@ blockquote {
   bottom: 0;
   background: linear-gradient(transparent, var(--noite));
 }
-/* título de um lado, texto de apoio do outro */
+/* título em cima, de borda a borda, e o texto de apoio embaixo */
 .secao-topo {
   display: flex;
   flex-wrap: wrap;
@@ -215,11 +215,12 @@ blockquote {
 }
 @media (min-width: 900px) {
   .secao-topo {
-    flex-wrap: nowrap;
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    gap: min(var(--e1), 1.6svh);
   }
 }
 .secao-topo > p {
-  max-width: 26em;
   font-size: max(1.125rem, var(--corpo));
   color: var(--areia);
 }

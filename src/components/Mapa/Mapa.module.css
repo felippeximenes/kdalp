@@ -4,14 +4,15 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   grid-template-rows: 1fr 1fr;
   align-content: stretch;
-  row-gap: var(--e2);
+  row-gap: min(var(--e2), 2.4svh);
   padding: 0 0 0 var(--margem);
 }
 .cabeca {
   display: grid;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: min(18px, 2svh);
   align-self: end;
-  padding-top: calc(var(--e5) / 2);
+  padding-top: var(--respiro);
 }
 .cabeca,
 .lista {
@@ -20,7 +21,18 @@
   margin-right: clamp(32px, 4.5vw, 5rem);
 }
 .cabeca h2 {
-  font-size: clamp(3.5rem, 7vw, 9rem);
+  font-size: clamp(3.5rem, min(7.5vw, 13svh), 9rem);
+}
+/* no computador o título passa da coluna, por cima do mapa */
+@media (min-width: 821px) {
+  .cabeca h2 {
+    width: max-content;
+  }
+  .cabeca h2 em {
+    display: block;
+    width: max-content;
+    background-position: 0 0.1em;
+  }
 }
 .cabeca > p:last-child {
   max-width: var(--linha);
@@ -31,14 +43,14 @@
 /* sanfona: uma região aberta por vez */
 .lista {
   align-self: start;
-  margin-bottom: calc(var(--e5) / 2);
+  margin-bottom: var(--respiro);
   border-top: 1px solid var(--fio);
 }
 .regiao {
   border-bottom: 1px solid var(--fio);
 }
 .regiao h3 {
-  font-size: 1.875rem;
+  font-size: min(1.875rem, 3.6svh);
 }
 .regiao button {
   all: unset;
@@ -51,7 +63,7 @@
   gap: 4px 12px;
   width: 100%;
   min-height: 44px;
-  padding: 18px 0;
+  padding: min(18px, 1.5svh) 0;
   transition: color 0.2s;
 }
 .regiao button:focus-visible {
@@ -89,7 +101,7 @@
 .dobra p::after {
   content: '';
   display: block;
-  height: 20px;
+  height: min(20px, 1.8svh);
 }
 .aberta {
   grid-template-rows: 1fr;
@@ -183,7 +195,7 @@
 .cartao {
   position: absolute;
   z-index: 2;
-  top: calc(var(--e5) / 2);
+  top: var(--respiro);
   right: var(--gutter);
   width: 16.25rem;
   display: grid;
@@ -227,7 +239,11 @@
   }
   .lista {
     order: 1;
+    z-index: 2;
     margin-bottom: 0;
+  }
+  .cabeca h2 {
+    font-size: clamp(3rem, 13vw, 5rem);
   }
   /* o mapa e os rostos entram direto na grade da seção, com a lista entre eles */
   .painel {
@@ -238,12 +254,13 @@
     position: relative;
     inset: auto;
     aspect-ratio: 1.4;
+    margin-block: -38px; /* sobra de céu e mar em volta dos continentes */
   }
   .cartao {
     position: static;
     order: 2;
     width: auto;
-    margin: 0 var(--gutter) calc(var(--e5) / 2);
+    margin: 0 var(--gutter) var(--respiro);
     grid-template-columns: auto 1fr;
     align-items: center;
     gap: 4px 14px;
