@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { useLanguage } from '../i18n/LanguageContext';
-import { DESFOQUES, ensaiar } from '../hooks/ensaiar';
-import { criarFaiscas } from '../hooks/faiscas';
-import { scrubVideo } from '../hooks/scrubVideo';
-import { useVideoInteiro } from '../hooks/videoInteiro';
-import { Ficha } from './Ficha';
-import { Poster } from './Troca';
-import troca from './Troca.module.css';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { DESFOQUES, ensaiar } from '../../hooks/ensaiar';
+import { ocioso } from '../../hooks/ocioso';
+import { scrubVideo } from '../../hooks/scrubVideo';
+import { useVideoInteiro } from '../../hooks/videoInteiro';
+import { WEBGL } from '../../hooks/webgl';
+import { Ficha } from '../Ficha';
+import { Poster } from '../Troca';
+import { desenharFenda, lerCorte, lerFenda, recortes } from './corte';
+import { criarFaiscas } from './faiscas';
+import type { Kama } from './kama';
+import troca from '../Troca.module.css';
 import styles from './Rasante.module.css';
 
 // all-intra, 24fps, 70 quadros: Akali passa de skate e estende a mão. Celular: corte vertical 9:16
@@ -22,6 +26,9 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
   const secao = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const canvasKama = useRef<HTMLCanvasElement>(null);
+  const kama = useRef<Kama | null>(null);
+  const [perto, setPerto] = useState(false);
   const [tocando, setTocando] = useState(false);
   const inteiro = useVideoInteiro(secao, SRC, !reduzido);
 
@@ -34,25 +41,61 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
       if (reduzido || !v || !el || !canvas.current) return;
       const { tempo, irPara, limpar } = scrubVideo(v);
       const faiscas = criarFaiscas(canvas.current);
-      const lamina = el.querySelector(`.${styles.lamina}`);
       const borda = el.querySelector(`.${styles.borda}`);
       let largura = 0;
       let altura = 0;
+      const [metadeA, metadeB] = [styles.esquerda, styles.direita].map((c) =>
+        el.querySelector<HTMLElement>(`.${c}`),
+      );
+      let ultimo = -1;
+      let kamaDesenhada: Kama | null = null;
 
-      gsap
+      // Um só estado por quadro para a kama, a fenda e as lascas, lido depois que a rolagem andou (o tick do
+      // Lenis entra antes na fila): com relógios separados, a lâmina pulava em relação ao rasgo
+      const quadro = () => {
+        const p = tl.progress();
+        const c = lerCorte(p);
+        const d = Math.min(gsap.ticker.deltaRatio(60), 3);
+        const fenda = lerFenda(c, largura, altura);
+        const k = kama.current;
+        if (p !== ultimo || k !== kamaDesenhada) {
+          const [a, b] = c.rasgo > 0 ? recortes(fenda, largura, altura) : ['', ''];
+          if (metadeA) metadeA.style.clipPath = a;
+          if (metadeB) metadeB.style.clipPath = b;
+          const aparece = c.f > 0 && c.f < 1;
+          if (aparece) k?.desenhar(c);
+          if (canvasKama.current) canvasKama.current.style.opacity = aparece ? '1' : '0';
+          kamaDesenhada = k;
+        }
+        if (p !== ultimo) {
+          if (c.rasgo > 0 && c.rasgo < 1) {
+            faiscas.soltar(...fenda.ponta, 3);
+            faiscas.lascar(...fenda.ponta, 3);
+          } else if (p > 0.86 && p < 0.96) {
+            const x = (Number(gsap.getProperty(borda, 'xPercent')) / 100) * largura;
+            faiscas.soltar(x, Math.random() * altura, 4);
+          }
+          // por baixo da kama no corte, por cima da ficha da Akali na varredura
+          if (canvas.current) canvas.current.style.zIndex = p > 0.8 ? '1' : '';
+        }
+        faiscas.desenhar(
+          d,
+          c.rasgo > 0 && c.bordas > 0
+            ? (cx) => desenharFenda(cx, c, fenda, largura, altura)
+            : undefined,
+        );
+        ultimo = p;
+      };
+      const parar = () => {
+        gsap.ticker.remove(quadro);
+        faiscas.apagar();
+        ultimo = -1;
+      };
+
+      const tl = gsap
         .timeline({
           defaults: { ease: 'none' },
-          onUpdate() {
-            irPara();
-            const p = this.progress();
-            if (p > 0.08 && p < 0.2) {
-              const c = Number(gsap.getProperty(lamina, 'scaleY'));
-              faiscas.soltar(largura * (0.62 - 0.24 * c), altura * (-0.02 + 1.04 * c), 6);
-            } else if (p > 0.86 && p < 0.96) {
-              const x = (Number(gsap.getProperty(borda, 'xPercent')) / 100) * largura;
-              faiscas.soltar(x, Math.random() * altura, 4);
-            }
-          },
+          onUpdate: irPara,
           scrollTrigger: {
             trigger: el,
             start: 'top top',
@@ -64,15 +107,16 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
               largura = el.offsetWidth;
               altura = el.offsetHeight;
               faiscas.medir(largura, altura);
+              kama.current?.medir(largura, altura);
+              ultimo = -1; // medir apaga os canvas: desenha de novo
             },
             onToggle: ({ isActive }) => {
               el.toggleAttribute('data-presa', isActive);
-              if (!isActive) faiscas.apagar();
+              if (isActive) gsap.ticker.add(quadro);
+              else parar();
             },
           },
         })
-        // a lâmina risca a tela
-        .fromTo(lamina, { scaleY: 0 }, { scaleY: 1, duration: 0.12, ease: 'power2.out' }, 0.08)
         .fromTo(`.${styles.flash}`, { opacity: 0 }, { opacity: 0.35, duration: 0.04 }, 0.18)
         .fromTo(
           `.${styles.flash}`,
@@ -93,7 +137,6 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
           { x: '70vw', y: '14vh', rotation: 6, duration: 0.16, ease: 'power2.in' },
           0.2,
         )
-        .fromTo(lamina, { opacity: 1 }, { opacity: 0, duration: 0.1 }, 0.2)
         .fromTo(tempo, { t: 0 }, { t: DURACAO, duration: 0.64 }, 0.22)
         .fromTo(
           `.${troca.texto}`,
@@ -132,14 +175,46 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
         .set({}, {}, 1); // 0,96–1: parado na Akali
       return () => {
         el.removeAttribute('data-presa');
-        faiscas.apagar();
+        parar();
         limpar();
       };
     },
     { scope: secao, dependencies: [reduzido], revertOnUpdate: true },
   );
 
-  // pré-aquece os efeitos da cena: metades cortadas, lâmina, flash, desfoque do chicote e a varredura
+  // a kama é montada quando "As quatro" entra na tela, como o caixão: algumas cenas antes desta
+  useEffect(() => {
+    const quatro = secao.current?.closest('#as-quatro');
+    if (reduzido || !WEBGL || !quatro) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      setPerto(true);
+      io.disconnect();
+    });
+    io.observe(quatro);
+    return () => io.disconnect();
+  }, [reduzido]);
+
+  useEffect(() => {
+    const cv = canvasKama.current;
+    if (reduzido || !perto || !cv) return;
+    let vivo = true;
+    ocioso()
+      .then(() => import('./kama'))
+      .then(({ criarKama }) => criarKama(cv))
+      .then((k) => {
+        if (vivo) kama.current = k;
+        else k.dispose();
+      })
+      .catch((erro: unknown) => console.error('kama 3D:', erro)); // sem ela, a página rasga do mesmo jeito
+    return () => {
+      vivo = false;
+      kama.current?.dispose();
+      kama.current = null;
+    };
+  }, [reduzido, perto]);
+
+  // pré-aquece os efeitos da cena: página rasgada, flash, desfoque do chicote e a varredura
   useEffect(() => {
     if (reduzido || !secao.current) return;
     const ctrl = new AbortController();
@@ -149,9 +224,23 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
       (achar, i) => {
         const por = (classe: string | undefined, estilo: Partial<CSSStyleDeclaration>) =>
           achar(classe).forEach((el) => Object.assign(el.style, estilo));
+        // página rasgada até o meio e depois inteira, com a fenda, as faíscas e as lascas desenhadas
+        const [w, h] = [innerWidth, innerHeight];
+        const c = lerCorte(i % 2 ? 0.21 : 0.13 + i * 0.002);
+        const fenda = lerFenda(c, w, h);
+        const [clipA, clipB] = recortes(fenda, w, h);
+        por(styles.esquerda, { clipPath: clipA });
+        por(styles.direita, { clipPath: clipB });
+        const [cv] = achar(styles.canvas);
+        if (cv instanceof HTMLCanvasElement) {
+          const f = criarFaiscas(cv);
+          f.medir(w, h);
+          f.soltar(...fenda.ponta, 6);
+          f.lascar(...fenda.ponta, 6);
+          f.desenhar(1, (cx) => desenharFenda(cx, c, fenda, w, h));
+        }
         por(styles.esquerda, { transform: 'translate(-6vw, -2vh) rotate(-1deg)' });
         por(styles.direita, { transform: 'translate(6vw, 2vh) rotate(1deg)' });
-        por(styles.lamina, { transform: 'scaleY(0.6)', opacity: '0.8' });
         por(styles.flash, { opacity: '0.2' });
         por(styles.video, {
           filter: `blur(${DESFOQUES[i]}px)`,
@@ -223,14 +312,12 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
           <div className={`${styles.camada} ${styles.metade} ${styles.direita}`}>
             <Ficha id="ahri" copia />
           </div>
-          <div className={styles.diagonal}>
-            <div className={styles.lamina} />
-          </div>
+          <canvas ref={canvas} className={`${styles.camada} ${styles.canvas}`} />
+          <canvas ref={canvasKama} className={`${styles.camada} ${styles.canvas} ${styles.kama}`} />
           <div className={`${styles.camada} ${styles.akali}`}>
             <Ficha id="akali" copia />
           </div>
           <div className={`${styles.camada} ${styles.borda}`} />
-          <canvas ref={canvas} className={`${styles.camada} ${styles.faiscas}`} />
           <div className={`${styles.camada} ${styles.flash}`} />
         </div>
       )}

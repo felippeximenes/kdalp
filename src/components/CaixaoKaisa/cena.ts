@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { criarAmbiente } from '../../hooks/ambiente';
 import { ocioso } from '../../hooks/ocioso';
 
 /** o que a rolagem controla; graus e unidades da cena */
@@ -126,53 +127,6 @@ function materialReflexo(
   return m;
 }
 
-/** o que o PMREMGenerator só monta dentro do fromScene (three fixo na 0.171) */
-interface PmremInterno {
-  _setSize(lado: number): void;
-  _allocateTargets(): THREE.WebGLRenderTarget;
-  _blurMaterial: THREE.Material;
-}
-
-/** Luz ambiente do caixão. O fromScene compila os shaders na hora e trava a página à espera de cada um:
- *  aqui eles compilam antes, em paralelo, com os mesmos parâmetros (alvo linear, sem tone mapping). */
-async function criarAmbiente(renderer: THREE.WebGLRenderer, pmrem: THREE.PMREMGenerator) {
-  const sala = new RoomEnvironment();
-  const fundo = new THREE.Mesh(
-    new THREE.BoxGeometry(),
-    new THREE.MeshBasicMaterial({
-      name: 'PMREM.Background',
-      side: THREE.BackSide,
-      depthWrite: false,
-      depthTest: false,
-    }),
-  );
-  const interno = pmrem as unknown as PmremInterno;
-  interno._setSize(256);
-  const alvo = interno._allocateTargets();
-  const camera = new THREE.PerspectiveCamera();
-
-  const tom = renderer.toneMapping;
-  renderer.toneMapping = THREE.NoToneMapping;
-  renderer.setRenderTarget(alvo);
-  sala.add(fundo);
-  const prontos = [
-    renderer.compileAsync(sala, camera),
-    renderer.compileAsync(new THREE.Mesh(fundo.geometry, interno._blurMaterial), camera),
-  ];
-  sala.remove(fundo);
-  renderer.setRenderTarget(null);
-  renderer.toneMapping = tom;
-  await Promise.all(prontos);
-  await ocioso();
-
-  const { texture } = pmrem.fromScene(sala, 0.04);
-  alvo.dispose();
-  fundo.geometry.dispose();
-  fundo.material.dispose();
-  sala.dispose();
-  return texture;
-}
-
 /** O que fica sob o chão não aparece. É o mesmo corte do clippingPlanes, mas dentro do shader: com o
  *  clippingPlanes o compileAsync prepara outra variante, e o primeiro quadro recompila travando a página. */
 function cortarNoChao(m: THREE.Material, uChao: THREE.IUniform<number>) {
@@ -202,7 +156,9 @@ export async function criarCena(canvas: HTMLCanvasElement) {
 
   const cena = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const ambiente = await criarAmbiente(renderer, pmrem);
+  const sala = new RoomEnvironment();
+  const ambiente = await criarAmbiente(renderer, pmrem, sala, 0.04);
+  sala.dispose();
   await ocioso();
   cena.environment = ambiente;
   cena.environmentIntensity = 0.2;

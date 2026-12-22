@@ -50,33 +50,13 @@
   position: absolute;
   inset: auto 0 0;
 }
-/* 1px por baixo da outra: sem fio de antialias na emenda */
+/* a página inteira; ao rasgar, o recorte vem de corte.ts.
+   1px por baixo da outra: sem fio de antialias na emenda */
 .esquerda {
   clip-path: polygon(0 0, calc(62% + 1px) 0, calc(38% + 1px) 100%, 0 100%);
 }
 .direita {
   clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%);
-}
-
-/* de (62%, -2%) a (38%, 102%) */
-.diagonal {
-  position: absolute;
-  left: calc(62% - 2px);
-  top: -2%;
-  width: 4px;
-  height: hypot(24vw, 1.04 * var(--tela));
-  transform-origin: 50% 0;
-  transform: rotate(atan2(24vw, 1.04 * var(--tela)));
-}
-.lamina {
-  height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(#fff, #ffd6ea 40%, #ff4fa3);
-  box-shadow:
-    0 0 18px 4px #ff4fa3,
-    0 0 60px 10px #ff4fa388;
-  transform-origin: 50% 0;
-  will-change: transform;
 }
 
 .akali {
@@ -96,9 +76,13 @@
     0 0 24px 8px #ff4fa3,
     0 0 80px 20px #ff4fa366;
 }
-.faiscas {
+.canvas {
   width: 100%;
   height: 100%;
+  pointer-events: none;
+}
+.kama {
+  opacity: 0;
 }
 .flash {
   background: #ff4fa3;

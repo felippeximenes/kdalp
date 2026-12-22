@@ -6,7 +6,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { personagens } from '../data/personagens';
 import { CaixaoKaisa } from './CaixaoKaisa/CaixaoKaisa';
 import { Ficha } from './Ficha';
-import { Rasante } from './Rasante';
+import { Rasante } from './Rasante/Rasante';
 import { Troca } from './Troca';
 import styles from './AsQuatro.module.css';
 
