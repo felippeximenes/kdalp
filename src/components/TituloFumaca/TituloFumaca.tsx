@@ -235,9 +235,10 @@ export function TituloFumaca({ linha1, linha2, ativo, reduzido, aoTerminar }: Pr
           filtros.querySelectorAll('filter').forEach((f, k) => (f.id = `ensaio-fumaca-${k}`));
           m = criarMotor(titulo, filtros, nuvens);
         }
-        m.posar((i + 1) / 8);
+        m.posar(Math.min(0.995, (i + 1) / 8)); // em 1 o filtro já saiu; quase lá, o shader é outro
       },
       ctrl.signal,
+      true,
     ).finally(() => m?.parar());
     return () => ctrl.abort();
   }, [reduzido]);

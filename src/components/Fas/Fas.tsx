@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LINK_CONTATO, linkExterno } from '../../data/links';
 import { obras, type FiltroPersonagem, type TipoObra } from '../../data/fas';
+import { useEnsaio } from '../../hooks/ensaiar';
 import { VideoLoop } from '../VideoLoop';
 import { Janela } from './Janela';
 import styles from './Fas.module.css';
@@ -11,6 +12,7 @@ const TIPOS: (TipoObra | 'todos')[] = ['todos', 'arte', 'cosplay', 'video'];
 
 export function Fas({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
+  const secao = useRef<HTMLElement>(null);
   const filtros = useRef<HTMLDivElement>(null);
   const [personagem, setPersonagem] = useState<FiltroPersonagem>('todas');
   const [tipo, setTipo] = useState<TipoObra | 'todos'>('todos');
@@ -22,6 +24,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
       (tipo === 'todos' || o.tipo === tipo),
   );
   const obra = obras.find((o) => o.id === aberta);
+  useEnsaio(secao, reduzido);
 
   // a pílula desliza até o filtro ativo; mede de novo se o idioma ou a fonte mudar as larguras
   useLayoutEffect(() => {
@@ -45,7 +48,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
   };
 
   return (
-    <section className="secao" id="feito-por-fas" aria-labelledby="fas-titulo">
+    <section ref={secao} className="secao" id="feito-por-fas" aria-labelledby="fas-titulo">
       <header className="secao-topo" data-revelar>
         <div>
           <p className="rotulo">{t.fas.rotulo}</p>

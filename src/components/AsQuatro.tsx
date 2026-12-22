@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { DESFOQUES, ensaiar } from '../hooks/ensaiar';
+import { DESFOQUES, ensaiar, useEnsaio } from '../hooks/ensaiar';
 import { useLanguage } from '../i18n/LanguageContext';
 import { personagens } from '../data/personagens';
 import { CaixaoKaisa } from './CaixaoKaisa/CaixaoKaisa';
@@ -13,6 +13,8 @@ import styles from './AsQuatro.module.css';
 export function AsQuatro({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
+  const cabeca = useRef<HTMLElement>(null);
+  useEnsaio(cabeca, reduzido);
 
   // rack focus: o retrato entra desfocado e já está nítido antes de chegar ao meio da tela
   // (antes ia até 35%: no celular, o retrato de 70svh passava quase todo desfocado)
@@ -55,7 +57,7 @@ export function AsQuatro({ reduzido }: { reduzido: boolean }) {
 
   return (
     <section ref={secao} className={styles.quatro} id="as-quatro" aria-labelledby="quatro-titulo">
-      <header className={`cabecalho emenda-base ${styles.cabeca}`}>
+      <header ref={cabeca} className={`cabecalho emenda-base ${styles.cabeca}`}>
         <p className="rotulo">{t.quatro.rotulo}</p>
         <h2 className="cromo" id="quatro-titulo">
           {t.quatro.titulo}

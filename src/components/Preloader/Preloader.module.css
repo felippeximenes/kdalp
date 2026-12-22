@@ -4,6 +4,8 @@
   z-index: 1000;
   background: #000;
   overflow: hidden;
+  /* opaca de todo, o navegador não desenharia o Mostruario embaixo dela */
+  opacity: 0.99;
 }
 
 .fitas {

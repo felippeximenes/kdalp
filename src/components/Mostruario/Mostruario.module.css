@@ -1,0 +1,147 @@
+/* medidas em px inteiros: meio pixel já é outro shader. Só o que anima fica fora do pixel */
+.mostruario {
+  position: fixed;
+  inset: 0;
+  z-index: 999; /* logo abaixo da tela de carregamento */
+  overflow: hidden;
+  pointer-events: none;
+}
+.fila {
+  position: absolute;
+  left: 20px; /* encostada na borda, a peça já conta como cortada */
+  display: flex;
+  gap: 2px;
+  height: 90px;
+}
+.topo {
+  top: -45px;
+}
+.meio {
+  top: 200px;
+}
+.videos {
+  top: 320px;
+}
+.desfoques {
+  top: 620px;
+}
+.desfoques > div {
+  will-change: transform; /* em camada própria, como nas cenas */
+}
+.base {
+  bottom: -45px;
+}
+.fila > div {
+  position: relative;
+  flex: none;
+  width: 30px;
+  overflow: hidden;
+}
+.videos .redondo video {
+  object-fit: fill; /* o corte do cover deixaria uma fração de pixel de sobra */
+}
+.videos .aquem video {
+  width: calc(100% - 1px);
+}
+.fila > .solta {
+  transform: translate3d(0.3px, 0.4px, 0);
+  will-change: transform;
+}
+.mostruario img,
+.mostruario video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mostruario b {
+  position: relative;
+  z-index: 1;
+  display: block;
+  will-change: transform;
+}
+.mostruario .redondo {
+  border-radius: 4px;
+}
+.cartao {
+  position: absolute;
+  top: 430px;
+  left: 20px;
+  width: 170px;
+  height: 170px;
+  overflow: hidden;
+  transform: translate3d(0.3px, 0.4px, 0);
+}
+.mostruario .cartao b {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+}
+.redondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 45%, rgba(20, 10, 18, 0.9));
+}
+.fila .cor {
+  background: var(--painel);
+}
+.cor > * {
+  filter: saturate(0.9) brightness(0.82);
+}
+.fila .radial {
+  mask-image: radial-gradient(
+    ellipse at center,
+    #000 25%,
+    rgb(0 0 0 / 0.72) 45%,
+    rgb(0 0 0 / 0.32) 65%,
+    rgb(0 0 0 / 0.08) 85%,
+    transparent
+  );
+}
+.moldura {
+  position: absolute;
+  inset: 0;
+  transform: scale(0.913);
+  mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+.fila .meia {
+  opacity: 0.5;
+}
+
+/* depois do ::after de .redondo */
+.aquem::after {
+  right: 1px;
+}
+
+/* o vinil do EP, girando */
+.fila .disco {
+  overflow: visible;
+  border-radius: 50%;
+  rotate: 20deg;
+  will-change: rotate;
+  background: conic-gradient(
+      from 30deg,
+      transparent 0deg,
+      rgba(247, 182, 200, 0.32) 30deg,
+      transparent 70deg,
+      transparent 210deg,
+      rgba(247, 182, 200, 0.22) 240deg,
+      transparent 280deg
+    ),
+    repeating-radial-gradient(circle, #170c15 0 2px, #2e1a29 2px 4px);
+  box-shadow:
+    0 0 0 2px rgba(224, 33, 138, 0.45),
+    0 0 60px rgba(224, 33, 138, 0.25),
+    0 10px 80px rgba(0, 0, 0, 0.6);
+}
+.disco::after {
+  content: '';
+  position: absolute;
+  inset: 40% 30%;
+  background: var(--noite);
+  will-change: transform;
+}

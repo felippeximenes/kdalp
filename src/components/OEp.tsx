@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LINK_EP, linkExterno } from '../data/links';
+import { useEnsaio } from '../hooks/ensaiar';
 import { ResponsiveImage } from './ResponsiveImage';
 import { VideoLoop } from './VideoLoop';
 import styles from './OEp.module.css';
@@ -8,9 +9,11 @@ import styles from './OEp.module.css';
 export function OEp({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const [ativa, setAtiva] = useState(0);
+  const secao = useRef<HTMLElement>(null);
+  useEnsaio(secao, reduzido);
 
   return (
-    <section className={`secao ${styles.ep}`} id="ep" aria-labelledby="ep-titulo">
+    <section ref={secao} className={`secao ${styles.ep}`} id="ep" aria-labelledby="ep-titulo">
       <div className={styles.palco}>
         <div className={styles.anel} aria-hidden="true">
           <svg viewBox="-12 -12 604 604">

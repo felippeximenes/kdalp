@@ -16,6 +16,7 @@ import { Fas } from './components/Fas/Fas';
 import { Coracao } from './components/Coracao';
 import { AssistaClipe } from './components/AssistaClipe';
 import { Rodape } from './components/Rodape';
+import { Mostruario } from './components/Mostruario/Mostruario';
 import { Preloader } from './components/Preloader/Preloader';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -63,6 +64,8 @@ export function App() {
 
   return (
     <>
+      {/* sai pouco antes de a tela de carregamento começar a sair */}
+      {!heroSrc && !reduzido && <Mostruario />}
       {carregando && (
         <Preloader
           reduzido={reduzido}
