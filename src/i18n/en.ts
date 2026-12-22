@@ -3,7 +3,6 @@ import type { Dicionario } from './pt';
 export const en: Dicionario = {
   htmlLang: 'en',
   idiomaRotulo: 'Language',
-  verNoClipe: 'See it in the video',
   carregando: 'Awakening',
   hero: {
     rotulo: 'Fan project · The 2026 comeback',

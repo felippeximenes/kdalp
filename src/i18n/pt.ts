@@ -22,7 +22,6 @@ type Titulo = { rotulo: string; titulo: string; tituloEm: string };
 export interface Dicionario {
   htmlLang: string;
   idiomaRotulo: string;
-  verNoClipe: string;
   carregando: string;
   hero: Titulo & { subtitulo: string; dica: string };
   retorno: {
@@ -104,7 +103,6 @@ export interface Dicionario {
 export const pt: Dicionario = {
   htmlLang: 'pt-BR',
   idiomaRotulo: 'Idioma',
-  verNoClipe: 'Ver no clipe',
   carregando: 'Despertando',
   hero: {
     rotulo: 'Projeto de fã · O retorno de 2026',

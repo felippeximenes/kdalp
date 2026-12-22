@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { linkClipe, personagens, tempo, type PersonagemId } from '../data/personagens';
+import { personagens, type PersonagemId } from '../data/personagens';
 import { ResponsiveImage } from './ResponsiveImage';
 import styles from './AsQuatro.module.css';
 
@@ -51,15 +51,6 @@ export function Ficha({ id, copia = false }: { id: PersonagemId; copia?: boolean
           </div>
         </dl>
         <p className={styles.voz}>{txt.voz}</p>
-        <a
-          className="pilula"
-          href={linkClipe(p.momento)}
-          target="_blank"
-          rel="noopener noreferrer"
-          tabIndex={copia ? -1 : undefined}
-        >
-          {t.verNoClipe} · {tempo(p.momento)}
-        </a>
       </div>
     </article>
   );
