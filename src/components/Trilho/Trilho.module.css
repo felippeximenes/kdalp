@@ -29,8 +29,8 @@
   width: 1px;
   background: linear-gradient(
     transparent,
-    rgba(232, 220, 200, 0.25) 12%,
-    rgba(232, 220, 200, 0.25) 88%,
+    rgba(232, 220, 200, 0.16) 12%,
+    rgba(232, 220, 200, 0.16) 88%,
     transparent
   );
 }
@@ -61,11 +61,11 @@
 .trilho a::before {
   content: '';
   position: absolute;
-  top: calc(50% - 0.75px);
+  top: calc(50% - 0.5px);
   right: 3px;
   width: 12px;
-  height: 1.5px;
-  background: rgba(232, 220, 200, 0.5);
+  height: 1px;
+  background: rgba(232, 220, 200, 0.34);
   transition:
     width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     background 0.3s;
@@ -116,18 +116,18 @@
 }
 .trilho .atual span {
   padding-right: 18px; /* afastado da gota */
-  font: italic 400 1.15rem / var(--passo) var(--f-impacto);
+  font: italic 400 0.95rem / var(--passo) var(--f-impacto);
   letter-spacing: 0;
   text-transform: none;
-  color: var(--carmim-claro);
+  color: color-mix(in srgb, var(--carmim-claro) 85%, transparent);
 }
 
-/* o centro da gota fica a 114px do alto do canvas, sobre os traços. O tamanho é o mesmo em cena.ts */
+/* o centro da gota fica a 76px do alto do canvas, sobre os traços. O tamanho é o mesmo em cena.ts */
 .brasa {
-  right: calc(var(--direita) - 30px);
-  width: 84px;
-  height: 150px;
-  margin-top: -114px;
+  right: calc(var(--direita) - 16px);
+  width: 56px;
+  height: 100px;
+  margin-top: -76px;
   transform: translateY(calc((var(--pos, 0) - 4.5) * var(--passo)));
   mix-blend-mode: screen;
 }
@@ -144,7 +144,7 @@
   }
   .brasa {
     scale: 0.6;
-    transform-origin: 50% 114px;
+    transform-origin: 50% 76px;
   }
   .trilho::after,
   .trilho a:not(.atual) span {
@@ -152,7 +152,7 @@
   }
   .trilho .atual span {
     padding-right: 14px;
-    font-size: 0.95rem;
+    font-size: 0.85rem;
   }
 }
 

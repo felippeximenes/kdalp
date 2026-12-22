@@ -26,7 +26,7 @@ void main() {
   // cada lado com seu próprio ruído: não ficam espelhados
   vec2 q = vec2(u * 11. + step(0., vX) * 31.7, v * 2.2 - t * (3.1 + uForca * 2.));
   float b = fbm(q + vec2(fbm(q * .8 + t * .4) * 1.2, 0.));
-  float campo = b * 1.35 + (1. - v) * (.9 + respira + uForca * .4) - .76
+  float campo = b * 1.35 + (1. - v) * (.9 + respira + uForca * .4) - .86
     - smoothstep(.78, 1., u) * .45; // na ponta as duas metades se cruzariam
   float chama = smoothstep(0., .06, campo);
   if (chama <= 0.) discard;
@@ -34,7 +34,7 @@ void main() {
   float miolo = smoothstep(.48, .54, campo);
   vec3 c = mix(mix(vec3(.9, .12, .4), vec3(1., .4, .22), meio), vec3(1., .86, .6), miolo);
   float a = chama * (.55 + .4 * meio) * (.9 + .1 * sin(t * 17. + u * 9.));
-  gl_FragColor = vec4(c * a * 1.1, a);
+  gl_FragColor = vec4(c * a * .93, a);
 }`;
 
 // a gota de metal: vUv.y vale 1 no centro e 0 na borda
@@ -71,9 +71,9 @@ void main() {
 }`;
 
 /** px de CSS, iguais aos do .brasa */
-const LARGURA = 84;
-const ALTURA = 150;
-const FAGULHAS = 26;
+const LARGURA = 56;
+const ALTURA = 100;
+const FAGULHAS = 13;
 
 export interface Brasa {
   /** segundos */
@@ -140,7 +140,7 @@ export async function criarBrasa(canvas: HTMLCanvasElement) {
     new THREE.BufferGeometry().setAttribute('position', atributo),
     new THREE.PointsMaterial({
       color: 0xffb27a,
-      size: 2.4,
+      size: 1.2,
       sizeAttenuation: false,
       transparent: true,
       opacity: 0.9,
