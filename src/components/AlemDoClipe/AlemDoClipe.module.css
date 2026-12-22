@@ -124,8 +124,7 @@
   height: 92px;
   border: 1.5px solid var(--carmim-claro);
   border-radius: 50%;
-  background: rgba(20, 10, 18, 0.45);
-  backdrop-filter: blur(6px);
+  background: rgba(20, 10, 18, 0.6);
   cursor: pointer;
   transition:
     scale 0.4s var(--suave),
