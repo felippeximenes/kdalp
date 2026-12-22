@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { aoRedimensionar } from '../../hooks/aoRedimensionar';
 
 const DPR_MAXIMO = 1.5;
 /** a fumaça é macia: desenha na metade da resolução e o navegador amplia */
@@ -87,13 +88,11 @@ export async function criarFumaca(canvas: HTMLCanvasElement) {
     renderer.setSize(w, h, false);
     uniforms.uProporcao.value = w / h;
   };
-  // no celular a altura muda quando a barra do navegador some: o canvas acompanha a camada
   redimensionar();
+  const pararDeMedir = aoRedimensionar(canvas, redimensionar);
   // compila sem travar a página e desenha um quadro, ainda sob o preloader: o primeiro quadro na rolagem já sai pronto
   await renderer.compileAsync(cena, camera);
   renderer.render(cena, camera);
-  const ro = new ResizeObserver(redimensionar);
-  ro.observe(canvas);
 
   // seções opacas de tela cheia (hero, A troca, caixão) escondem a fumaça: não gasta GPU com elas
   const cobrindo = new Set<Element>();
@@ -124,7 +123,7 @@ export async function criarFumaca(canvas: HTMLCanvasElement) {
   return () => {
     cancelAnimationFrame(raf);
     io.disconnect();
-    ro.disconnect();
+    pararDeMedir();
     geometria.dispose();
     material.dispose();
     renderer.dispose();

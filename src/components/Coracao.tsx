@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { aoRedimensionar } from '../hooks/aoRedimensionar';
 import { ensaiar } from '../hooks/ensaiar';
 import { ocioso } from '../hooks/ocioso';
 import { WEBGL } from '../hooks/webgl';
@@ -54,7 +55,7 @@ export function Coracao({ reduzido }: { reduzido: boolean }) {
     const cv = canvas.current;
     if (!perto || !cv) return;
     let vivo = true;
-    const ro = new ResizeObserver(() => cena.current?.medir(cv.clientWidth, cv.clientHeight));
+    const pararDeMedir = aoRedimensionar(cv, (w, h) => cena.current?.medir(w, h));
     ocioso()
       .then(() => import('./Coracao.cena'))
       .then(async ({ criarCoracao, PRONTO }) => {
@@ -62,12 +63,11 @@ export function Coracao({ reduzido }: { reduzido: boolean }) {
         if (!vivo) return c.dispose();
         cena.current = c;
         if (reduzido) c.desenhar(PRONTO); // um quadro só
-        ro.observe(cv);
       })
       .catch((erro: unknown) => console.error('coração 3D:', erro));
     return () => {
       vivo = false;
-      ro.disconnect();
+      pararDeMedir();
       cena.current?.dispose();
       cena.current = null;
     };

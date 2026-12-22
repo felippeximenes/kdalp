@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { RegiaoId } from '../../data/regioes';
+import { aoRedimensionar } from '../../hooks/aoRedimensionar';
 import { ocioso } from '../../hooks/ocioso';
 import type { Malha, PedidoMalha } from './malha';
 import { ALTURA, COR, ALFA, PONTOS, type Marca } from './pontos';
@@ -198,9 +199,8 @@ export async function criarCena({ palco, secao, marcas, aberta, reduzido }: Opco
   }
   await ocioso();
 
-  const tamanho = new ResizeObserver(redimensionar);
-  tamanho.observe(canvas);
   redimensionar();
+  const pararDeMedir = aoRedimensionar(canvas, redimensionar);
 
   // só desenha com o mapa na tela
   let quadro = 0;
@@ -239,7 +239,7 @@ export async function criarCena({ palco, secao, marcas, aberta, reduzido }: Opco
     dispose() {
       cancelAnimationFrame(quadro);
       visivel.disconnect();
-      tamanho.disconnect();
+      pararDeMedir();
       secao.removeEventListener('pointermove', mover);
       secao.removeEventListener('pointerleave', soltar);
       geometria.dispose();

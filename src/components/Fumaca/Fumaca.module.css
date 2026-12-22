@@ -10,6 +10,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  height: 100lvh; /* não muda quando a barra do navegador some */
 }
 /* véu escuro para o texto por cima continuar legível */
 .fumaca::after {

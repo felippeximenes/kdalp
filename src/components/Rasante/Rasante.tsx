@@ -104,6 +104,7 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
             scrub: true,
             invalidateOnRefresh: true, // os vw/vh viram px: recalcula ao redimensionar
             onRefresh: () => {
+              if (el.offsetWidth === largura && el.offsetHeight === altura) return;
               largura = el.offsetWidth;
               altura = el.offsetHeight;
               faiscas.medir(largura, altura);

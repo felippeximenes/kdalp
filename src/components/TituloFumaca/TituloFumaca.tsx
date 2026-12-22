@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useId, useRef } from 'react';
+import { aoRedimensionar } from '../../hooks/aoRedimensionar';
 import { ensaiar } from '../../hooks/ensaiar';
 import styles from './TituloFumaca.module.css';
 
@@ -155,8 +156,8 @@ function criarMotor(
         },
         { signal },
       );
-  addEventListener('resize', medir, { signal });
   medir();
+  const pararDeMedir = aoRedimensionar(canvas, medir);
 
   return {
     ir(novo: boolean) {
@@ -179,6 +180,7 @@ function criarMotor(
     parar() {
       cancelAnimationFrame(raf);
       fim.abort();
+      pararDeMedir();
     },
   };
 }

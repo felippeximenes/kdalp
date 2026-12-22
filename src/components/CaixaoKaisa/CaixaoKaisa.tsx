@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { aoRedimensionar } from '../../hooks/aoRedimensionar';
 import { ensaiar } from '../../hooks/ensaiar';
 import { ocioso } from '../../hooks/ocioso';
 import { scrubVideo } from '../../hooks/scrubVideo';
@@ -138,10 +139,10 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     const cv = canvas.current;
     if (estatico || !montar || !cv) return;
     let vivo = true;
-    const redimensionar = () => {
+    const pararDeMedir = aoRedimensionar(cv, () => {
       cena.current?.redimensionar();
       atualizar();
-    };
+    });
     ocioso()
       .then(() => import('./cena'))
       .then(({ criarCena }) => criarCena(cv))
@@ -151,10 +152,9 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         atualizar();
       })
       .catch((erro: unknown) => console.error('caixão 3D:', erro));
-    addEventListener('resize', redimensionar);
     return () => {
       vivo = false;
-      removeEventListener('resize', redimensionar);
+      pararDeMedir();
       cena.current?.dispose();
       cena.current = null;
     };

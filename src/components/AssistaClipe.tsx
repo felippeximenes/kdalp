@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useLanguage } from '../i18n/LanguageContext';
 import { CLIPE_ID } from '../data/personagens';
+import { aoRedimensionar } from '../hooks/aoRedimensionar';
 import { ocioso } from '../hooks/ocioso';
 import { WEBGL } from '../hooks/webgl';
 import type { FogoCena } from './AssistaClipe.cena';
@@ -47,7 +48,7 @@ function BotaoFogo({ reduzido, aoClicar }: { reduzido: boolean; aoClicar: () => 
       gsap.ticker.remove(quadro);
       if (e?.isIntersecting && !reduzido) gsap.ticker.add(quadro);
     });
-    const tamanho = new ResizeObserver(() => cena?.medir(cv.clientWidth, cv.clientHeight));
+    const pararDeMedir = aoRedimensionar(cv, (w, h) => cena?.medir(w, h));
     // o three.js e a cena vêm antes de o coração entrar na tela, para não pesar no empurrão dele
     const perto = new IntersectionObserver(
       ([e]) => {
@@ -61,7 +62,6 @@ function BotaoFogo({ reduzido, aoClicar }: { reduzido: boolean; aoClicar: () => 
             if (!vivo) return c.dispose();
             cena = c;
             if (reduzido) c.desenhar(ACESO); // um quadro só
-            tamanho.observe(cv);
             visivel.observe(cv);
           })
           .catch((erro: unknown) => console.error('fogo do botão:', erro));
@@ -71,7 +71,8 @@ function BotaoFogo({ reduzido, aoClicar }: { reduzido: boolean; aoClicar: () => 
     perto.observe(cv);
     return () => {
       vivo = false;
-      for (const o of [perto, visivel, tamanho]) o.disconnect();
+      for (const o of [perto, visivel]) o.disconnect();
+      pararDeMedir();
       gsap.ticker.remove(quadro);
       cena?.dispose();
     };
