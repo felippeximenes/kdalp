@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { DESFOQUES, ensaiar } from '../hooks/ensaiar';
 import { criarFaiscas } from '../hooks/faiscas';
 import { scrubVideo } from '../hooks/scrubVideo';
 import { useVideoInteiro } from '../hooks/videoInteiro';
@@ -137,6 +138,37 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
     },
     { scope: secao, dependencies: [reduzido], revertOnUpdate: true },
   );
+
+  // pré-aquece os efeitos da cena: metades cortadas, lâmina, flash, desfoque do chicote e a varredura
+  useEffect(() => {
+    if (reduzido || !secao.current) return;
+    const ctrl = new AbortController();
+    void ensaiar(
+      secao.current,
+      DESFOQUES.length,
+      (achar, i) => {
+        const por = (classe: string | undefined, estilo: Partial<CSSStyleDeclaration>) =>
+          achar(classe).forEach((el) => Object.assign(el.style, estilo));
+        por(styles.esquerda, { transform: 'translate(-6vw, -2vh) rotate(-1deg)' });
+        por(styles.direita, { transform: 'translate(6vw, 2vh) rotate(1deg)' });
+        por(styles.lamina, { transform: 'scaleY(0.6)', opacity: '0.8' });
+        por(styles.flash, { opacity: '0.2' });
+        por(styles.video, {
+          filter: `blur(${DESFOQUES[i]}px)`,
+          transform: 'translateX(-6vw) scale(1.03)',
+        });
+        por(styles.akali, { clipPath: `inset(0% 0% 0% ${80 - i * 4}%)` });
+        achar(styles.akali).forEach((el) => {
+          if (el.firstElementChild instanceof HTMLElement)
+            el.firstElementChild.style.transform = `translateX(${(4 - i * 0.25).toFixed(2)}vw)`;
+        });
+        por(styles.borda, { transform: `translateX(${80 - i * 4}%)`, opacity: '1' });
+        por(troca.texto, { visibility: 'inherit', opacity: '0.5', transform: 'translateY(10px)' });
+      },
+      ctrl.signal,
+    );
+    return () => ctrl.abort();
+  }, [reduzido]);
 
   const tocar = () => {
     setTocando(true);

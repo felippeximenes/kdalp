@@ -1,6 +1,7 @@
-import { Fragment, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
+import { DESFOQUES, ensaiar } from '../hooks/ensaiar';
 import { useLanguage } from '../i18n/LanguageContext';
 import { personagens } from '../data/personagens';
 import { CaixaoKaisa } from './CaixaoKaisa/CaixaoKaisa';
@@ -34,6 +35,23 @@ export function AsQuatro({ reduzido }: { reduzido: boolean }) {
     },
     { scope: secao, dependencies: [reduzido], revertOnUpdate: true },
   );
+
+  // pré-aquece esse desfoque sob o preloader (a compilação serve para todas as fichas)
+  useEffect(() => {
+    const ficha = secao.current?.querySelector<HTMLElement>(`.${styles.ficha}`);
+    if (reduzido || !ficha) return;
+    const ctrl = new AbortController();
+    void ensaiar(
+      ficha,
+      DESFOQUES.length,
+      (achar, i) =>
+        achar(styles.retrato).forEach((el) =>
+          Object.assign(el.style, { filter: `blur(${DESFOQUES[i]}px)`, transform: 'scale(1.03)' }),
+        ),
+      ctrl.signal,
+    );
+    return () => ctrl.abort();
+  }, [reduzido]);
 
   return (
     <section ref={secao} className={styles.quatro} id="as-quatro" aria-labelledby="quatro-titulo">

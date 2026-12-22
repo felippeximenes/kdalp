@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { ensaiar } from '../hooks/ensaiar';
 import { scrubVideo } from '../hooks/scrubVideo';
 import { useVideoInteiro } from '../hooks/videoInteiro';
 import styles from './Troca.module.css';
@@ -84,6 +85,28 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
     },
     { scope: secao, dependencies: [reduzido], revertOnUpdate: true },
   );
+
+  // pré-aquece os efeitos da cena: zoom sob a vinheta e o título em cromo entrando
+  useEffect(() => {
+    if (reduzido || !secao.current) return;
+    const ctrl = new AbortController();
+    void ensaiar(
+      secao.current,
+      1,
+      (achar) => {
+        achar(styles.zoom).forEach((el) => (el.style.transform = 'scale(1.1)'));
+        achar(styles.texto).forEach((el) =>
+          Object.assign(el.style, {
+            visibility: 'inherit',
+            opacity: '0.5',
+            transform: 'translateY(10px)',
+          }),
+        );
+      },
+      ctrl.signal,
+    );
+    return () => ctrl.abort();
+  }, [reduzido]);
 
   const tocar = () => {
     setTocando(true);

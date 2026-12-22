@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { ocioso } from '../../hooks/ocioso';
 
 /** o que a rolagem controla; graus e unidades da cena */
 export interface Pose {
@@ -100,7 +101,6 @@ function materialReflexo(
 ) {
   const m = original.clone();
   m.blending = THREE.NoBlending;
-  m.clippingPlanes = null;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader
@@ -125,6 +125,72 @@ function materialReflexo(
   return m;
 }
 
+/** o que o PMREMGenerator só monta dentro do fromScene (three fixo na 0.171) */
+interface PmremInterno {
+  _setSize(lado: number): void;
+  _allocateTargets(): THREE.WebGLRenderTarget;
+  _blurMaterial: THREE.Material;
+}
+
+/** Luz ambiente do caixão. O fromScene compila os shaders na hora e trava a página à espera de cada um:
+ *  aqui eles compilam antes, em paralelo, com os mesmos parâmetros (alvo linear, sem tone mapping). */
+async function criarAmbiente(renderer: THREE.WebGLRenderer, pmrem: THREE.PMREMGenerator) {
+  const sala = new RoomEnvironment();
+  const fundo = new THREE.Mesh(
+    new THREE.BoxGeometry(),
+    new THREE.MeshBasicMaterial({
+      name: 'PMREM.Background',
+      side: THREE.BackSide,
+      depthWrite: false,
+      depthTest: false,
+    }),
+  );
+  const interno = pmrem as unknown as PmremInterno;
+  interno._setSize(256);
+  const alvo = interno._allocateTargets();
+  const camera = new THREE.PerspectiveCamera();
+
+  const tom = renderer.toneMapping;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setRenderTarget(alvo);
+  sala.add(fundo);
+  const prontos = [
+    renderer.compileAsync(sala, camera),
+    renderer.compileAsync(new THREE.Mesh(fundo.geometry, interno._blurMaterial), camera),
+  ];
+  sala.remove(fundo);
+  renderer.setRenderTarget(null);
+  renderer.toneMapping = tom;
+  await Promise.all(prontos);
+  await ocioso();
+
+  const { texture } = pmrem.fromScene(sala, 0.04);
+  alvo.dispose();
+  fundo.geometry.dispose();
+  fundo.material.dispose();
+  sala.dispose();
+  return texture;
+}
+
+/** O que fica sob o chão não aparece. É o mesmo corte do clippingPlanes, mas dentro do shader: com o
+ *  clippingPlanes o compileAsync prepara outra variante, e o primeiro quadro recompila travando a página. */
+function cortarNoChao(m: THREE.Material, uChao: THREE.IUniform<number>) {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uChao = uChao;
+    s.vertexShader = s.vertexShader
+      .replace('void main() {', 'varying float vY;\nvoid main() {')
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nvY = (modelMatrix * vec4(transformed, 1.0)).y;',
+      );
+    s.fragmentShader = s.fragmentShader.replace(
+      'void main() {',
+      'varying float vY;\nuniform float uChao;\nvoid main() {\nif (vY < uChao) discard;',
+    );
+  };
+}
+
+/** monta em pedaços, cada um numa folga do navegador, para não competir com a rolagem */
 export async function criarCena(canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -135,7 +201,8 @@ export async function criarCena(canvas: HTMLCanvasElement) {
 
   const cena = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const ambiente = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const ambiente = await criarAmbiente(renderer, pmrem);
+  await ocioso();
   cena.environment = ambiente;
   cena.environmentIntensity = 0.2;
 
@@ -151,20 +218,20 @@ export async function criarCena(canvas: HTMLCanvasElement) {
   const draco = new DRACOLoader().setDecoderPath('/draco/');
   const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync('/media/caixao/caixao.glb');
   draco.dispose();
+  await ocioso();
   const modelo = gltf.scene;
   const dobradica = modelo.getObjectByName('dobradica');
   if (!dobradica) throw new Error('caixao.glb sem o nó "dobradica"');
 
   // os espinhos de baixo passam da base: o que fica sob o chão não aparece
-  const piso = new THREE.Plane(new THREE.Vector3(0, 1, 0));
-  renderer.localClippingEnabled = true;
+  const chao = { uChao: { value: 0 }, uSome: { value: 1 } };
 
   // o estanho e os espinhos refletem mais que a madeira
   modelo.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     const m = o.material as THREE.MeshStandardMaterial;
     m.envMapIntensity = m.name === 'metal' ? 2.2 : 0.6;
-    m.clippingPlanes = [piso];
+    cortarNoChao(m, chao.uChao);
   });
 
   // luz magenta dentro do corpo, que acende quando a tampa abre
@@ -183,7 +250,6 @@ export async function criarCena(canvas: HTMLCanvasElement) {
   reflexo.remove(...reflexo.children.filter((o) => o instanceof THREE.PointLight));
   reflexo.scale.y = -1;
   reflexo.position.y += 2 * BASE;
-  const chao = { uChao: { value: 0 }, uSome: { value: 1 } };
   const espelhados = new Map<THREE.Material, THREE.Material>();
   reflexo.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
@@ -252,15 +318,21 @@ export async function criarCena(canvas: HTMLCanvasElement) {
   }
   redimensionar();
 
-  // shaders e texturas prontos antes do primeiro quadro: a cena monta a 1,5 tela de distância, então a
-  // compilação acontece fora da tela e não trava a rolagem
+  // shaders e texturas prontos antes do primeiro quadro
+  await ocioso();
   await renderer.compileAsync(cena, camera);
+  const texturas = new Set<THREE.Texture>([...nevoas.map((n) => n.map), borda]);
   modelo.traverse((o) => {
-    const map = o instanceof THREE.Mesh && (o.material as THREE.MeshStandardMaterial).map;
-    if (map) renderer.initTexture(map);
+    if (!(o instanceof THREE.Mesh)) return;
+    const { map, normalMap } = o.material as THREE.MeshStandardMaterial;
+    if (map) texturas.add(map);
+    if (normalMap) texturas.add(normalMap);
   });
-  for (const n of nevoas) renderer.initTexture(n.map);
-  renderer.initTexture(borda);
+  for (const t of texturas) {
+    await ocioso();
+    renderer.initTexture(t);
+  }
+  await ocioso();
 
   return {
     redimensionar,
@@ -276,7 +348,6 @@ export async function criarCena(canvas: HTMLCanvasElement) {
       dobradica.rotation.y = rad(p.tampa); // positivo: a tampa abre para a frente/direita
       if (dobradicaReflexo) dobradicaReflexo.rotation.y = dobradica.rotation.y;
       chao.uChao.value = pivo.position.y + (BASE - 0.95) * trajeto.escala;
-      piso.constant = -chao.uChao.value;
       dentro.intensity = p.luz * 9;
       const t = performance.now() / 1000;
       for (const n of nevoas) n.map.offset.x = (n.x0 + t * n.deriva) % 1;

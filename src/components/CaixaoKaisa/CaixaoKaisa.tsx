@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { ensaiar } from '../../hooks/ensaiar';
+import { ocioso } from '../../hooks/ocioso';
 import { scrubVideo } from '../../hooks/scrubVideo';
 import { useVideoInteiro } from '../../hooks/videoInteiro';
 import { WEBGL } from '../../hooks/webgl';
@@ -64,6 +66,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     tempo: 0,
   });
   const desenhado = useRef(-1);
+  const [montar, setMontar] = useState(false);
   const [perto, setPerto] = useState(false);
   const [tocando, setTocando] = useState(false);
   const inteiro = useVideoInteiro(secao, SRC, !estatico);
@@ -102,7 +105,21 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     el.style.setProperty('--ry', `${raio(porta.h * 0.75)}px`);
   };
 
-  // three.js e o GLB só são baixados com a seção a ~1,5 tela de distância
+  // o caixão começa a ser montado quando "As quatro" entra na tela: bem antes do Rasante, para o trabalho
+  // da GPU não cair no meio dele
+  useEffect(() => {
+    const quatro = secao.current?.closest('#as-quatro');
+    if (estatico || !quatro) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      setMontar(true);
+      io.disconnect();
+    });
+    io.observe(quatro);
+    return () => io.disconnect();
+  }, [estatico]);
+
+  // o loop do palco só toca com a seção a ~1,5 tela de distância
   useEffect(() => {
     if (estatico || !secao.current) return;
     const io = new IntersectionObserver(
@@ -119,13 +136,14 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
 
   useEffect(() => {
     const cv = canvas.current;
-    if (estatico || !perto || !cv) return;
+    if (estatico || !montar || !cv) return;
     let vivo = true;
     const redimensionar = () => {
       cena.current?.redimensionar();
       atualizar();
     };
-    import('./cena')
+    ocioso()
+      .then(() => import('./cena'))
       .then(({ criarCena }) => criarCena(cv))
       .then((c) => {
         if (!vivo) return c.dispose();
@@ -140,7 +158,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
       cena.current?.dispose();
       cena.current = null;
     };
-  }, [estatico, perto]);
+  }, [estatico, montar]);
 
   // 450vh: o fundo vira o palco e o caixão entra à direita (0–10%), travessia até ficar de perfil (10–50%), a tampa abre e a luz
   // acende (50–64%); com a porta aberta a Kai'Sa aparece nela e o vídeo toma a tela, com o palco por baixo (64–86%);
@@ -206,6 +224,33 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     },
     { scope: secao, dependencies: [estatico], revertOnUpdate: true },
   );
+
+  // pré-aquece os efeitos da cena sob o preloader: o vídeo nascendo pela máscara, por cima do caixão
+  useEffect(() => {
+    if (estatico || !secao.current) return;
+    const ctrl = new AbortController();
+    void ensaiar(
+      secao.current,
+      2,
+      (achar, i) => {
+        achar(styles.canvas).forEach((el) => (el.style.visibility = 'inherit'));
+        achar(styles.tela).forEach((el) => {
+          el.style.visibility = 'inherit';
+          for (const [v, px] of Object.entries({ x: 500, y: 400, rx: 300, ry: 400 }))
+            el.style.setProperty(`--${v}`, `${px * (1 + i)}px`);
+        });
+        achar(styles.quadro).forEach((el) => {
+          el.style.transform = 'translate(-100px, 50px) scale(0.8)';
+          el.style.setProperty('--borda', `${i ? 0 : 10}%`);
+        });
+        achar(styles.texto).forEach((el) =>
+          Object.assign(el.style, { visibility: 'inherit', transform: 'translateX(20px)' }),
+        );
+      },
+      ctrl.signal,
+    );
+    return () => ctrl.abort();
+  }, [estatico]);
 
   const tocar = () => {
     setTocando(true);
