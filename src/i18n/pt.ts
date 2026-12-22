@@ -2,6 +2,7 @@ import type { EraId } from '../data/marcos';
 import type { FiltroPersonagem, TipoObra } from '../data/fas';
 import type { PersonagemId } from '../data/personagens';
 import type { RegiaoId } from '../data/regioes';
+import type { TipoVideo, VideoId } from '../data/videos';
 
 type Ficha = {
   /** papel na banda */
@@ -70,6 +71,16 @@ export interface Dicionario {
     faixas: { nome: string; quem: string; nota: string }[];
     botao: string;
     nota: string;
+  };
+  videos: Titulo & {
+    texto: string;
+    /** nome da lista de abas, para leitores de tela */
+    eras: string;
+    quemCanta: string;
+    assistir: string;
+    abrir: string;
+    tipos: Record<TipoVideo, string>;
+    itens: Record<VideoId, { quem: string; nota: string }>;
   };
   fas: Titulo & {
     texto: string;
@@ -308,6 +319,62 @@ export const pt: Dicionario = {
     ],
     botao: 'Ouvir o EP',
     nota: 'Links para os perfis oficiais do K/DA nas plataformas de música.',
+  },
+  videos: {
+    rotulo: 'Além do clipe',
+    titulo: 'Cada faixa,',
+    tituloEm: 'seu vídeo',
+    texto:
+      'Lyric videos, visualizers e concept videos que a Riot lançou junto com as músicas. Assista aqui ou no canal oficial.',
+    eras: 'Eras',
+    quemCanta: 'Quem canta',
+    assistir: 'Assistir aqui',
+    abrir: 'Abrir no YouTube',
+    tipos: {
+      lyric: 'lyric video',
+      visualizer: 'visualizer',
+      concept: 'concept video',
+      oficial: 'vídeo oficial',
+      clipe: 'clipe oficial',
+    },
+    itens: {
+      'R-JywodifoE': {
+        quem: 'Sophie Powers e Mimi Webb',
+        nota: 'Evelynn e Kai’Sa sozinhas, as duas vozes novas do grupo. Saiu em 23 de outubro.',
+      },
+      WZpcuRYP26E: {
+        quem: 'MIYEON e SOYEON',
+        nota: 'Ahri e Akali, as duas vozes de 2018, juntas de novo.',
+      },
+      xl307wZk41E: {
+        quem: 'com DJ Sona · Sophie Powers, Sorana e Royal & the Serpent',
+        nota: 'O encontro com DJ Sona, lançado em 5 de novembro.',
+      },
+      RkID8_gnTxw: {
+        quem: 'MIYEON, SOYEON, Bea Miller e Wolftyla',
+        nota: 'O single que anunciou a volta em 2020, antes do EP ALL OUT.',
+      },
+      '3VTkBuxU4yk': {
+        quem: 'Madison Beer, MIYEON, SOYEON, Lexie Liu, Jaira Burns e Seraphine',
+        nota: 'Lançado no fim de outubro de 2020, antes da final do Mundial.',
+      },
+      xoWxv2yZXLQ: {
+        quem: 'Madison Beer e Kim Petras',
+        nota: 'Evelynn no escuro, num vídeo só dela.',
+      },
+      E_PbH5y70Tc: {
+        quem: 'Aluna, Wolftyla e Bekuh BOOM',
+        nota: 'Kai’Sa conduz a dançarina Bailey Sok por uma coreografia nova.',
+      },
+      WW1BpABbzHs: {
+        quem: 'TWICE, Bekuh BOOM e Annika Wells',
+        nota: 'Ahri revisita o caminho que a levou ao palco.',
+      },
+      UOxkGD8qRB4: {
+        quem: 'Madison Beer, MIYEON, SOYEON e Jaira Burns',
+        nota: 'A estreia do grupo, apresentada ao vivo na abertura do Mundial de 2018, em Incheon. Foi o único vídeo da era.',
+      },
+    },
   },
   fas: {
     rotulo: 'Feito por fãs',

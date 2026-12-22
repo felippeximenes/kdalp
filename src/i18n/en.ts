@@ -211,6 +211,62 @@ export const en: Dicionario = {
     botao: 'Listen to the EP',
     nota: 'Links to K/DA’s official profiles on music platforms.',
   },
+  videos: {
+    rotulo: 'Beyond the video',
+    titulo: 'Every track,',
+    tituloEm: 'its own video',
+    texto:
+      'Lyric videos, visualizers and concept videos Riot released alongside the songs. Watch them here or on the official channel.',
+    eras: 'Eras',
+    quemCanta: 'Who sings',
+    assistir: 'Watch here',
+    abrir: 'Open on YouTube',
+    tipos: {
+      lyric: 'lyric video',
+      visualizer: 'visualizer',
+      concept: 'concept video',
+      oficial: 'official video',
+      clipe: 'official music video',
+    },
+    itens: {
+      'R-JywodifoE': {
+        quem: 'Sophie Powers and Mimi Webb',
+        nota: 'Evelynn and Kai’Sa on their own, the group’s two new voices. Released October 23.',
+      },
+      WZpcuRYP26E: {
+        quem: 'MIYEON and SOYEON',
+        nota: 'Ahri and Akali, the two voices from 2018, together again.',
+      },
+      xl307wZk41E: {
+        quem: 'with DJ Sona · Sophie Powers, Sorana and Royal & the Serpent',
+        nota: 'The team-up with DJ Sona, released November 5.',
+      },
+      RkID8_gnTxw: {
+        quem: 'MIYEON, SOYEON, Bea Miller and Wolftyla',
+        nota: 'The single that announced the 2020 comeback, ahead of the ALL OUT EP.',
+      },
+      '3VTkBuxU4yk': {
+        quem: 'Madison Beer, MIYEON, SOYEON, Lexie Liu, Jaira Burns and Seraphine',
+        nota: 'Released in late October 2020, ahead of the Worlds final.',
+      },
+      xoWxv2yZXLQ: {
+        quem: 'Madison Beer and Kim Petras',
+        nota: 'Evelynn in the dark, in a video all her own.',
+      },
+      E_PbH5y70Tc: {
+        quem: 'Aluna, Wolftyla and Bekuh BOOM',
+        nota: 'Kai’Sa guides dancer Bailey Sok through a new routine.',
+      },
+      WW1BpABbzHs: {
+        quem: 'TWICE, Bekuh BOOM and Annika Wells',
+        nota: 'Ahri looks back on the road that led her to the stage.',
+      },
+      UOxkGD8qRB4: {
+        quem: 'Madison Beer, MIYEON, SOYEON and Jaira Burns',
+        nota: 'The group’s debut, performed live at the 2018 Worlds opening ceremony in Incheon. It was the era’s only video.',
+      },
+    },
+  },
   fas: {
     rotulo: 'Made by fans',
     titulo: 'The fire',
