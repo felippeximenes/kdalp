@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { LINK_EP, linkExterno } from '../data/links';
+import { PLATAFORMAS_EP, linkExterno } from '../data/links';
 import { useEnsaio } from '../hooks/ensaiar';
+import { IconePlataforma } from './IconePlataforma';
 import { ResponsiveImage } from './ResponsiveImage';
 import { VideoLoop } from './VideoLoop';
 import styles from './OEp.module.css';
@@ -76,13 +77,16 @@ export function OEp({ reduzido }: { reduzido: boolean }) {
         </ol>
 
         <div className={styles.ouvir}>
-          <a {...linkExterno(LINK_EP)} className="botao">
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
-              <path d="M3 1.5v11l9-5.5z" />
-            </svg>
-            {t.ep.botao}
-          </a>
-          <p>{t.ep.nota}</p>
+          <p className="rotulo">{t.ep.ouca}</p>
+          <div className={styles.plataformas}>
+            {PLATAFORMAS_EP.map(({ id, nome, url }) => (
+              <a key={id} {...linkExterno(url)} aria-label={`${t.ep.ouvirNo} ${nome}`}>
+                <IconePlataforma id={id} />
+                {nome}
+              </a>
+            ))}
+          </div>
+          <p className={styles.notaLinks}>{t.ep.nota}</p>
         </div>
       </div>
     </section>

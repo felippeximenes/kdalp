@@ -226,14 +226,41 @@
 }
 
 .ouvir {
+  display: grid;
+  gap: 12px;
+}
+.plataformas {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--e1) 24px;
+  gap: 10px;
 }
-.ouvir p {
-  flex: 1 1 200px;
-  max-width: 18.75rem;
+.plataformas a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid rgba(232, 220, 200, 0.3);
+  border-radius: 999px;
+  background: rgba(20, 10, 18, 0.6);
+  color: var(--marfim);
+  font: 600 0.9375rem/1 var(--f-texto);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.plataformas a:hover,
+.plataformas a:focus-visible {
+  background: #c4164a;
+  border-color: var(--carmim-claro);
+  box-shadow: 0 0 30px var(--carmim-brilho);
+  color: #fff;
+}
+.notaLinks {
   font-size: 0.8125rem;
   color: var(--areia);
 }
@@ -247,9 +274,22 @@
   .palco {
     width: max(100%, var(--capa) / 0.694);
   }
+  /* os três na mesma linha, de ponta a ponta */
+  .plataformas {
+    gap: 8px;
+  }
+  .plataformas a {
+    flex: 1 0 auto;
+    gap: 7px;
+    padding: 0 10px;
+    font-size: 0.8125rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .plataformas a {
+    transition: none;
+  }
   .anel svg,
   .disco,
   .equalizador span {

@@ -78,7 +78,9 @@ export interface Dicionario {
     texto: string;
     capaAlt: string;
     faixas: { nome: string; quem: string; nota: string }[];
-    botao: string;
+    ouca: string;
+    /** seguido do nome da plataforma, para o leitor de tela */
+    ouvirNo: string;
     nota: string;
   };
   videos: Titulo & {
@@ -334,8 +336,9 @@ export const pt: Dicionario = {
         nota: 'Sophie Powers, Sorana e Royal & the Serpent, com DJ Sona. Clipe em 5 de novembro.',
       },
     ],
-    botao: 'Ouvir o EP',
-    nota: 'Links para os perfis oficiais do K/DA nas plataformas de música.',
+    ouca: 'Ouça o EP',
+    ouvirNo: 'Ouvir FIRESTARTER no',
+    nota: 'Links oficiais do álbum em cada plataforma.',
   },
   videos: {
     rotulo: 'Além do clipe',

@@ -216,8 +216,9 @@ export const en: Dicionario = {
         nota: 'Sophie Powers, Sorana and Royal & the Serpent, with DJ Sona. Video out November 5.',
       },
     ],
-    botao: 'Listen to the EP',
-    nota: 'Links to K/DA’s official profiles on music platforms.',
+    ouca: 'Listen to the EP',
+    ouvirNo: 'Listen to FIRESTARTER on',
+    nota: 'Official album links on each platform.',
   },
   videos: {
     rotulo: 'Beyond the video',
