@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { Fragment, useEffect, useId, useRef } from 'react';
 import { ensaiar } from '../../hooks/ensaiar';
 import styles from './TituloFumaca.module.css';
 
@@ -31,7 +31,12 @@ interface Nuvem {
 const lim = (x: number) => Math.min(1, Math.max(0, x));
 
 /** Move letras e nuvens. O rAF só roda enquanto algo se mexe. */
-function criarMotor(h1: HTMLElement, svg: Element, canvas: HTMLCanvasElement) {
+function criarMotor(
+  h1: HTMLElement,
+  svg: Element,
+  canvas: HTMLCanvasElement,
+  aoTerminar?: () => void,
+) {
   const cx = canvas.getContext('2d') as CanvasRenderingContext2D;
   const dpr = Math.min(devicePixelRatio, 2);
   const filtros = svg.querySelectorAll('filter');
@@ -125,8 +130,10 @@ function criarMotor(h1: HTMLElement, svg: Element, canvas: HTMLCanvasElement) {
   const quadro = (agora: number) => {
     const dt = Math.max(0, agora - ultimo);
     ultimo = agora;
+    const antes = relogio;
     relogio = ativo ? Math.min(total, relogio + dt) : Math.max(0, relogio - (dt * total) / VOLTA);
     raf = desenhar(agora, Math.min(dt / (1000 / 60), 3)) ? requestAnimationFrame(quadro) : 0;
+    if (antes < total && relogio === total) aoTerminar?.();
   };
   const ligar = () => {
     if (raf) return;
@@ -184,19 +191,23 @@ interface Props {
   /** true condensa as letras; false desfaz em fumaça */
   ativo: boolean;
   reduzido: boolean;
+  /** a última letra acabou de se condensar */
+  aoTerminar?: () => void;
 }
 
 /** Título que se condensa letra por letra a partir de fumaça carmim; o mouse levanta a fumaça de novo */
-export function TituloFumaca({ linha1, linha2, ativo, reduzido }: Props) {
+export function TituloFumaca({ linha1, linha2, ativo, reduzido, aoTerminar }: Props) {
   const id = useId();
   const h1 = useRef<HTMLHeadingElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const motor = useRef<ReturnType<typeof criarMotor> | null>(null);
+  const terminar = useRef(aoTerminar);
+  terminar.current = aoTerminar;
 
   useEffect(() => {
     if (reduzido || !h1.current || !svg.current || !canvas.current) return;
-    const m = criarMotor(h1.current, svg.current, canvas.current);
+    const m = criarMotor(h1.current, svg.current, canvas.current, () => terminar.current?.());
     motor.current = m;
     return () => {
       m.parar();
@@ -264,25 +275,45 @@ export function TituloFumaca({ linha1, linha2, ativo, reduzido }: Props) {
           </svg>
         </>
       )}
-      <h1 ref={h1} className={styles.titulo} aria-label={`${linha1} ${linha2}`}>
-        {linhas.map(({ texto, classe, tinta }) => (
-          <span key={tinta} className={classe} aria-hidden="true">
-            {reduzido ? (
-              <span className={`${styles.tinta} ${tinta}`}>{texto}</span>
-            ) : (
-              [...texto].map((letra, i) => (
-                <span key={i} className={styles.letra}>
-                  <span
-                    className={`${styles.tinta} ${tinta}`}
-                    style={{ animationDelay: `${i * 0.12}s` }}
-                  >
-                    {letra}
+      <h1
+        ref={h1}
+        className={styles.titulo}
+        aria-label={`${linha1} ${linha2}`}
+        onCopy={(e) => {
+          // as duas linhas saem como uma frase só, sem as maiúsculas do CSS nem as cópias em fumaça
+          const selecao = getSelection();
+          if (!selecao?.rangeCount) return;
+          const trecho = selecao.getRangeAt(0);
+          if (!e.currentTarget.contains(trecho.commonAncestorContainer)) return;
+          const texto = trecho.cloneContents();
+          texto.querySelectorAll(`.${styles.fumo}`).forEach((el) => el.remove());
+          e.clipboardData.setData('text/plain', texto.textContent ?? '');
+          e.preventDefault();
+        }}
+      >
+        {linhas.map(({ texto, classe, tinta }, n) => (
+          <Fragment key={tinta}>
+            {n > 0 && ' '}
+            <span className={classe} aria-hidden="true">
+              {reduzido ? (
+                <span className={`${styles.tinta} ${tinta}`}>{texto}</span>
+              ) : (
+                [...texto].map((letra, i) => (
+                  <span key={i} className={styles.letra}>
+                    <span
+                      className={`${styles.tinta} ${tinta}`}
+                      style={{ animationDelay: `${i * 0.12}s` }}
+                    >
+                      {letra}
+                    </span>
+                    <span className={styles.fumo} aria-hidden="true">
+                      {letra}
+                    </span>
                   </span>
-                  <span className={styles.fumo}>{letra}</span>
-                </span>
-              ))
-            )}
-          </span>
+                ))
+              )}
+            </span>
+          </Fragment>
         ))}
       </h1>
     </>

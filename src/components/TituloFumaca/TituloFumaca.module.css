@@ -36,6 +36,10 @@
   margin-inline: -0.04em;
 }
 .fumo {
+  /* cópia da letra: fora da seleção, e sem tapar a .tinta para o mouse */
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
   position: absolute;
   left: 0;
   top: 0;

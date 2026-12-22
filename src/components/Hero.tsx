@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import type Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { scrubVideo } from '../hooks/scrubVideo';
+import { travarRolagem } from '../hooks/travarRolagem';
 import { TituloFumaca } from './TituloFumaca/TituloFumaca';
 import styles from './Hero.module.css';
 
@@ -12,13 +14,32 @@ const ESTOURO = 13.7; // os caixões estouram
 const FOGO_TOTAL = 16.3; // a tela toda tomada pelo fogo
 const FIM = 19.9;
 
+const TITULO = 0.8; // ponto da rolagem do Hero em que o título se condensa
+
+interface Props {
+  reduzido: boolean;
+  src: string | null;
+  lenis: RefObject<Lenis>;
+}
+
 /** `src` vem do Preloader (o vídeo já baixado); até lá o vídeo fica vazio para não baixar duas vezes */
-export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null }) {
+export function Hero({ reduzido, src, lenis }: Props) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [chegou, setChegou] = useState(false);
   const ativo = reduzido || chegou;
+
+  // na primeira vez, a página espera o título se condensar e o subtítulo entrar
+  const jaTravou = useRef(false);
+  const soltar = useRef<() => void>();
+  const falta = useRef(new Set<string>());
+  const terminou = (parte: string) => {
+    falta.current.delete(parte);
+    if (!falta.current.size) soltar.current?.();
+  };
+  // trocar de idioma no meio mostra o título pronto, sem animar: não há o que esperar
+  useEffect(() => () => soltar.current?.(), [t, reduzido]);
 
   useGSAP(
     () => {
@@ -41,7 +62,18 @@ export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null 
             pin: true,
             scrub: true,
             // some um pouco antes de onde aparece: parado na borda, não fica trocando
-            onUpdate: ({ progress: p }) => setChegou((a) => p >= 0.8 || (a && p >= 0.76)),
+            onUpdate: (st) => {
+              const p = st.progress;
+              setChegou((a) => p >= TITULO || (a && p >= TITULO - 0.04));
+              if (p < TITULO || jaTravou.current) return;
+              jaTravou.current = true;
+              // sem Lenis, a página ainda está carregando: foi recarregada já abaixo do título
+              if (!lenis.current) return;
+              falta.current = new Set(['titulo', 'subtitulo']);
+              soltar.current = travarRolagem(lenis.current, () =>
+                Math.ceil(st.start + TITULO * (st.end - st.start)),
+              );
+            },
           },
         })
         .to(tempo, { t: FIM_PARTE1, duration: 0.45 }, 0)
@@ -76,8 +108,14 @@ export function Hero({ reduzido, src }: { reduzido: boolean; src: string | null 
           linha2={t.hero.tituloEm}
           ativo={ativo}
           reduzido={reduzido}
+          aoTerminar={() => terminou('titulo')}
         />
-        <p className={`${styles.subtitulo} ${ativo ? styles.mostra : ''}`}>{t.hero.subtitulo}</p>
+        <p
+          className={`${styles.subtitulo} ${ativo ? styles.mostra : ''}`}
+          onTransitionEnd={() => terminou('subtitulo')}
+        >
+          {t.hero.subtitulo}
+        </p>
       </div>
       {!reduzido && (
         <p className={`rotulo ${styles.dica}`} aria-hidden="true">

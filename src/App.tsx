@@ -26,7 +26,7 @@ export function App() {
   const { idioma } = useLanguage();
   const [heroSrc, setHeroSrc] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
-  useLenis(!reduzido && !carregando);
+  const lenis = useLenis(!reduzido && !carregando);
 
   // loader saiu: a rolagem destrava, recalcula os gatilhos medidos com a página travada
   useEffect(() => {
@@ -73,7 +73,7 @@ export function App() {
       <Fumaca reduzido={reduzido} ligar={heroSrc !== null} />
       <Header />
       <main>
-        <Hero reduzido={reduzido} src={heroSrc} />
+        <Hero reduzido={reduzido} src={heroSrc} lenis={lenis} />
         <Retorno reduzido={reduzido} />
         <Mapa reduzido={reduzido} ligar={heroSrc !== null} />
         <AsQuatro reduzido={reduzido} />
