@@ -1,7 +1,7 @@
 import type Lenis from 'lenis';
 
 const TECLAS = ['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End', ' '];
-const MAXIMO = 5000; // ms: solta mesmo que ninguém peça (aba em segundo plano, erro na animação)
+const MAXIMO = 3000; // ms: solta mesmo que ninguém peça (aba em segundo plano, erro na animação)
 
 /** Prende a página em `posicao` até chamar a função devolvida (pode ser chamada mais de uma vez).
  *  A barra de rolagem fica: escondê-la refaz o layout da página inteira. */

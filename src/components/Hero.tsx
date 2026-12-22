@@ -31,14 +31,9 @@ export function Hero({ reduzido, src, lenis }: Props) {
   const [chegou, setChegou] = useState(false);
   const ativo = reduzido || chegou;
 
-  // na primeira vez, a página espera o título se condensar e o subtítulo entrar
+  // na primeira vez, a página espera o título se condensar
   const jaTravou = useRef(false);
   const soltar = useRef<() => void>();
-  const falta = useRef(new Set<string>());
-  const terminou = (parte: string) => {
-    falta.current.delete(parte);
-    if (!falta.current.size) soltar.current?.();
-  };
   // trocar de idioma no meio mostra o título pronto, sem animar: não há o que esperar
   useEffect(() => () => soltar.current?.(), [t, reduzido]);
 
@@ -51,7 +46,7 @@ export function Hero({ reduzido, src, lenis }: Props) {
       if (reduzido) return limpar;
       const ponto = (st: ScrollTrigger) => Math.ceil(st.start + TITULO * (st.end - st.start));
 
-      // 450vh fixado; a rolagem anda o vídeo por trechos: parte 1 até 45%, estouro em 60%,
+      // 300vh fixado; a rolagem anda o vídeo por trechos: parte 1 até 45%, estouro em 60%,
       // fogo total em 80%, e daí o título sobre as chamas
       const tl = gsap
         .timeline({
@@ -60,7 +55,7 @@ export function Hero({ reduzido, src, lenis }: Props) {
           scrollTrigger: {
             trigger: secao.current,
             start: 'top top',
-            end: '+=450%',
+            end: '+=300%',
             pin: true,
             scrub: true,
             // some um pouco antes de onde aparece: parado na borda, não fica trocando
@@ -71,7 +66,6 @@ export function Hero({ reduzido, src, lenis }: Props) {
               jaTravou.current = true;
               // sem Lenis, a página ainda está carregando: foi recarregada já abaixo do título
               if (!lenis.current) return;
-              falta.current = new Set(['titulo', 'subtitulo']);
               soltar.current = travarRolagem(lenis.current, () => ponto(st));
             },
           },
@@ -120,14 +114,9 @@ export function Hero({ reduzido, src, lenis }: Props) {
           linha2={t.hero.tituloEm}
           ativo={ativo}
           reduzido={reduzido}
-          aoTerminar={() => terminou('titulo')}
+          aoTerminar={() => soltar.current?.()}
         />
-        <p
-          className={`${styles.subtitulo} ${ativo ? styles.mostra : ''}`}
-          onTransitionEnd={() => terminou('subtitulo')}
-        >
-          {t.hero.subtitulo}
-        </p>
+        <p className={`${styles.subtitulo} ${ativo ? styles.mostra : ''}`}>{t.hero.subtitulo}</p>
       </div>
       {!reduzido && (
         <p className={`rotulo ${styles.dica}`} aria-hidden="true">

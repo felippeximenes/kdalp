@@ -64,8 +64,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 0.9s 2.2s,
-    transform 0.9s 2.2s;
+    opacity 0.9s 1.6s,
+    transform 0.9s 1.6s;
 }
 @media (prefers-reduced-motion: reduce) {
   .subtitulo {
