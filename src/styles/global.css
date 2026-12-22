@@ -54,6 +54,10 @@ a {
   outline: 2px solid var(--magenta);
   outline-offset: 3px;
 }
+/* seção que recebeu o foco pelo trilho */
+section:focus-visible {
+  outline: none;
+}
 
 h1,
 h2,

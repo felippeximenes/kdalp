@@ -1,0 +1,167 @@
+.trilho,
+.brasa {
+  --direita: 30px;
+  --passo: 30px; /* de um traço ao outro */
+  position: fixed;
+  top: 50%;
+  z-index: 20;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
+  pointer-events: none;
+}
+.ligado {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* só os traços recebem o mouse: os nomes ficam sobre o conteúdo da página */
+.trilho {
+  right: var(--direita);
+  translate: 0 -50%;
+}
+.trilho::before {
+  content: '';
+  position: absolute;
+  inset: -14px 9px -14px auto;
+  width: 1px;
+  background: linear-gradient(
+    transparent,
+    rgba(232, 220, 200, 0.25) 12%,
+    rgba(232, 220, 200, 0.25) 88%,
+    transparent
+  );
+}
+/* véu atrás dos nomes abertos, para não se misturarem com o texto da página */
+.trilho::after {
+  content: '';
+  position: absolute;
+  inset: -40px calc(-1 * var(--direita)) -40px auto;
+  z-index: -1;
+  width: 300px;
+  background: radial-gradient(ellipse at right, var(--noite) 45%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.trilho:hover::after,
+.trilho:has(:focus-visible)::after {
+  opacity: 0.9;
+}
+.trilho a {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: var(--passo);
+  color: var(--marfim);
+  text-decoration: none;
+  pointer-events: auto;
+}
+.trilho a::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.75px);
+  right: 3px;
+  width: 12px;
+  height: 1.5px;
+  background: rgba(232, 220, 200, 0.5);
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s;
+}
+.trilho a:hover::before {
+  width: 20px;
+  background: var(--marfim);
+}
+.trilho .atual::before {
+  width: 22px;
+  background: var(--carmim-claro);
+}
+.trilho a:focus-visible {
+  outline: 2px solid var(--carmim);
+}
+
+.trilho span {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  padding-right: 4px;
+  font: 800 0.95rem / var(--passo) var(--f-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px var(--noite),
+    0 0 6px var(--noite),
+    0 1px 12px var(--noite);
+  opacity: 0;
+  translate: 8px 0;
+  transition:
+    opacity 0.3s,
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.trilho:hover span,
+.trilho:has(:focus-visible) span {
+  opacity: 0.75;
+  translate: none;
+  pointer-events: auto;
+}
+.trilho a:hover span,
+.trilho a:focus-visible span,
+.trilho .atual span {
+  opacity: 1;
+  translate: none;
+}
+.trilho .atual span {
+  padding-right: 18px; /* afastado da gota */
+  font: italic 400 1.15rem / var(--passo) var(--f-impacto);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--carmim-claro);
+}
+
+/* o centro da gota fica a 114px do alto do canvas, sobre os traços. O tamanho é o mesmo em cena.ts */
+.brasa {
+  right: calc(var(--direita) - 30px);
+  width: 84px;
+  height: 150px;
+  margin-top: -114px;
+  transform: translateY(calc((var(--pos, 0) - 4.5) * var(--passo)));
+  mix-blend-mode: screen;
+}
+
+/* dentro da margem da página, com a gota menor: não cobre os controles nem rouba o toque deles */
+@media (max-width: 700px) {
+  .trilho,
+  .brasa {
+    --direita: 4px;
+    --passo: 26px;
+  }
+  .trilho a {
+    width: 20px;
+  }
+  .brasa {
+    scale: 0.6;
+    transform-origin: 50% 114px;
+  }
+  .trilho::after,
+  .trilho a:not(.atual) span {
+    display: none;
+  }
+  .trilho .atual span {
+    padding-right: 14px;
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trilho,
+  .brasa,
+  .trilho::after,
+  .trilho a::before,
+  .trilho span {
+    transition: none;
+  }
+}

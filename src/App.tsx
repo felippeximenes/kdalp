@@ -17,6 +17,7 @@ import { Coracao } from './components/Coracao';
 import { AssistaClipe } from './components/AssistaClipe';
 import { Rodape } from './components/Rodape';
 import { Mostruario } from './components/Mostruario/Mostruario';
+import { Trilho } from './components/Trilho/Trilho';
 import { Preloader } from './components/Preloader/Preloader';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -75,6 +76,7 @@ export function App() {
       )}
       <Fumaca reduzido={reduzido} ligar={heroSrc !== null} />
       <Header />
+      <Trilho reduzido={reduzido} ligar={heroSrc !== null} lenis={lenis} />
       <main>
         <Hero reduzido={reduzido} src={heroSrc} lenis={lenis} />
         <Retorno reduzido={reduzido} />

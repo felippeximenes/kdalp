@@ -24,6 +24,15 @@ export interface Dicionario {
   htmlLang: string;
   idiomaRotulo: string;
   carregando: string;
+  /** a navegação lateral; as seções que faltam aqui usam o próprio rótulo */
+  navegacao: {
+    rotulo: string;
+    quatro: string;
+    vozes: string;
+    tempo: string;
+    ep: string;
+    fas: string;
+  };
   hero: Titulo & { subtitulo: string; dica: string };
   retorno: {
     rotulo: string;
@@ -115,6 +124,14 @@ export const pt: Dicionario = {
   htmlLang: 'pt-BR',
   idiomaRotulo: 'Idioma',
   carregando: 'Despertando',
+  navegacao: {
+    rotulo: 'Seções',
+    quatro: 'As quatro',
+    vozes: 'As vozes',
+    tempo: 'A trajetória',
+    ep: 'O disco',
+    fas: 'Fãs',
+  },
   hero: {
     rotulo: 'Projeto de fã · Outubro de 2026',
     titulo: 'Elas',

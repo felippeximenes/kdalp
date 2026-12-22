@@ -4,6 +4,14 @@ export const en: Dicionario = {
   htmlLang: 'en',
   idiomaRotulo: 'Language',
   carregando: 'Awakening',
+  navegacao: {
+    rotulo: 'Sections',
+    quatro: 'The four',
+    vozes: 'The voices',
+    tempo: 'The journey',
+    ep: 'The EP',
+    fas: 'Fans',
+  },
   hero: {
     rotulo: 'Fan project · October 2026',
     titulo: 'They’re',
