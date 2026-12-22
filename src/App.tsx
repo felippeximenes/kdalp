@@ -74,7 +74,7 @@ export function App() {
       <main>
         <Hero reduzido={reduzido} src={heroSrc} />
         <Retorno reduzido={reduzido} />
-        <Mapa reduzido={reduzido} />
+        <Mapa reduzido={reduzido} ligar={heroSrc !== null} />
         <AsQuatro reduzido={reduzido} />
         <Vozes />
         <LinhaDoTempo reduzido={reduzido} />

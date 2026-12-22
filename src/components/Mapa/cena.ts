@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import type { RegiaoId } from '../../data/regioes';
-import { ALTURA, COR, ALFA, H, PONTOS, W, type Marca } from './pontos';
+import { ocioso } from '../../hooks/ocioso';
+import type { Malha, PedidoMalha } from './malha';
+import { ALTURA, COR, ALFA, PONTOS, type Marca } from './pontos';
+import { H, W, lerRelevo } from './relevo';
 
 /** tamanho do plano e altura máxima do relevo, em unidades da cena */
 const LX = 3.352;
@@ -18,8 +21,28 @@ const FOCOS: Record<RegiaoId, { x: number; z: number; zoom: number }> = {
   sombra: { x: 0, z: 0, zoom: 1 },
 };
 
-/** altura (0–1) no ponto u,v do plano */
-function lerRelevo(img: HTMLImageElement) {
+async function baixar(url: string, opcoes?: ImageBitmapOptions) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return createImageBitmap(await res.blob(), opcoes);
+}
+
+/** textura decodificada fora da thread principal, já virada para o WebGL */
+async function textura(url: string) {
+  const t = new THREE.Texture(
+    await baixar(url, {
+      imageOrientation: 'flipY',
+      premultiplyAlpha: 'none',
+      colorSpaceConversion: 'none',
+    }),
+  );
+  t.flipY = false;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** RGBA do mapa de altura */
+function pixels(img: ImageBitmap) {
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
@@ -27,9 +50,29 @@ function lerRelevo(img: HTMLImageElement) {
   const ctx = cv.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('canvas 2D indisponível');
   ctx.drawImage(img, 0, 0, W, H);
-  const { data } = ctx.getImageData(0, 0, W, H);
-  return (u: number, v: number) =>
-    (data[(Math.round((1 - v) * (H - 1)) * W + Math.round(u * (W - 1))) * 4] ?? 0) / 255;
+  img.close();
+  return ctx.getImageData(0, 0, W, H).data;
+}
+
+/** malha do relevo, montada num worker */
+function montarMalha(pedido: PedidoMalha) {
+  return new Promise<THREE.BufferGeometry>((ok, falhou) => {
+    const worker = new Worker(new URL('./malha.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data: m }: MessageEvent<Malha>) => {
+      worker.terminate();
+      const g = new THREE.BufferGeometry();
+      g.setIndex(new THREE.BufferAttribute(m.index, 1));
+      g.setAttribute('position', new THREE.BufferAttribute(m.position, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3));
+      g.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2));
+      ok(g);
+    };
+    worker.onerror = (e) => {
+      worker.terminate();
+      falhou(new Error(e.message || 'worker da malha'));
+    };
+    worker.postMessage(pedido);
+  });
 }
 
 interface Opcoes {
@@ -42,14 +85,14 @@ interface Opcoes {
   reduzido: boolean;
 }
 
+/** monta em pedaços, cada um numa folga do navegador, para não competir com a rolagem */
 export async function criarCena({ palco, secao, marcas, aberta, reduzido }: Opcoes) {
-  const texturas = new THREE.TextureLoader();
-  const [imgAltura, cor, alfa] = await Promise.all([
-    new THREE.ImageLoader().loadAsync(ALTURA),
-    texturas.loadAsync(COR),
-    texturas.loadAsync(ALFA),
-  ]);
-  const relevo = lerRelevo(imgAltura);
+  const [imgAltura, cor, alfa] = await Promise.all([baixar(ALTURA), textura(COR), textura(ALFA)]);
+  await ocioso();
+  const altura = pixels(imgAltura);
+  const relevo = lerRelevo(altura);
+  const geometria = await montarMalha({ data: altura, lado: [LX, LY, LZ] });
+  await ocioso();
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -70,12 +113,6 @@ export async function criarCena({ palco, secao, marcas, aberta, reduzido }: Opco
   brilho.position.set(1.6, 0.8, -0.6);
   cena.add(new THREE.HemisphereLight(0xfff6f0, 0x2a0a18, 1), sol, brilho);
 
-  const geometria = new THREE.PlaneGeometry(LX, LY, 600, 358);
-  const { position, uv } = geometria.attributes as Record<'position' | 'uv', THREE.BufferAttribute>;
-  for (let i = 0; i < position.count; i++) {
-    position.setZ(i, relevo(uv.getX(i), uv.getY(i)) * LZ);
-  }
-  geometria.computeVertexNormals();
   cor.colorSpace = THREE.SRGBColorSpace;
   cor.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const material = new THREE.MeshStandardMaterial({
@@ -152,10 +189,14 @@ export async function criarCena({ palco, secao, marcas, aberta, reduzido }: Opco
     );
     desenhar(0, performance.now()); // mudar o tamanho apaga o canvas
   }
-  // shaders e texturas prontos antes do primeiro quadro: a cena monta a meia tela de distância
+  // shaders e texturas prontos antes do primeiro quadro, que já sai aqui, com o mapa longe da tela
+  await ocioso();
   await renderer.compileAsync(cena, camera);
-  renderer.initTexture(cor);
-  renderer.initTexture(alfa);
+  for (const t of [cor, alfa]) {
+    await ocioso();
+    renderer.initTexture(t);
+  }
+  await ocioso();
 
   const tamanho = new ResizeObserver(redimensionar);
   tamanho.observe(canvas);

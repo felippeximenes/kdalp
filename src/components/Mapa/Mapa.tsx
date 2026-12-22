@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ensaiar } from '../../hooks/ensaiar';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { personagens } from '../../data/personagens';
 import { regioes, type RegiaoId } from '../../data/regioes';
@@ -7,13 +8,34 @@ import { ResponsiveImage } from '../ResponsiveImage';
 import { Runeterra3D } from './Runeterra3D';
 import styles from './Mapa.module.css';
 
-export function Mapa({ reduzido }: { reduzido: boolean }) {
+export function Mapa({ reduzido, ligar }: { reduzido: boolean; ligar: boolean }) {
   const { t } = useLanguage();
   const [aberta, setAberta] = useState<RegiaoId>('jonia');
   const atual = t.mapa.regioes[aberta];
+  const secao = useRef<HTMLElement>(null);
+
+  // pré-aquece textos, sombras, rostos, marcadores e a máscara do título
+  useEffect(() => {
+    if (reduzido || !secao.current) return;
+    const ctrl = new AbortController();
+    void ensaiar(
+      secao.current,
+      3, // o pulso dos marcadores muda a sombra a cada quadro
+      (achar) => {
+        achar(styles.cabeca).forEach((el) => (el.style.clipPath = 'inset(20% -10% -20% -10%)'));
+        achar(styles.palco).forEach((el) => el.classList.add(styles.pronto as string));
+        achar(styles.marca).forEach((el) => {
+          el.style.transition = 'none';
+          el.style.transform = 'translate(400px, 300px)';
+        });
+      },
+      ctrl.signal,
+    );
+    return () => ctrl.abort();
+  }, [reduzido]);
 
   return (
-    <section className={`secao ${styles.mapa}`} id="mapa" aria-labelledby="mapa-titulo">
+    <section ref={secao} className={`secao ${styles.mapa}`} id="mapa" aria-labelledby="mapa-titulo">
       <header className={styles.cabeca} data-revelar>
         <p className="rotulo">{t.mapa.rotulo}</p>
         <h2 className="cromo" id="mapa-titulo">
@@ -54,7 +76,7 @@ export function Mapa({ reduzido }: { reduzido: boolean }) {
       </div>
 
       <div className={styles.painel}>
-        <Runeterra3D aberta={aberta} reduzido={reduzido} />
+        <Runeterra3D aberta={aberta} reduzido={reduzido} ligar={ligar} />
 
         <div className={styles.cartao}>
           <div>

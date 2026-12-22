@@ -56,7 +56,8 @@ function textura(w: number, h: number, desenhar: (c: CanvasRenderingContext2D) =
   const cv = document.createElement('canvas');
   cv.width = w;
   cv.height = h;
-  const ctx = cv.getContext('2d');
+  // desenha na CPU: na GPU, os degradês compilam shaders e travam a rolagem na primeira visita
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
   if (ctx) desenhar(ctx);
   return new THREE.CanvasTexture(cv);
 }

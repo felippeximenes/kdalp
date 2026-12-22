@@ -1,6 +1,7 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { ensaiar } from '../hooks/ensaiar';
 import { useLanguage } from '../i18n/LanguageContext';
 import styles from './Retorno.module.css';
 
@@ -31,6 +32,23 @@ export function Retorno({ reduzido }: { reduzido: boolean }) {
     },
     { scope: secao, dependencies: [reduzido, idioma], revertOnUpdate: true },
   );
+
+  // pré-aquece os textos: título pela máscara e palavras acesas, com o brilho rosa
+  useEffect(() => {
+    if (reduzido || !secao.current) return;
+    const ctrl = new AbortController();
+    void ensaiar(
+      secao.current,
+      1,
+      (achar) => {
+        achar(styles.w).forEach((el, i) => el.classList.toggle(styles.aceso as string, i % 2 > 0));
+        achar(styles.kw).forEach((el) => el.classList.add(styles.aceso as string));
+        achar('cromo').forEach((el) => (el.style.clipPath = 'inset(20% -10% -20% -10%)'));
+      },
+      ctrl.signal,
+    );
+    return () => ctrl.abort();
+  }, [reduzido]);
 
   return (
     <section

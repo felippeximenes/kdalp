@@ -3,18 +3,25 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import type { RegiaoId } from '../../data/regioes';
 import { WEBGL } from '../../hooks/webgl';
 import type { Cena } from './cena';
-import { ALFA, COR, H, PONTOS, W, type Marca } from './pontos';
+import { ALFA, COR, PONTOS, type Marca } from './pontos';
+import { H, W } from './relevo';
 import styles from './Mapa.module.css';
 
 const MARCAS = Object.keys(PONTOS) as Marca[];
 
-export function Runeterra3D({ aberta, reduzido }: { aberta: RegiaoId; reduzido: boolean }) {
+interface Props {
+  aberta: RegiaoId;
+  reduzido: boolean;
+  /** o vídeo do hero já baixou: o mapa começa a ser montado depois dele, ainda sob o preloader */
+  ligar: boolean;
+}
+
+export function Runeterra3D({ aberta, reduzido, ligar }: Props) {
   const { t } = useLanguage();
   const palco = useRef<HTMLDivElement>(null);
   const marcas = useRef<Record<Marca, HTMLElement | null>>({ jonia: null, shurima: null });
   const cena = useRef<Cena | null>(null);
   const regiao = useRef(aberta);
-  const [perto, setPerto] = useState(false);
   const [pronto, setPronto] = useState(false);
   const [plano, setPlano] = useState(!WEBGL); // sem WebGL: a imagem recortada, sem relevo
 
@@ -23,25 +30,10 @@ export function Runeterra3D({ aberta, reduzido }: { aberta: RegiaoId; reduzido: 
     cena.current?.focar(aberta);
   }, [aberta]);
 
-  // o three.js e as texturas só são baixados com o mapa a meia tela de distância
-  useEffect(() => {
-    if (plano || !palco.current) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
-        setPerto(true);
-        io.disconnect();
-      },
-      { rootMargin: '50% 0px' },
-    );
-    io.observe(palco.current);
-    return () => io.disconnect();
-  }, [plano]);
-
   useEffect(() => {
     const el = palco.current;
     const secao = el?.closest('section');
-    if (plano || !perto || !el || !secao) return;
+    if (plano || !ligar || !el || !secao) return;
     let vivo = true;
     import('./cena')
       .then(async ({ criarCena }) => {
@@ -68,7 +60,7 @@ export function Runeterra3D({ aberta, reduzido }: { aberta: RegiaoId; reduzido: 
       cena.current = null;
       setPronto(false);
     };
-  }, [plano, perto, reduzido]);
+  }, [plano, ligar, reduzido]);
 
   const rotulos = MARCAS.map((id) => (
     <p
