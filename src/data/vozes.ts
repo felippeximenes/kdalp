@@ -9,7 +9,6 @@ export interface Voz {
   largura: number;
   altura: number;
   desde2018: boolean;
-  /** TODO: preencher com o endereço do perfil oficial (vazio = link desativado) */
   perfil: string;
 }
 
@@ -21,7 +20,7 @@ export const vozes: Voz[] = [
     largura: 620,
     altura: 662,
     desde2018: true,
-    perfil: '',
+    perfil: 'https://www.instagram.com/noodle.zip/',
   },
   {
     nome: 'SOYEON',
@@ -30,7 +29,7 @@ export const vozes: Voz[] = [
     largura: 900,
     altura: 1200,
     desde2018: true,
-    perfil: '',
+    perfil: 'https://www.instagram.com/tiny.pretty.j/',
   },
   {
     nome: 'Sophie Powers',
@@ -39,7 +38,7 @@ export const vozes: Voz[] = [
     largura: 900,
     altura: 1200,
     desde2018: false,
-    perfil: '',
+    perfil: 'https://www.instagram.com/sophiep0wers/',
   },
   {
     nome: 'Mimi Webb',
@@ -48,6 +47,6 @@ export const vozes: Voz[] = [
     largura: 620,
     altura: 662,
     desde2018: false,
-    perfil: '',
+    perfil: 'https://www.instagram.com/mimiiiwebb/',
   },
 ];
