@@ -138,18 +138,6 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
           0.2,
         )
         .fromTo(tempo, { t: 0 }, { t: DURACAO, duration: 0.64 }, 0.22)
-        .fromTo(
-          `.${troca.texto}`,
-          { autoAlpha: 0, y: 30 },
-          { autoAlpha: 1, y: 0, duration: 0.07, ease: 'power2.out' },
-          0.4,
-        )
-        .fromTo(
-          `.${troca.texto}`,
-          { autoAlpha: 1, y: 0 },
-          { autoAlpha: 0, y: -30, duration: 0.07, ease: 'power2.in', immediateRender: false },
-          0.63,
-        )
         // chicote: a ficha da Akali varre a tela da direita para a esquerda
         .fromTo(
           `.${styles.video}`,
@@ -252,7 +240,6 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
             el.firstElementChild.style.transform = `translateX(${(4 - i * 0.25).toFixed(2)}vw)`;
         });
         por(styles.borda, { transform: `translateX(${80 - i * 4}%)`, opacity: '1' });
-        por(troca.texto, { visibility: 'inherit', opacity: '0.5', transform: 'translateY(10px)' });
       },
       ctrl.signal,
     );
@@ -275,6 +262,9 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
       aria-labelledby="rasante-titulo"
       aria-describedby="rasante-descricao"
     >
+      <h2 id="rasante-titulo" className="sr-only">
+        {t.rasante.titulo}
+      </h2>
       <p id="rasante-descricao" className="sr-only">
         {t.rasante.descricao}
       </p>
@@ -293,17 +283,11 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
           />
         )}
       </div>
-      <div className={troca.texto}>
-        <p className="rotulo">1:55</p>
-        <h2 className="cromo" id="rasante-titulo">
-          {t.rasante.titulo}
-        </h2>
-        {reduzido && (
-          <button type="button" className={troca.tocar} onClick={tocar}>
-            {t.rasante.tocar}
-          </button>
-        )}
-      </div>
+      {reduzido && (
+        <button type="button" className={troca.tocar} onClick={tocar}>
+          {t.rasante.tocar}
+        </button>
+      )}
       {!reduzido && (
         <div className={`${styles.camada} ${styles.frente}`} aria-hidden="true">
           <div className={`${styles.camada} ${styles.metade} ${styles.esquerda}`}>

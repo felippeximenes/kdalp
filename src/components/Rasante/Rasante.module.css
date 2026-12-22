@@ -35,7 +35,7 @@
   will-change: transform, filter;
 }
 .frente {
-  z-index: 3; /* acima do título */
+  z-index: 3; /* acima do vídeo */
   pointer-events: none;
 }
 

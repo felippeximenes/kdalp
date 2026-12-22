@@ -25,24 +25,13 @@
   display: block;
 }
 
-.texto {
-  position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
-  bottom: var(--e4);
-  z-index: 2;
-  display: grid;
-  justify-items: start;
-  gap: var(--e1);
-}
-.texto h2 {
-  font-size: clamp(2.75rem, 7vw, 8rem);
-  max-width: 10em;
-}
-
-/* movimento reduzido: sem pin, último quadro em tela cheia com o título */
+/* movimento reduzido: sem pin, último quadro em tela cheia com o botão embaixo, no centro */
 .tocar {
-  margin-top: var(--e1);
+  position: absolute;
+  inset: auto 0 var(--e4);
+  z-index: 2;
+  width: fit-content;
+  margin-inline: auto;
   padding: 0.6em 1.2em;
   border: 1px solid color-mix(in srgb, var(--marfim) 40%, transparent);
   border-radius: 999px;

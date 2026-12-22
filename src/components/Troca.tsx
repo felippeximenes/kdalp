@@ -49,8 +49,8 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
   // até o vídeo chegar inteiro, o poster
   const inteiro = useVideoInteiro(secao, SRC, !reduzido);
 
-  // 250vh em tela cheia: o zoom aproxima o tempo todo (0–100%), o vídeo anda com a rolagem (0–85%)
-  // e o título entra com a Ahri revelada (85–100%)
+  // 250vh em tela cheia: o zoom aproxima o tempo todo (0–100%) e o vídeo anda com a rolagem (0–85%);
+  // no fim, a Ahri revelada
   useGSAP(
     () => {
       const v = video.current;
@@ -74,35 +74,20 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
           { scale: ZOOM, ...FOCO.ate, duration: 1, ease: 'power1.inOut' },
           0,
         )
-        .fromTo(tempo, { t: 0 }, { t: DURACAO, duration: 0.85 }, 0)
-        .fromTo(
-          `.${styles.texto}`,
-          { autoAlpha: 0, y: 30 },
-          { autoAlpha: 1, y: 0, duration: 0.15, ease: 'power2.out' },
-          0.85,
-        );
+        .fromTo(tempo, { t: 0 }, { t: DURACAO, duration: 0.85 }, 0);
       return limpar;
     },
     { scope: secao, dependencies: [reduzido], revertOnUpdate: true },
   );
 
-  // pré-aquece os efeitos da cena: zoom sob a vinheta e o título em cromo entrando
+  // pré-aquece os efeitos da cena: zoom sob a vinheta
   useEffect(() => {
     if (reduzido || !secao.current) return;
     const ctrl = new AbortController();
     void ensaiar(
       secao.current,
       1,
-      (achar) => {
-        achar(styles.zoom).forEach((el) => (el.style.transform = 'scale(1.1)'));
-        achar(styles.texto).forEach((el) =>
-          Object.assign(el.style, {
-            visibility: 'inherit',
-            opacity: '0.5',
-            transform: 'translateY(10px)',
-          }),
-        );
-      },
+      (achar) => achar(styles.zoom).forEach((el) => (el.style.transform = 'scale(1.1)')),
       ctrl.signal,
     );
     return () => ctrl.abort();
@@ -124,6 +109,9 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
       aria-labelledby="troca-titulo"
       aria-describedby="troca-descricao"
     >
+      <h2 id="troca-titulo" className="sr-only">
+        {t.troca.titulo}
+      </h2>
       <p id="troca-descricao" className="sr-only">
         {t.troca.descricao}
       </p>
@@ -144,17 +132,11 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
           )}
         </div>
       </div>
-      <div className={styles.texto}>
-        <p className="rotulo">1:02</p>
-        <h2 className="cromo" id="troca-titulo">
-          {t.troca.titulo}
-        </h2>
-        {reduzido && (
-          <button type="button" className={styles.tocar} onClick={tocar}>
-            {t.troca.tocar}
-          </button>
-        )}
-      </div>
+      {reduzido && (
+        <button type="button" className={styles.tocar} onClick={tocar}>
+          {t.troca.tocar}
+        </button>
+      )}
     </section>
   );
 }
