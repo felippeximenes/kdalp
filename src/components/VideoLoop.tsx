@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 interface Props {
-  /** caminho sem extensão: espera <base>.mp4 e <base>.jpg */
+  /** caminho sem extensão: espera <base>.mp4 e, sem `poster`, <base>.jpg */
   base: string;
+  poster?: string;
   reduzido: boolean;
   /** falso = parado no poster, sem baixar o vídeo */
   ativo?: boolean;
@@ -12,7 +13,14 @@ interface Props {
 }
 
 /** loop mudo: baixa perto da tela e só toca enquanto aparece; com movimento reduzido fica no poster */
-export function VideoLoop({ base, reduzido, ativo = true, className, rotulo }: Props) {
+export function VideoLoop({
+  base,
+  poster = `${base}.jpg`,
+  reduzido,
+  ativo = true,
+  className,
+  rotulo,
+}: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [perto, setPerto] = useState(false);
   const [visivel, setVisivel] = useState(false);
@@ -56,7 +64,7 @@ export function VideoLoop({ base, reduzido, ativo = true, className, rotulo }: P
       ref={ref}
       className={className}
       src={perto && ativo && !reduzido ? `${base}.mp4` : undefined}
-      poster={perto ? `${base}.jpg` : undefined}
+      poster={perto ? poster : undefined}
       muted
       loop
       playsInline

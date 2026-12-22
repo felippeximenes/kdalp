@@ -83,7 +83,7 @@ export function App() {
         <AlemDoClipe reduzido={reduzido} />
         <Fas reduzido={reduzido} />
         <Coracao reduzido={reduzido} />
-        <AssistaClipe />
+        <AssistaClipe reduzido={reduzido} />
       </main>
       <Rodape />
     </>

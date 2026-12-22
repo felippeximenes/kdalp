@@ -100,7 +100,7 @@ export interface Dicionario {
     vazio: string;
   };
   coracao: { rotulo: string; frase: string };
-  assista: { rotulo: string; titulo: string; apoio: string; botao: string };
+  assista: { rotulo: string; titulo: string; apoio: string; botao: string; botaoEm: string };
   rodape: {
     projeto: string;
     clipeOficial: string;
@@ -418,7 +418,8 @@ export const pt: Dicionario = {
     rotulo: 'Assista',
     titulo: 'O clipe inteiro',
     apoio: 'No canal oficial do League of Legends, em 4K a 60 quadros.',
-    botao: 'Assistir no YouTube',
+    botao: 'Assistir',
+    botaoEm: 'o clipe',
   },
   rodape: {
     projeto: 'Projeto de fã, gratuito e não comercial.',

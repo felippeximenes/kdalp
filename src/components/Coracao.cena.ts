@@ -38,9 +38,8 @@ void main() {
   gl_FragColor = vec4(vec3(1., .1, .45) * uBrilho * a, a);
 }`;
 
-const FOGO = /* glsl */ `
-uniform float uFogo, uTempo;
-varying vec2 vUv;
+/** o ruído das chamas, o mesmo no coração e no botão do clipe */
+export const RUIDO = /* glsl */ `
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -51,7 +50,12 @@ float fbm(vec2 p) {
   float a = .5, s = 0.;
   for (int i = 0; i < 4; i++) { s += a * n(p); p *= 2.03; a *= .5; }
   return s;
-}
+}`;
+
+const FOGO = /* glsl */ `
+uniform float uFogo, uTempo;
+varying vec2 vUv;
+${RUIDO}
 void main() {
   float u = vUv.x, v = 1. - vUv.y, t = uTempo; // o glTF inverte o V da UV
   float acende = 1. - smoothstep(uFogo - .12, uFogo, u);

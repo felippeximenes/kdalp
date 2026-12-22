@@ -310,7 +310,8 @@ export const en: Dicionario = {
     rotulo: 'Watch',
     titulo: 'The full video',
     apoio: 'On the official League of Legends channel, in 4K at 60fps.',
-    botao: 'Watch on YouTube',
+    botao: 'Watch',
+    botaoEm: 'the video',
   },
   rodape: {
     projeto: 'A free, non-commercial fan project.',
