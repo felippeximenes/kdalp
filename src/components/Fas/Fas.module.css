@@ -139,9 +139,11 @@
   position: absolute;
   inset: auto 0 0;
   z-index: -1;
-  height: 0;
+  height: 60%;
   background: radial-gradient(60% 100% at 50% 100%, rgba(255, 110, 90, 0.35), transparent 70%);
-  transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .carta:hover,
 .carta:has(:focus-visible),
@@ -157,7 +159,7 @@
 .carta:hover::after,
 .carta:has(:focus-visible)::after,
 .convite:focus-visible::after {
-  height: 60%;
+  transform: none;
 }
 
 /* o post inteiro, como o Instagram entrega */
