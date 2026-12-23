@@ -13,10 +13,10 @@
   flex-direction: column;
   margin-bottom: 16px;
   break-inside: avoid;
-  border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--carmim) 40%, transparent);
   border-radius: 16px;
   overflow: hidden;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--cor) 30%, #1b0c16), #170a13 62%);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--carmim) 30%, #1b0c16), #170a13 62%);
   color: var(--marfim);
   text-decoration: none;
   transition:
@@ -136,11 +136,6 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
-.num {
-  color: rgba(232, 220, 200, 0.45);
-  font: 600 0.72rem/1 var(--f-texto);
-  letter-spacing: 0.14em;
-}
 .corpo {
   display: flex;
   flex-direction: column;
@@ -157,32 +152,21 @@
   overflow-wrap: anywhere;
 }
 .autor span {
-  color: color-mix(in srgb, var(--cor) 70%, #fff);
+  color: color-mix(in srgb, var(--carmim) 70%, #fff);
+}
+.autor .seta {
+  margin-left: 0.3em;
+  color: rgba(232, 220, 200, 0.45);
+  font-size: 0.6em;
+  transition: color 0.3s;
+}
+a.autor:hover .seta,
+a.autor:focus-visible .seta {
+  color: var(--marfim);
 }
 a.autor:focus-visible {
   outline-offset: 4px;
   border-radius: 2px;
-}
-.quem {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-}
-.selo {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--cor);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--cor) 60%, transparent);
-  color: var(--noite);
-  font: 800 1rem/1 var(--f-display);
-}
-.quem em {
-  color: var(--carmim-claro);
-  font: italic 400 1.15rem/1 var(--f-impacto);
 }
 .ver {
   display: flex;
@@ -198,15 +182,14 @@ a.autor:focus-visible {
   text-transform: uppercase;
   transition: color 0.3s;
 }
-.carta:hover .ver,
-.carta:has(:focus-visible) .ver,
+.convite:hover .ver,
 .convite:focus-visible .ver {
   color: var(--marfim);
 }
 
 /* o convite: tracejado, sem post */
 .convite {
-  border-style: dashed;
+  border: 1px dashed color-mix(in srgb, var(--carmim-claro) 40%, transparent);
   background: linear-gradient(160deg, #3a0f22, #170a13 70%);
 }
 .convite:focus-visible {
@@ -241,6 +224,7 @@ a.autor:focus-visible {
   .carta,
   .carta::after,
   .post iframe,
+  .autor .seta,
   .ver {
     transition: none;
   }

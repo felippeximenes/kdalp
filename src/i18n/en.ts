@@ -282,19 +282,8 @@ export const en: Dicionario = {
     tituloEm: 'spread',
     texto:
       'Drawings, paintings and cosplay from people who didn’t wait for the next video to create. Every piece comes straight from its maker’s profile, credited.',
-    personagens: {
-      ahri: 'Ahri',
-      evelynn: 'Evelynn',
-      akali: 'Akali',
-      kaisa: 'Kai’Sa',
-      grupo: 'The group',
-      confirmar: 'To be confirmed',
-    },
-    tipos: { arte: 'Art', cosplay: 'Cosplay', video: 'Video' },
     nota: 'Public Instagram post, embedded. All rights belong to its creator. If it’s yours and you’d rather it came down, let us know.',
-    abrirNo: 'Open on Instagram',
-    verNo: 'View on Instagram',
-    de: 'by',
+    abrirPost: (autor) => `Open ${autor}’s post on Instagram`,
     postDe: 'Post by',
     carregando: 'Loading',
     convite: {

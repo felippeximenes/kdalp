@@ -1,5 +1,4 @@
 import type { EraId } from '../data/marcos';
-import type { Obra, TipoObra } from '../data/fas';
 import type { PersonagemId } from '../data/personagens';
 import type { RegiaoId } from '../data/regioes';
 import type { TipoVideo, VideoId } from '../data/videos';
@@ -95,13 +94,9 @@ export interface Dicionario {
   };
   fas: Titulo & {
     texto: string;
-    personagens: Record<Obra['personagem'], string>;
-    tipos: Record<TipoObra, string>;
     nota: string;
-    abrirNo: string;
-    verNo: string;
-    /** "Cosplay de @autor" */
-    de: string;
+    /** nome acessível do link no @ */
+    abrirPost: (autor: string) => string;
     /** título do iframe, seguido do @ */
     postDe: string;
     carregando: string;
@@ -399,19 +394,8 @@ export const pt: Dicionario = {
     tituloEm: 'se espalhou',
     texto:
       'Desenhos, pinturas e cosplays de quem não esperou o próximo clipe para criar. Cada obra aparece direto do perfil de quem fez, com o crédito.',
-    personagens: {
-      ahri: 'Ahri',
-      evelynn: 'Evelynn',
-      akali: 'Akali',
-      kaisa: 'Kai’Sa',
-      grupo: 'O grupo',
-      confirmar: 'A confirmar',
-    },
-    tipos: { arte: 'Arte', cosplay: 'Cosplay', video: 'Vídeo' },
     nota: 'Postagem pública incorporada do Instagram. Todos os direitos são de quem criou. Se você é o autor e prefere que ela saia daqui, fale com a gente.',
-    abrirNo: 'Abrir no Instagram',
-    verNo: 'Ver no Instagram',
-    de: 'de',
+    abrirPost: (autor) => `Abrir no Instagram o post de ${autor}`,
     postDe: 'Post de',
     carregando: 'Carregando',
     convite: {

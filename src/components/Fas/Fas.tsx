@@ -1,19 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LINK_CONTATO, linkExterno } from '../../data/links';
-import { linkPost, obras, type Obra } from '../../data/fas';
+import { linkPost, obras } from '../../data/fas';
 import { useEnsaio } from '../../hooks/ensaiar';
 import styles from './Fas.module.css';
-
-/** o tom de cada cartão */
-const COR: Record<Obra['personagem'], string> = {
-  ahri: '#ff4d6d',
-  evelynn: '#b9a3e3',
-  akali: '#ff5fae',
-  kaisa: '#c9a2ff',
-  grupo: '#ff8aa5',
-  confirmar: '#8d8590',
-};
 
 const INSTAGRAM = 'https://www.instagram.com';
 
@@ -104,18 +94,8 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
       <div ref={grade} className={styles.grade}>
         {obras.map((o, i) => {
           const nome = o.autor.slice(1);
-          const quem = t.fas.personagens[o.personagem];
-          const link = {
-            href: linkPost(o),
-            target: '_blank',
-            rel: 'noopener noreferrer',
-          };
           return (
-            <article
-              key={o.codigo}
-              className={styles.carta}
-              style={{ '--cor': COR[o.personagem] } as CSSProperties}
-            >
+            <article key={o.codigo} className={styles.carta}>
               <div className={styles.post}>
                 {!prontos.has(o.codigo) && (
                   <span className={styles.carregando}>{t.fas.carregando}</span>
@@ -129,40 +109,24 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
                   />
                 )}
               </div>
-              <div className={styles.topo}>
-                <span className={styles.tipo}>{t.fas.tipos[o.tipo]}</span>
-                <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>
-              </div>
               <div className={styles.corpo}>
                 <a
-                  {...link}
+                  href={linkPost(o)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={styles.autor}
                   style={{ '--k': Math.min(1, 11 / nome.length).toFixed(2) } as CSSProperties}
-                  aria-label={`${t.fas.tipos[o.tipo]} ${t.fas.de} ${o.autor}, ${quem}. ${t.fas.abrirNo}`}
+                  aria-label={t.fas.abrirPost(o.autor)}
                 >
                   <span>@</span>
                   {nome}
-                </a>
-                <p className={styles.quem}>
-                  <span className={styles.selo} aria-hidden="true">
-                    {quem[0]}
-                  </span>
-                  <em>{quem}</em>
-                </p>
-                {/* o mesmo destino do @: fora do Tab e do leitor de tela, para não repetir */}
-                <a {...link} className={styles.ver} tabIndex={-1} aria-hidden="true">
-                  <span>{t.fas.verNo}</span>
-                  <span>↗</span>
+                  <span className={styles.seta}>↗</span>
                 </a>
               </div>
             </article>
           );
         })}
-        <a
-          {...linkExterno(LINK_CONTATO)}
-          className={`${styles.carta} ${styles.convite}`}
-          style={{ '--cor': COR.grupo } as CSSProperties}
-        >
+        <a {...linkExterno(LINK_CONTATO)} className={`${styles.carta} ${styles.convite}`}>
           <span className={styles.topo}>
             <span className={styles.tipo}>{t.fas.convite.selo}</span>
           </span>
