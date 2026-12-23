@@ -7,8 +7,8 @@ const quadro = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(
  *  reduz a imagem e repete as faixas). As cenas crescem até 6% junto, daí os valores abaixo do limite */
 export const DESFOQUES = [0.3, 0.6, 0.8, 1.5, 3, 3.8, 6, 10, 14];
 
-/** a menor obra dos fãs: o vídeo e o poster das cópias */
-export const AMOSTRA = '/media/fas/geeo';
+/** vídeo e poster pequenos, só para compilar os efeitos nas cópias */
+export const AMOSTRA = '/media/amostra';
 
 const tocar = (v: HTMLVideoElement) =>
   new Promise<void>((pronto) => {
@@ -44,6 +44,7 @@ export async function ensaiar(
   const copia = secao.cloneNode(true) as HTMLElement;
   copia.removeAttribute('data-cobre');
   copia.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  copia.querySelectorAll('iframe').forEach((f) => f.remove()); // um post do Instagram a mais por cópia
   const videos = [...copia.querySelectorAll('video')];
   const [parado, ...resto] = videos.splice(opaco ? 2 : 0); // dois tocam, o terceiro fica no poster
   if (parado && opaco) parado.poster = `${AMOSTRA}.jpg`;

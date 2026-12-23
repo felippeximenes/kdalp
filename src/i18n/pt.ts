@@ -99,15 +99,16 @@ export interface Dicionario {
     filtrarTipo: string;
     personagens: Record<FiltroPersonagem | 'confirmar', string>;
     tipos: Record<TipoObra | 'todos', string>;
-    ver: string;
-    abrirPostagem: string;
-    janela: string;
-    fechar: string;
-    anterior: string;
-    proxima: string;
     nota: string;
     abrirNo: string;
-    convite: { titulo: string; texto: string; botao: string };
+    verNo: string;
+    /** "Cosplay de @autor" */
+    de: string;
+    /** título do iframe, seguido do @ */
+    postDe: string;
+    carregando: string;
+    convite: { selo: string; titulo: string; texto: string; botao: string };
+    /** nenhuma obra no filtro escolhido */
     vazio: string;
   };
   coracao: { rotulo: string; frase: string };
@@ -414,21 +415,20 @@ export const pt: Dicionario = {
       confirmar: 'A confirmar',
     },
     tipos: { todos: 'Tudo', arte: 'Arte', cosplay: 'Cosplay', video: 'Vídeo' },
-    ver: 'Ver postagem',
-    abrirPostagem: 'Abrir postagem de',
-    janela: 'Postagem de fã',
-    fechar: 'Fechar',
-    anterior: 'Obra anterior',
-    proxima: 'Próxima obra',
     nota: 'Postagem pública incorporada do Instagram. Todos os direitos são de quem criou. Se você é o autor e prefere que ela saia daqui, fale com a gente.',
     abrirNo: 'Abrir no Instagram',
+    verNo: 'Ver no Instagram',
+    de: 'de',
+    postDe: 'Post de',
+    carregando: 'Carregando',
     convite: {
+      selo: 'Convite',
       titulo: 'Sua arte aqui',
       texto:
         'Fez arte ou cosplay das quatro? Envie com o seu @ e a autorização para publicar. O crédito é sempre seu.',
       botao: 'Enviar obra',
     },
-    vazio: 'A galeria abre em breve. As primeiras obras estão a caminho.',
+    vazio: 'Nenhuma obra com esse filtro ainda.',
   },
   coracao: {
     rotulo: 'Interlúdio',
