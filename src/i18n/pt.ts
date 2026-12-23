@@ -1,5 +1,5 @@
 import type { EraId } from '../data/marcos';
-import type { FiltroPersonagem, TipoObra } from '../data/fas';
+import type { Obra, TipoObra } from '../data/fas';
 import type { PersonagemId } from '../data/personagens';
 import type { RegiaoId } from '../data/regioes';
 import type { TipoVideo, VideoId } from '../data/videos';
@@ -95,10 +95,8 @@ export interface Dicionario {
   };
   fas: Titulo & {
     texto: string;
-    filtrarPersonagem: string;
-    filtrarTipo: string;
-    personagens: Record<FiltroPersonagem | 'confirmar', string>;
-    tipos: Record<TipoObra | 'todos', string>;
+    personagens: Record<Obra['personagem'], string>;
+    tipos: Record<TipoObra, string>;
     nota: string;
     abrirNo: string;
     verNo: string;
@@ -108,8 +106,6 @@ export interface Dicionario {
     postDe: string;
     carregando: string;
     convite: { selo: string; titulo: string; texto: string; botao: string };
-    /** nenhuma obra no filtro escolhido */
-    vazio: string;
   };
   coracao: { rotulo: string; frase: string };
   assista: { rotulo: string; titulo: string; apoio: string; botao: string; botaoEm: string };
@@ -403,10 +399,7 @@ export const pt: Dicionario = {
     tituloEm: 'se espalhou',
     texto:
       'Desenhos, pinturas e cosplays de quem não esperou o próximo clipe para criar. Cada obra aparece direto do perfil de quem fez, com o crédito.',
-    filtrarPersonagem: 'Filtrar por personagem',
-    filtrarTipo: 'Filtrar por tipo',
     personagens: {
-      todas: 'Todas',
       ahri: 'Ahri',
       evelynn: 'Evelynn',
       akali: 'Akali',
@@ -414,7 +407,7 @@ export const pt: Dicionario = {
       grupo: 'O grupo',
       confirmar: 'A confirmar',
     },
-    tipos: { todos: 'Tudo', arte: 'Arte', cosplay: 'Cosplay', video: 'Vídeo' },
+    tipos: { arte: 'Arte', cosplay: 'Cosplay', video: 'Vídeo' },
     nota: 'Postagem pública incorporada do Instagram. Todos os direitos são de quem criou. Se você é o autor e prefere que ela saia daqui, fale com a gente.',
     abrirNo: 'Abrir no Instagram',
     verNo: 'Ver no Instagram',
@@ -428,7 +421,6 @@ export const pt: Dicionario = {
         'Fez arte ou cosplay das quatro? Envie com o seu @ e a autorização para publicar. O crédito é sempre seu.',
       botao: 'Enviar obra',
     },
-    vazio: 'Nenhuma obra com esse filtro ainda.',
   },
   coracao: {
     rotulo: 'Interlúdio',

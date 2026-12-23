@@ -1,12 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LINK_CONTATO, linkExterno } from '../../data/links';
-import { linkPost, obras, type FiltroPersonagem, type Obra, type TipoObra } from '../../data/fas';
+import { linkPost, obras, type Obra } from '../../data/fas';
 import { useEnsaio } from '../../hooks/ensaiar';
 import styles from './Fas.module.css';
-
-const PERSONAGENS: FiltroPersonagem[] = ['todas', 'ahri', 'evelynn', 'akali', 'kaisa', 'grupo'];
-const TIPOS: (TipoObra | 'todos')[] = ['todos', 'arte', 'cosplay', 'video'];
 
 /** o tom de cada cartão */
 const COR: Record<Obra['personagem'], string> = {
@@ -23,36 +20,12 @@ const INSTAGRAM = 'https://www.instagram.com';
 export function Fas({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
-  const filtros = useRef<HTMLDivElement>(null);
   const grade = useRef<HTMLDivElement>(null);
-  const [personagem, setPersonagem] = useState<FiltroPersonagem>('todas');
-  const [tipo, setTipo] = useState<TipoObra | 'todos'>('todos');
   /** quantos iframes já existem, na ordem de `obras` */
   const [criados, setCriados] = useState(0);
   const [prontos, setProntos] = useState<ReadonlySet<string>>(new Set());
 
-  const visiveis = obras.filter(
-    (o) =>
-      (personagem === 'todas' || o.personagem === personagem) &&
-      (tipo === 'todos' || o.tipo === tipo),
-  );
   useEnsaio(secao, reduzido);
-
-  // a pílula desliza até o filtro ativo; mede de novo se o idioma ou a fonte mudar as larguras
-  useLayoutEffect(() => {
-    const grupo = filtros.current;
-    if (!grupo) return;
-    const medir = () => {
-      const b = grupo.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if (!b) return;
-      grupo.style.setProperty('--x', `${b.offsetLeft}px`);
-      grupo.style.setProperty('--w', `${b.offsetWidth}px`);
-    };
-    medir();
-    const ro = new ResizeObserver(medir);
-    grupo.querySelectorAll('button').forEach((b) => ro.observe(b));
-    return () => ro.disconnect();
-  }, [personagem]);
 
   // Os posts nascem a uma tela da seção, depois que a rolagem para, um por quadro: cada iframe do
   // Instagram custa um quadro longo, e no meio da rolagem ele seria um tranco.
@@ -128,38 +101,8 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
         <p>{t.fas.texto}</p>
       </header>
 
-      <div className={styles.filtros}>
-        <div
-          ref={filtros}
-          className={styles.personagens}
-          role="group"
-          aria-label={t.fas.filtrarPersonagem}
-        >
-          {PERSONAGENS.map((p) => (
-            <button
-              key={p}
-              type="button"
-              aria-pressed={p === personagem}
-              onClick={() => setPersonagem(p)}
-            >
-              {t.fas.personagens[p]}
-            </button>
-          ))}
-        </div>
-        <div className={styles.tipos} role="group" aria-label={t.fas.filtrarTipo}>
-          {TIPOS.map((x) => (
-            <button key={x} type="button" aria-pressed={x === tipo} onClick={() => setTipo(x)}>
-              {t.fas.tipos[x]}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div ref={grade} className={styles.grade} aria-live="polite">
-        {visiveis.length === 0 && <p className={styles.vazio}>{t.fas.vazio}</p>}
+      <div ref={grade} className={styles.grade}>
         {obras.map((o, i) => {
-          // fora do filtro o cartão só se esconde: o post não carrega de novo ao voltar
-          const pos = visiveis.indexOf(o);
           const nome = o.autor.slice(1);
           const quem = t.fas.personagens[o.personagem];
           const link = {
@@ -171,7 +114,6 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
             <article
               key={o.codigo}
               className={styles.carta}
-              hidden={pos < 0}
               style={{ '--cor': COR[o.personagem] } as CSSProperties}
             >
               <div className={styles.post}>
@@ -189,7 +131,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
               </div>
               <div className={styles.topo}>
                 <span className={styles.tipo}>{t.fas.tipos[o.tipo]}</span>
-                <span className={styles.num}>{String(pos + 1).padStart(2, '0')}</span>
+                <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>
               </div>
               <div className={styles.corpo}>
                 <a

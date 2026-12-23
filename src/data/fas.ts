@@ -1,7 +1,6 @@
 import type { PersonagemId } from './personagens';
 
 export type TipoObra = 'arte' | 'cosplay' | 'video';
-export type FiltroPersonagem = 'todas' | PersonagemId | 'grupo';
 
 export interface Obra {
   autor: string;

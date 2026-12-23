@@ -282,10 +282,7 @@ export const en: Dicionario = {
     tituloEm: 'spread',
     texto:
       'Drawings, paintings and cosplay from people who didn’t wait for the next video to create. Every piece comes straight from its maker’s profile, credited.',
-    filtrarPersonagem: 'Filter by character',
-    filtrarTipo: 'Filter by type',
     personagens: {
-      todas: 'All',
       ahri: 'Ahri',
       evelynn: 'Evelynn',
       akali: 'Akali',
@@ -293,7 +290,7 @@ export const en: Dicionario = {
       grupo: 'The group',
       confirmar: 'To be confirmed',
     },
-    tipos: { todos: 'All', arte: 'Art', cosplay: 'Cosplay', video: 'Video' },
+    tipos: { arte: 'Art', cosplay: 'Cosplay', video: 'Video' },
     nota: 'Public Instagram post, embedded. All rights belong to its creator. If it’s yours and you’d rather it came down, let us know.',
     abrirNo: 'Open on Instagram',
     verNo: 'View on Instagram',
@@ -307,7 +304,6 @@ export const en: Dicionario = {
         'Made art or cosplay of the four? Send it with your handle and permission to publish. The credit is always yours.',
       botao: 'Submit your work',
     },
-    vazio: 'No pieces with this filter yet.',
   },
   coracao: {
     rotulo: 'Interlude',

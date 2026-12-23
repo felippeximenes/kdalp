@@ -1,80 +1,7 @@
-.filtros {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-block: min(36px, 2.8svh);
-}
-.personagens,
-.tipos {
-  position: relative;
-  display: flex;
-  gap: 4px;
-  max-width: 100%;
-  padding: 4px;
-  border-radius: 999px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.personagens {
-  border: 1px solid var(--fio);
-  background: rgba(20, 10, 18, 0.5);
-}
-.tipos {
-  background: var(--painel);
-}
-.personagens button,
-.tipos button {
-  position: relative;
-  flex: none;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--marfim);
-  font: 600 0.875rem/1 var(--f-texto);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-.personagens button:focus-visible,
-.tipos button:focus-visible {
-  outline-offset: -3px;
-  outline-color: #fff;
-}
-.personagens button:hover,
-.personagens [aria-pressed='true'] {
-  color: #fff;
-}
-.tipos button:hover {
-  color: #fff;
-}
-.tipos [aria-pressed='true'],
-.tipos [aria-pressed='true']:hover {
-  background: var(--marfim);
-  color: var(--noite);
-}
-/* pílula que desliza até o filtro ativo (--x e --w medidos no componente) */
-.personagens::before {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 0;
-  width: var(--w, 0);
-  height: 44px;
-  border-radius: 999px;
-  background: var(--magenta-fundo);
-  box-shadow: 0 0 30px rgba(224, 33, 138, 0.5);
-  transform: translateX(var(--x, 0));
-  transition:
-    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-    width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
 /* colunas de alturas diferentes: cada post tem a altura que o Instagram der.
    Coluna de 350px no mínimo: abaixo de 326px de post, o Instagram corta o próprio cabeçalho */
 .grade {
+  margin-top: min(36px, 2.8svh);
   columns: 4 350px;
   column-gap: 16px;
 }
@@ -95,9 +22,6 @@
   transition:
     translate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.3s;
-}
-.carta[hidden] {
-  display: none;
 }
 /* a borda de fogo gira em volta do cartão */
 @property --giro {
@@ -298,12 +222,6 @@ a.autor:focus-visible {
   line-height: 1.5;
 }
 
-.vazio {
-  padding: 40px;
-  color: var(--petala);
-  text-align: center;
-  column-span: all;
-}
 .nota {
   margin-top: var(--e1);
   color: var(--areia-escura);
@@ -320,7 +238,6 @@ a.autor:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .personagens::before,
   .carta,
   .carta::after,
   .post iframe,
