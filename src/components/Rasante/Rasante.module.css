@@ -15,6 +15,7 @@
   margin-block: calc(-1 * var(--tela));
   opacity: 0.01;
   pointer-events: none;
+  background: transparent; /* a fumaça da página aparece, como nas fichas */
 }
 @supports (height: 100lvh) {
   .sobreposta {

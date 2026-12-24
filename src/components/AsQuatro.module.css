@@ -21,12 +21,17 @@
   grid-template-columns: 1fr 1fr;
   align-items: center;
   padding: var(--e5) var(--gutter);
-  /* derrete no fundo da página em cima e embaixo; no meio, a cor da personagem */
-  background: linear-gradient(var(--noite), transparent 14%, transparent 86%, var(--noite)),
+  /* o fundo é a fumaça da página: só um brilho da cor da personagem atrás do retrato
+     e um véu escuro atrás do texto, para as letras lerem bem */
+  background: radial-gradient(
+      ellipse 60% 85% at var(--lado) 50%,
+      color-mix(in srgb, var(--a1) 22%, transparent),
+      transparent 70%
+    ),
     radial-gradient(
-      ellipse 70% 90% at var(--lado) 50%,
-      color-mix(in srgb, var(--a1) 32%, var(--bg)),
-      var(--bg) 75%
+      ellipse 55% 75% at calc(100% - var(--lado)) 50%,
+      rgba(20, 10, 18, 0.55),
+      transparent 75%
     );
   color: var(--fg);
 }

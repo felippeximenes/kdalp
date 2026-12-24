@@ -40,6 +40,12 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
       const el = secao.current;
       if (reduzido || !v || !el || !canvas.current) return;
       const { tempo, irPara, limpar } = scrubVideo(v);
+      // guardadas antes do pin, que embrulha a cena e a separa das vizinhas
+      const fichas = [el.previousElementSibling, el.nextElementSibling];
+      const mostrarFichas = (sim: boolean) =>
+        fichas.forEach((f) => {
+          if (f instanceof HTMLElement) f.style.visibility = sim ? '' : 'hidden';
+        });
       const faiscas = criarFaiscas(canvas.current);
       const borda = el.querySelector(`.${styles.borda}`);
       let largura = 0;
@@ -113,6 +119,9 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
             },
             onToggle: ({ isActive }) => {
               el.toggleAttribute('data-presa', isActive);
+              // a cena é transparente (a fumaça passa): presa, as fichas reais da Ahri e da Akali rolariam
+              // por baixo dela. Nas duas pontas coincidem com as cópias, então somem sem salto
+              mostrarFichas(!isActive);
               if (isActive) gsap.ticker.add(quadro);
               else parar();
             },
@@ -124,6 +133,15 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
           { opacity: 0.35 },
           { opacity: 0, duration: 0.04, immediateRender: false },
           0.22,
+        )
+        // a cópia da Ahri é transparente como a ficha real (a fumaça passa por ela): o vídeo só aparece
+        // no corte, sob o flash, e as metades ganham fundo para o skate não vazar por elas
+        .fromTo(`.${styles.video}`, { opacity: 0 }, { opacity: 1, duration: 0.02 }, 0.19)
+        .fromTo(
+          `.${styles.metade}`,
+          { backgroundColor: 'rgba(20, 10, 18, 0)' },
+          { backgroundColor: 'rgba(20, 10, 18, 1)', duration: 0.02 },
+          0.18,
         )
         // as metades se separam e revelam o skate
         .fromTo(
@@ -159,11 +177,20 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
           0.86,
         )
         .fromTo(borda, { xPercent: 100 }, { xPercent: 0, duration: 0.1, ease: 'power2.out' }, 0.86)
+        // a Akali entra com fundo; depois o vídeo e esse fundo somem juntos e fica a fumaça, igual à ficha real
+        .fromTo(
+          `.${styles.akali}`,
+          { backgroundColor: 'rgba(20, 10, 18, 1)' },
+          { backgroundColor: 'rgba(20, 10, 18, 0)', duration: 0.04 },
+          0.92,
+        )
+        .to(`.${styles.video}`, { opacity: 0, duration: 0.04 }, 0.92)
         .fromTo(borda, { opacity: 0 }, { opacity: 1, duration: 0.002 }, 0.86)
         .fromTo(borda, { opacity: 1 }, { opacity: 0, duration: 0.01, immediateRender: false }, 0.95)
         .set({}, {}, 1); // 0,96–1: parado na Akali
       return () => {
         el.removeAttribute('data-presa');
+        mostrarFichas(true);
         parar();
         limpar();
       };
