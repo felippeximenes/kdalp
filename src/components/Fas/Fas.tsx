@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { linkExterno, mailtoEnvio } from '../../data/links';
+import { CRIADOR, linkExterno, mailtoEnvio } from '../../data/links';
 import { linkPost, obras } from '../../data/fas';
 import { useEnsaio } from '../../hooks/ensaiar';
 import styles from './Fas.module.css';
@@ -11,6 +11,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const grade = useRef<HTMLDivElement>(null);
+  const enviar = useRef<HTMLAnchorElement>(null);
   /** quantos iframes já existem, na ordem de `obras` */
   const [criados, setCriados] = useState(0);
   const [prontos, setProntos] = useState<ReadonlySet<string>>(new Set());
@@ -126,19 +127,27 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
             </article>
           );
         })}
-        <a {...linkExterno(mailtoEnvio(t))} className={`${styles.carta} ${styles.convite}`}>
+        <div className={`${styles.carta} ${styles.convite}`}>
           <span className={styles.topo}>
             <span className={styles.tipo}>{t.fas.convite.selo}</span>
           </span>
           <span className={styles.corpo}>
             <span className={styles.autor}>{t.fas.convite.titulo}</span>
             <span className={styles.texto}>{t.fas.convite.texto}</span>
-            <span className={styles.ver}>
+            {/* fora do link, que não deixa selecionar texto; o clique sem seleção abre o link */}
+            <span
+              className={styles.email}
+              onClick={() => getSelection()?.isCollapsed && enviar.current?.click()}
+            >
+              {CRIADOR.email}
+            </span>
+            {/* a área do link cobre o cartão inteiro */}
+            <a ref={enviar} {...linkExterno(mailtoEnvio(t))} className={styles.ver}>
               <span>{t.fas.convite.botao}</span>
               <span>↗</span>
-            </span>
+            </a>
           </span>
-        </a>
+        </div>
       </div>
       <p className={styles.nota}>{t.fas.nota}</p>
     </section>

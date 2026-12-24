@@ -100,7 +100,15 @@ export interface Dicionario {
     /** título do iframe, seguido do @ */
     postDe: string;
     carregando: string;
-    convite: { selo: string; titulo: string; texto: string; botao: string; assunto: string };
+    convite: {
+      selo: string;
+      titulo: string;
+      texto: string;
+      botao: string;
+      /** e-mail de envio: assunto e roteiro já preenchidos */
+      assunto: string;
+      corpo: string;
+    };
   };
   coracao: { rotulo: string; frase: string };
   assista: { rotulo: string; titulo: string; apoio: string; botao: string; botaoEm: string };
@@ -406,9 +414,15 @@ export const pt: Dicionario = {
       selo: 'Convite',
       titulo: 'Sua arte aqui',
       texto:
-        'Fez arte ou cosplay das quatro? Envie com o seu @ e a autorização para publicar. O crédito é sempre seu.',
+        'Fez arte ou cosplay das quatro? Mande o link do post com o seu @. O crédito é sempre seu.',
       botao: 'Enviar obra',
       assunto: 'Envio de obra – Firestarter',
+      corpo: [
+        'Link da obra (post público no Instagram):',
+        'Meu @:',
+        'Personagem(ns):',
+        'Autorizo a publicação no Firestarter, projeto de fã sem fins lucrativos, com crédito ao meu @: sim',
+      ].join('\n'),
     },
   },
   coracao: {

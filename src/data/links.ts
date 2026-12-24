@@ -21,17 +21,18 @@ export const CRIADOR = {
   portfolio: 'https://www.felippeximenes.com/',
   instagram: 'https://www.instagram.com/felippidios/',
   linkedin: 'https://www.linkedin.com/in/felippeximenes/',
-  email: 'felippelximenes@outlook.com',
+  email: 'felippelpximenes@outlook.com',
 } as const;
 
-const mailto = (assunto: string) =>
-  `mailto:${CRIADOR.email}?subject=${encodeURIComponent(assunto)}`;
+const mailto = (assunto: string, corpo = '') =>
+  `mailto:${CRIADOR.email}?subject=${encodeURIComponent(assunto)}` +
+  (corpo && `&body=${encodeURIComponent(corpo)}`);
 
 /** "Fale com a gente" (rodapé): pedido para tirar uma obra do ar */
 export const mailtoRemocao = (t: Dicionario) => mailto(t.rodape.assuntoRemocao);
 
-/** "Sua arte aqui" (Feito por fãs): envio de obra */
-export const mailtoEnvio = (t: Dicionario) => mailto(t.fas.convite.assunto);
+/** "Sua arte aqui" (Feito por fãs): envio de obra, com o roteiro do que mandar */
+export const mailtoEnvio = (t: Dicionario) => mailto(t.fas.convite.assunto, t.fas.convite.corpo);
 
 /** atributos de um <a> externo (mailto: não abre aba); sem endereço, vira link desativado que ainda
     recebe foco */

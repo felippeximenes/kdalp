@@ -70,19 +70,16 @@
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .carta:hover,
-.carta:has(:focus-visible),
-.convite:focus-visible {
+.carta:has(:focus-visible) {
   translate: 0 -4px;
   border-color: transparent;
 }
 .carta:hover::before,
-.carta:has(:focus-visible)::before,
-.convite:focus-visible::before {
+.carta:has(:focus-visible)::before {
   opacity: 1;
 }
 .carta:hover::after,
-.carta:has(:focus-visible)::after,
-.convite:focus-visible::after {
+.carta:has(:focus-visible)::after {
   transform: none;
 }
 
@@ -181,9 +178,10 @@ a.autor:focus-visible {
   text-decoration: none;
   text-transform: uppercase;
   transition: color 0.3s;
+  user-select: none; /* não entra na seleção do e-mail */
 }
 .convite:hover .ver,
-.convite:focus-visible .ver {
+.convite:has(:focus-visible) .ver {
   color: var(--marfim);
 }
 
@@ -192,8 +190,14 @@ a.autor:focus-visible {
   border: 1px dashed color-mix(in srgb, var(--carmim-claro) 40%, transparent);
   background: linear-gradient(160deg, #3a0f22, #170a13 70%);
 }
-.convite:focus-visible {
+.ver:focus-visible {
   outline: none;
+}
+/* o link cobre o cartão inteiro */
+.ver::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 .convite .autor {
   font-size: clamp(2.2rem, 3.4vw, 3.2rem);
@@ -203,6 +207,16 @@ a.autor:focus-visible {
   color: var(--petala);
   font-size: 0.95rem;
   line-height: 1.5;
+}
+.email {
+  position: relative;
+  z-index: 1; /* acima da área do link, para dar para selecionar */
+  margin-top: 10px;
+  color: rgba(232, 220, 200, 0.6);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  cursor: text;
 }
 
 .nota {
@@ -234,8 +248,7 @@ a.autor:focus-visible {
     background: var(--carmim);
   }
   .carta:hover,
-  .carta:has(:focus-visible),
-  .convite:focus-visible {
+  .carta:has(:focus-visible) {
     translate: none;
   }
 }

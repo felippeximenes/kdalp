@@ -290,9 +290,15 @@ export const en: Dicionario = {
       selo: 'Invite',
       titulo: 'Your work here',
       texto:
-        'Made art or cosplay of the four? Send it with your handle and permission to publish. The credit is always yours.',
+        'Made art or cosplay of the four? Send the link to the post with your @. The credit is always yours.',
       botao: 'Submit your work',
       assunto: 'Artwork submission – Firestarter',
+      corpo: [
+        'Link to the artwork (public Instagram post):',
+        'My @:',
+        'Character(s):',
+        'I authorize publishing it on Firestarter, a non-profit fan project, credited to my @: yes',
+      ].join('\n'),
     },
   },
   coracao: {
