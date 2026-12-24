@@ -15,7 +15,7 @@ const ESTOURO = 13.7; // os caixões estouram
 const FOGO_TOTAL = 16.3; // a tela toda tomada pelo fogo
 const FIM = 19.9;
 
-const TITULO = 0.8; // ponto da rolagem do Hero em que o título se condensa
+const TITULO = 0.88; // ponto da rolagem do Hero em que o título se condensa
 
 interface Props {
   reduzido: boolean;
@@ -46,7 +46,7 @@ export function Hero({ reduzido, src, lenis }: Props) {
       if (reduzido) return limpar;
       const ponto = (st: ScrollTrigger) => Math.ceil(st.start + TITULO * (st.end - st.start));
 
-      // 300vh fixado; a rolagem anda o vídeo por trechos: parte 1 até 45%, estouro em 60%,
+      // 240vh fixado; a rolagem anda o vídeo por trechos: parte 1 até 45%, estouro em 60%,
       // fogo total em 80%, e daí o título sobre as chamas
       const tl = gsap
         .timeline({
@@ -55,7 +55,7 @@ export function Hero({ reduzido, src, lenis }: Props) {
           scrollTrigger: {
             trigger: secao.current,
             start: 'top top',
-            end: '+=300%',
+            end: '+=240%',
             pin: true,
             scrub: true,
             // some um pouco antes de onde aparece: parado na borda, não fica trocando

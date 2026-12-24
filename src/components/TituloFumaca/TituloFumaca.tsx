@@ -3,9 +3,9 @@ import { aoRedimensionar } from '../../hooks/aoRedimensionar';
 import { ensaiar } from '../../hooks/ensaiar';
 import styles from './TituloFumaca.module.css';
 
-const DUR = 700; // ms de cada letra
-const STAG = 70; // de uma letra para a próxima
-const ATRASO = 120;
+const DUR = 520; // ms de cada letra
+const STAG = 50; // de uma letra para a próxima
+const ATRASO = 80;
 const VOLTA = 500; // a fumaça se desfaz inteira nesse tempo
 
 interface Letra {
