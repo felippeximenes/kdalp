@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { LINK_CONTATO, linkExterno } from '../../data/links';
+import { linkExterno, mailtoEnvio } from '../../data/links';
 import { linkPost, obras } from '../../data/fas';
 import { useEnsaio } from '../../hooks/ensaiar';
 import styles from './Fas.module.css';
@@ -126,7 +126,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
             </article>
           );
         })}
-        <a {...linkExterno(LINK_CONTATO)} className={`${styles.carta} ${styles.convite}`}>
+        <a {...linkExterno(mailtoEnvio(t))} className={`${styles.carta} ${styles.convite}`}>
           <span className={styles.topo}>
             <span className={styles.tipo}>{t.fas.convite.selo}</span>
           </span>

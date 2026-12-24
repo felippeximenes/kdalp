@@ -1,4 +1,4 @@
-// TODO: preencher os endereços que faltam. Vazio = o link aparece, mas fica desativado.
+import type { Dicionario } from '../i18n/pt';
 
 /** o álbum FIRESTARTER em cada plataforma de música */
 export const PLATAFORMAS_EP = [
@@ -16,11 +16,27 @@ export const PLATAFORMAS_EP = [
 ] as const;
 export type PlataformaId = (typeof PLATAFORMAS_EP)[number]['id'];
 
-/** e-mail (mailto:) ou formulário: "Fale com a gente" (rodapé) e "Enviar obra" (Feito por fãs) */
-export const LINK_CONTATO = '';
+export const CRIADOR = {
+  nome: 'Felippe Ximenes',
+  portfolio: 'https://www.felippeximenes.com/',
+  instagram: 'https://www.instagram.com/felippidios/',
+  linkedin: 'https://www.linkedin.com/in/felippeximenes/',
+  email: 'felippelximenes@outlook.com',
+} as const;
 
-/** atributos de um <a> externo; sem endereço, vira link desativado que ainda recebe foco */
-export const linkExterno = (url: string) =>
-  url
-    ? { href: url, target: '_blank', rel: 'noopener noreferrer' }
-    : { role: 'link', 'aria-disabled': true, tabIndex: 0 };
+const mailto = (assunto: string) =>
+  `mailto:${CRIADOR.email}?subject=${encodeURIComponent(assunto)}`;
+
+/** "Fale com a gente" (rodapé): pedido para tirar uma obra do ar */
+export const mailtoRemocao = (t: Dicionario) => mailto(t.rodape.assuntoRemocao);
+
+/** "Sua arte aqui" (Feito por fãs): envio de obra */
+export const mailtoEnvio = (t: Dicionario) => mailto(t.fas.convite.assunto);
+
+/** atributos de um <a> externo (mailto: não abre aba); sem endereço, vira link desativado que ainda
+    recebe foco */
+export const linkExterno = (url: string) => {
+  if (!url) return { role: 'link', 'aria-disabled': true, tabIndex: 0 };
+  if (url.startsWith('mailto:')) return { href: url };
+  return { href: url, target: '_blank', rel: 'noopener noreferrer' };
+};

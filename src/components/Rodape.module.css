@@ -78,6 +78,10 @@
   font-size: 0.95rem;
   text-shadow: 0 1px 12px rgba(10, 4, 8, 0.9);
 }
+/* a autoria encosta na faixa de créditos */
+.linha + .linha {
+  margin-top: calc(var(--e1) - var(--e3));
+}
 .aviso {
   max-width: 48ch;
 }

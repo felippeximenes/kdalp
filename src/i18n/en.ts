@@ -292,6 +292,7 @@ export const en: Dicionario = {
       texto:
         'Made art or cosplay of the four? Send it with your handle and permission to publish. The credit is always yours.',
       botao: 'Submit your work',
+      assunto: 'Artwork submission – Firestarter',
     },
   },
   coracao: {
@@ -313,6 +314,9 @@ export const en: Dicionario = {
       'Characters, music and video belong to Riot Games. Video animation by Fortiche. Fan works: credited on each piece.',
     remocao: 'Made a piece shown here and want it taken down?',
     contato: 'Get in touch.',
+    assuntoRemocao: 'Artwork removal – Firestarter',
+    criadoPor: 'Created by',
+    email: 'Email',
     imagemAlt: 'The four in a group close-up, all in monochrome red',
   },
 };

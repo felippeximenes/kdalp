@@ -100,7 +100,7 @@ export interface Dicionario {
     /** título do iframe, seguido do @ */
     postDe: string;
     carregando: string;
-    convite: { selo: string; titulo: string; texto: string; botao: string };
+    convite: { selo: string; titulo: string; texto: string; botao: string; assunto: string };
   };
   coracao: { rotulo: string; frase: string };
   assista: { rotulo: string; titulo: string; apoio: string; botao: string; botaoEm: string };
@@ -110,6 +110,10 @@ export interface Dicionario {
     creditos: string;
     remocao: string;
     contato: string;
+    /** assunto do e-mail de pedido de remoção */
+    assuntoRemocao: string;
+    criadoPor: string;
+    email: string;
     imagemAlt: string;
   };
 }
@@ -404,6 +408,7 @@ export const pt: Dicionario = {
       texto:
         'Fez arte ou cosplay das quatro? Envie com o seu @ e a autorização para publicar. O crédito é sempre seu.',
       botao: 'Enviar obra',
+      assunto: 'Envio de obra – Firestarter',
     },
   },
   coracao: {
@@ -424,6 +429,9 @@ export const pt: Dicionario = {
       'Personagens, música e clipe pertencem à Riot Games. Animação do clipe: Fortiche. Obras de fãs: créditos em cada peça.',
     remocao: 'Fez uma obra que aparece aqui e quer tirá-la do ar?',
     contato: 'Fale com a gente.',
+    assuntoRemocao: 'Remoção de obra – Firestarter',
+    criadoPor: 'Criado por',
+    email: 'E-mail',
     imagemAlt: 'As quatro em close de grupo, em vermelho monocromático',
   },
 };
