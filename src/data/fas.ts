@@ -1,7 +1,9 @@
 export interface Obra {
   autor: string;
-  /** o código do reel: instagram.com/reel/<codigo>/ */
+  /** o código do post: instagram.com/<tipo>/<codigo>/ */
   codigo: string;
+  /** 'p' para post de imagens; sem nada, é reel */
+  tipo?: 'reel' | 'p';
 }
 
 // prettier-ignore
@@ -15,6 +17,8 @@ export const obras: Obra[] = [
   { autor: '@plainsundaee', codigo: 'DfUrWedyuNI' },
   { autor: '@megalcarmen', codigo: 'Dg7n8fiSpYp' },
   { autor: '@aeonik_', codigo: 'DgwXaiVTk5h' },
+  { autor: '@dannyisonfiree', codigo: 'DglANkUFTSN', tipo: 'p' },
+  { autor: '@xoxo._.jo0', codigo: 'DeuDQwehijB' },
 ];
 
-export const linkPost = (o: Obra) => `https://www.instagram.com/reel/${o.codigo}/`;
+export const linkPost = (o: Obra) => `https://www.instagram.com/${o.tipo ?? 'reel'}/${o.codigo}/`;
