@@ -110,7 +110,7 @@ export interface Dicionario {
       corpo: string;
     };
   };
-  coracao: { rotulo: string; frase: string };
+  coracao: { rotulo: string; fraseAntes: string; fraseDepois: string };
   assista: { rotulo: string; titulo: string; apoio: string; botao: string; botaoEm: string };
   rodape: {
     projeto: string;
@@ -427,7 +427,9 @@ export const pt: Dicionario = {
   },
   coracao: {
     rotulo: 'Interlúdio',
-    frase: 'Seis anos de espera. Três minutos e vinte e seis segundos de fogo.',
+    // antes do empurrão, e depois do clarão
+    fraseAntes: 'Seis anos de espera.',
+    fraseDepois: 'Três minutos e vinte e seis segundos de fogo.',
   },
   assista: {
     rotulo: 'Assista',

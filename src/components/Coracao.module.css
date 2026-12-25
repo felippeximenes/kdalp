@@ -63,3 +63,10 @@
 .parado .palco {
   position: relative;
 }
+
+/* duas frases: a primeira enquanto o coração se forma, a segunda depois do clarão.
+   Sem animação (movimento reduzido ou sem WebGL), as duas aparecem juntas */
+.coracao:not(.parado) .frase:not([data-centro]) .depois,
+.coracao:not(.parado) .frase[data-centro] .antes {
+  display: none;
+}

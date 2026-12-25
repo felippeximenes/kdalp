@@ -196,8 +196,10 @@ export function Coracao({ reduzido }: { reduzido: boolean }) {
         <p ref={rotulo} className={`rotulo ${styles.rotulo}`}>
           {t.coracao.rotulo}
         </p>
+        {/* antes do empurrão aparece a primeira; depois do clarão, a segunda (parado: as duas juntas) */}
         <p ref={frase} className={styles.frase}>
-          {t.coracao.frase}
+          <span className={styles.antes}>{t.coracao.fraseAntes}</span>{' '}
+          <span className={styles.depois}>{t.coracao.fraseDepois}</span>
         </p>
       </div>
     </section>

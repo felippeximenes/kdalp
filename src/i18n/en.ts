@@ -304,7 +304,8 @@ export const en: Dicionario = {
   coracao: {
     rotulo: 'Interlude',
     // \u2060: não deixa a linha quebrar dentro de twenty-six
-    frase: 'Six years of waiting. Three minutes and twenty-\u2060six seconds of fire.',
+    fraseAntes: 'Six years of waiting.',
+    fraseDepois: 'Three minutes and twenty-\u2060six seconds of fire.',
   },
   assista: {
     rotulo: 'Watch',
