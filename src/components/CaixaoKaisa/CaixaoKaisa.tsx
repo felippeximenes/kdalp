@@ -310,11 +310,11 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
           )}
         </div>
       </div>
+      {/* sem minutagem nem título na tela, como nas outras passagens: o título fica só para leitores de tela */}
+      <h2 id="caixao-titulo" className="sr-only">
+        {t.caixao.titulo}
+      </h2>
       <div className={styles.texto}>
-        <p className="rotulo">0:50</p>
-        <h2 className="cromo" id="caixao-titulo">
-          {t.caixao.titulo}
-        </h2>
         {estatico && (
           <button type="button" className={styles.tocar} onClick={tocar}>
             {t.troca.tocar}
