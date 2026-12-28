@@ -36,7 +36,7 @@ export function Rodape() {
         </p>
         {/* aviso obrigatório da Riot: fica em inglês nos dois idiomas */}
         <p className={styles.aviso}>
-          Firestarter (fan project) was created under Riot Games&apos; &quot;Legal Jibber
+          Fire After Ashes (fan project) was created under Riot Games&apos; &quot;Legal Jibber
           Jabber&quot; policy using assets owned by Riot Games. Riot Games does not endorse or
           sponsor this project.
         </p>

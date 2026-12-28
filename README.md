@@ -4,7 +4,7 @@
 
 <br>
 
-# FIRESTARTER · projeto de fã
+# Fire After Ashes · projeto de fã
 
 **Uma landing page que conta, na rolagem, o retorno do K/DA em 2026:<br>do velório em chamas ao palco sob chuva de confete.**
 
@@ -274,7 +274,7 @@ public/media/          # vídeos, modelos .glb, texturas e imagens
 - Ícones de plataformas: [Simple Icons](https://simpleicons.org) (CC0).
 - O site não reproduz letras de música.
 
-> **Firestarter (fan project) was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.**
+> **Fire After Ashes (fan project) was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.**
 
 ---
 

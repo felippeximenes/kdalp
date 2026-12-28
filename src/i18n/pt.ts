@@ -416,12 +416,12 @@ export const pt: Dicionario = {
       texto:
         'Fez arte ou cosplay das quatro? Mande o link do post com o seu @. O crédito é sempre seu.',
       botao: 'Enviar obra',
-      assunto: 'Envio de obra – Firestarter',
+      assunto: 'Envio de obra – Fire After Ashes',
       corpo: [
         'Link da obra (post público no Instagram):',
         'Meu @:',
         'Personagem(ns):',
-        'Autorizo a publicação no Firestarter, projeto de fã sem fins lucrativos, com crédito ao meu @: sim',
+        'Autorizo a publicação no Fire After Ashes, projeto de fã sem fins lucrativos, com crédito ao meu @: sim',
       ].join('\n'),
     },
   },
@@ -445,7 +445,7 @@ export const pt: Dicionario = {
       'Personagens, música e clipe pertencem à Riot Games. Animação do clipe: Fortiche. Obras de fãs: créditos em cada peça.',
     remocao: 'Fez uma obra que aparece aqui e quer tirá-la do ar?',
     contato: 'Fale com a gente.',
-    assuntoRemocao: 'Remoção de obra – Firestarter',
+    assuntoRemocao: 'Remoção de obra – Fire After Ashes',
     criadoPor: 'Criado por',
     email: 'E-mail',
     imagemAlt: 'As quatro em close de grupo, em vermelho monocromático',

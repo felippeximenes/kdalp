@@ -292,12 +292,12 @@ export const en: Dicionario = {
       texto:
         'Made art or cosplay of the four? Send the link to the post with your @. The credit is always yours.',
       botao: 'Submit your work',
-      assunto: 'Artwork submission – Firestarter',
+      assunto: 'Artwork submission – Fire After Ashes',
       corpo: [
         'Link to the artwork (public Instagram post):',
         'My @:',
         'Character(s):',
-        'I authorize publishing it on Firestarter, a non-profit fan project, credited to my @: yes',
+        'I authorize publishing it on Fire After Ashes, a non-profit fan project, credited to my @: yes',
       ].join('\n'),
     },
   },
@@ -321,7 +321,7 @@ export const en: Dicionario = {
       'Characters, music and video belong to Riot Games. Video animation by Fortiche. Fan works: credited on each piece.',
     remocao: 'Made a piece shown here and want it taken down?',
     contato: 'Get in touch.',
-    assuntoRemocao: 'Artwork removal – Firestarter',
+    assuntoRemocao: 'Artwork removal – Fire After Ashes',
     criadoPor: 'Created by',
     email: 'Email',
     imagemAlt: 'The four in a group close-up, all in monochrome red',
