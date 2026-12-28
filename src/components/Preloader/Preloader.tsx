@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
+import { SAFARI } from '../../hooks/aparelho';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { carregar, HERO_SRC } from './carregar';
 import { desenharFitas } from './fitas';
@@ -12,8 +13,7 @@ const POSTER = '/media/loader/poster.webp';
 
 // VP9 com alfa: o Safari diz que toca VP9 mas ignora a transparência
 const TOCA_ALFA =
-  !!document.createElement('video').canPlayType('video/webm; codecs="vp09.00.10.08"') &&
-  !/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  !SAFARI && !!document.createElement('video').canPlayType('video/webm; codecs="vp09.00.10.08"');
 
 // símbolos em cromo, acendem a 25/50/75/100%
 const SIMBOLOS = ['ahri', 'evelynn', 'akali', 'kaisa'];

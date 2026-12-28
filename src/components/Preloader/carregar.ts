@@ -1,3 +1,5 @@
+import { SAFARI } from '../../hooks/aparelho';
+
 // celular: mesmo corte do hero, mais comprimido (regra que o Hero sempre usou)
 export const HERO_SRC = matchMedia('(max-width: 899px)').matches
   ? '/media/hero-mobile.mp4'
@@ -9,7 +11,8 @@ const PESO_FONTES = 0.1;
 const PESO_IMAGENS = 0.1;
 
 /** Baixa o vídeo do hero lendo o stream e devolve um objectURL dele; soma fontes e imagens acima da dobra.
- *  `aoProgresso` recebe 0–1. Em falha do fetch, devolve a URL normal e o navegador baixa sozinho. */
+ *  `aoProgresso` recebe 0–1. Em falha do fetch, devolve a URL normal e o navegador baixa sozinho.
+ *  No Safari também: lá o vídeo em blob não abre. */
 export async function carregar(aoProgresso: (p: number) => void, signal: AbortSignal) {
   let video = 0;
   let fontes = 0;
@@ -18,6 +21,11 @@ export async function carregar(aoProgresso: (p: number) => void, signal: AbortSi
     aoProgresso(video * PESO_VIDEO + fontes * PESO_FONTES + imagens * PESO_IMAGENS);
 
   const baixarVideo = async () => {
+    if (SAFARI) {
+      video = 1;
+      avisar();
+      return HERO_SRC;
+    }
     try {
       const res = await fetch(HERO_SRC, { signal });
       if (!res.ok || !res.body) throw new Error(String(res.status));
