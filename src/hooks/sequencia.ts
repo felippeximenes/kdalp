@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 import { gsap } from 'gsap';
+import { emCalma } from './calma';
 import { usePerto } from './perto';
 
 /** No celular as cenas de vídeo com rolagem são sequências de imagens num canvas: o seek do Safari do iPhone é
@@ -105,6 +106,7 @@ export function criarSequencia(pasta: string, total: number) {
     };
 
     const passo = () => {
+      if (emCalma()) return; // segue ligado e retoma depois
       atual += (tempo.t - atual) * (1 - (1 - DESLIZE) ** gsap.ticker.deltaRatio(60));
       if (Math.abs(tempo.t - atual) < 0.5 / FPS) atual = tempo.t;
       aoDeslizar?.(atual);

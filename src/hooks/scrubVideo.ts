@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { CELULAR, SAFARI } from './aparelho';
+import { emCalma } from './calma';
 
 const FPS = 24;
 const DESLIZE = 0.2; // celular: quanto do caminho até a rolagem o vídeo anda por quadro de 60 Hz
@@ -31,6 +32,7 @@ export function scrubVideo(v: HTMLVideoElement, inicio = 0, aoDeslizar?: (t: num
     aplicar();
   };
   const deslizar = () => {
+    if (emCalma()) return; // segue ligado e retoma depois
     atual += (tempo.t - atual) * (1 - (1 - DESLIZE) ** gsap.ticker.deltaRatio(60));
     if (Math.abs(tempo.t - atual) < 0.5 / FPS) atual = tempo.t;
     aoDeslizar?.(atual);

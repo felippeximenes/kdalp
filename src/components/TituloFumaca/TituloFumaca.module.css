@@ -64,3 +64,64 @@
   width: 0;
   height: 0;
 }
+
+/* celular (TituloPalavras): cada palavra tem uma cópia nítida e uma em fumaça, que trocam por opacidade. O
+   desfoque é text-shadow, pintado uma vez na camada; um filter seria refeito a cada quadro */
+.palavras {
+  filter: none;
+}
+.palavra {
+  position: relative;
+  display: inline-block;
+}
+.nitida {
+  position: relative;
+  display: inline-block;
+}
+/* a sombra e o brilho do .titulo, atrás da tinta */
+.nitida::before {
+  content: attr(data-texto);
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 0.9;
+  color: transparent;
+  text-shadow:
+    0 2px 0 rgba(10, 2, 8, 0.7),
+    0 0 56px rgba(224, 33, 138, 0.35);
+}
+.italico .nitida::before {
+  line-height: 1;
+}
+.nitida .tinta {
+  position: relative;
+}
+.palavras .fumo {
+  color: transparent;
+  text-shadow:
+    0.03em -0.04em 0.1em rgba(255, 111, 143, 0.75),
+    -0.03em 0.03em 0.2em #ff6f8f,
+    0 0 0.35em var(--carmim-brilho);
+}
+.nuvem {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 111, 143, 0.34), rgba(255, 111, 143, 0));
+  pointer-events: none;
+}
+.nuvem,
+.palavras .nitida,
+.palavras .fumo {
+  opacity: 0;
+}
+/* camadas prontas desde antes da entrada; assentado, saem */
+.palavras:not(.pronta) :is(.palavra, .nitida, .fumo, .nuvem) {
+  will-change: transform, opacity;
+}
+.palavras:not(.pronta) .tinta {
+  animation: none; /* o reflexo do cromo redesenha a palavra */
+}
+.pronta .nitida {
+  opacity: 1;
+}

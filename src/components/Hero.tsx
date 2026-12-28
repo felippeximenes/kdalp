@@ -12,6 +12,7 @@ import { travarRolagem } from '../hooks/travarRolagem';
 import { useVideoInteiro } from '../hooks/videoInteiro';
 import { HERO_SEQ, HERO_SRC } from './Preloader/carregar';
 import { TituloFumaca } from './TituloFumaca/TituloFumaca';
+import { TituloPalavras } from './TituloFumaca/TituloPalavras';
 import styles from './Hero.module.css';
 
 // segundos de public/media/hero.mp4 (parte 1 + parte 2 sem o quadro repetido da emenda)
@@ -144,13 +145,22 @@ export function Hero({ reduzido, src, lenis, carregando }: Props) {
       <div className={styles.sombra} aria-hidden="true" />
       <p className={`rotulo ${styles.rotulo}`}>{t.hero.rotulo}</p>
       <div className={styles.titulo}>
-        <TituloFumaca
-          linha1={t.hero.titulo}
-          linha2={t.hero.tituloEm}
-          ativo={ativo}
-          reduzido={reduzido}
-          aoTerminar={() => soltar.current?.()}
-        />
+        {CELULAR && !reduzido ? (
+          <TituloPalavras
+            linha1={t.hero.titulo}
+            linha2={t.hero.tituloEm}
+            ativo={ativo}
+            aoTerminar={() => soltar.current?.()}
+          />
+        ) : (
+          <TituloFumaca
+            linha1={t.hero.titulo}
+            linha2={t.hero.tituloEm}
+            ativo={ativo}
+            reduzido={reduzido}
+            aoTerminar={() => soltar.current?.()}
+          />
+        )}
         <p className={`${styles.subtitulo} ${ativo ? styles.mostra : ''}`}>{t.hero.subtitulo}</p>
       </div>
       {!reduzido && (
