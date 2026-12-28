@@ -1,7 +1,7 @@
 .rasante {
   position: relative;
-  height: 100vh;
-  height: 100svh;
+  height: var(--palco) !important; /* vence os px que o ScrollTrigger escreve ao prender */
+  max-height: none !important;
   overflow: hidden;
   background: #000;
 }
@@ -9,18 +9,11 @@
 /* cobre a última tela da ficha da Ahri e a primeira da Akali. Fora do pin fica quase transparente, e
    não invisível, para o navegador já ter as camadas pintadas quando ela prender */
 .sobreposta {
-  --tela: 100vh;
   z-index: 1;
-  height: var(--tela);
-  margin-block: calc(-1 * var(--tela));
+  margin-block: calc(-1 * var(--palco));
   opacity: 0.01;
   pointer-events: none;
   background: transparent; /* a fumaça da página aparece, como nas fichas */
-}
-@supports (height: 100lvh) {
-  .sobreposta {
-    --tela: 100lvh; /* no celular, sem faixa vazia embaixo quando a barra do navegador some */
-  }
 }
 .sobreposta[data-presa] {
   opacity: 1;
@@ -33,6 +26,7 @@
 }
 .video {
   overflow: hidden;
+  background: #4f1e20; /* o pé do vídeo */
   will-change: transform, filter;
 }
 .frente {

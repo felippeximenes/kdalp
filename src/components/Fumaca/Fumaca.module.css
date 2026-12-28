@@ -1,7 +1,8 @@
 /* atrás de todas as seções; a textura parada é o ponto de partida e o plano B do shader */
 .fumaca {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: var(--palco); /* não muda quando a barra do navegador some */
   z-index: -1;
   pointer-events: none;
   background: url(/media/fumaca/fumaca.webp) center / cover;
@@ -10,7 +11,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  height: 100lvh; /* não muda quando a barra do navegador some */
 }
 /* véu escuro para o texto por cima continuar legível */
 .fumaca::after {

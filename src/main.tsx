@@ -11,6 +11,8 @@ import { LanguageProvider } from './i18n/LanguageContext';
 import { App } from './App';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+// a barra do navegador do celular some e volta com a rolagem: não é motivo para recalcular
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root não encontrado');

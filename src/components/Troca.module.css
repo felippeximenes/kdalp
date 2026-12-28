@@ -1,9 +1,9 @@
 .troca {
   position: relative;
-  height: 100vh;
-  height: 100svh;
+  height: var(--palco) !important; /* vence os px que o ScrollTrigger escreve ao prender */
+  max-height: none !important;
   overflow: hidden;
-  background: var(--noite);
+  background: #3d292b; /* o pé do primeiro quadro */
 }
 
 .tela {

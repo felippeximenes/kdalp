@@ -99,9 +99,12 @@ export async function criarFumaca(canvas: HTMLCanvasElement) {
   const io = new IntersectionObserver(
     (entradas) =>
       entradas.forEach((e) =>
-        e.intersectionRatio > 0.99 ? cobrindo.add(e.target) : cobrindo.delete(e.target),
+        e.intersectionRect.height > 0.99 * innerHeight
+          ? cobrindo.add(e.target)
+          : cobrindo.delete(e.target),
       ),
-    { threshold: [0.98, 1] },
+    // o palco é mais alto que a tela enquanto a barra do navegador aparece: a parte visível não chega a 1
+    { threshold: Array.from({ length: 61 }, (_, i) => 0.7 + i / 200) },
   );
   document.querySelectorAll('[data-cobre]').forEach((el) => io.observe(el));
 

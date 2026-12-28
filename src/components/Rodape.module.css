@@ -7,7 +7,7 @@
   display: grid;
   align-content: end;
   gap: var(--e3);
-  padding: var(--e4) var(--gutter) var(--e2);
+  padding: var(--e4) var(--gutter) calc(var(--e2) + env(safe-area-inset-bottom, 0px));
   background: var(--vermelho-final);
   color: #fff1f4;
   font-size: 1rem;

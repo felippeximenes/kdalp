@@ -48,7 +48,12 @@
   --e4: clamp(48px, 6vw, 4.75rem);
   --e5: clamp(150px, 12vw, 9.625rem);
 
-  --gutter: clamp(20px, 4vw, 72px);
+  /* com viewport-fit=cover, a página vai até a borda da tela: o conteúdo desvia do recorte da câmera */
+  --gutter: max(
+    clamp(20px, 4vw, 72px),
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
   --coluna: min(2200px, 100vw - 2 * var(--gutter));
   --margem: calc((100% - var(--coluna)) / 2); /* da borda da tela até a coluna */
   /* pela largura e pela altura: na maioria das telas o título ocupa uma linha, de borda a borda, e sobra
@@ -57,4 +62,15 @@
   --respiro: min(var(--e5) / 2, 8svh); /* em cima e embaixo de cada seção */
   --corpo: clamp(1rem, 0.4vw + 0.9rem, 1.25rem); /* textos de apoio das seções */
   --linha: 50ch; /* ~70 caracteres: o "0", que define o ch, é mais largo que a letra média */
+
+  /* palco das cenas presas: a tela sem a barra do navegador, que no celular some com a rolagem. A barra é o
+     quanto ela cobre do pé do palco enquanto aparece (no computador, zero) */
+  --palco: 100vh;
+  --barra: 0px;
+}
+@supports (height: 100lvh) {
+  :root {
+    --palco: 100lvh;
+    --barra: calc(100lvh - 100svh);
+  }
 }
