@@ -65,11 +65,16 @@
 
 .simbolos {
   display: flex;
+  justify-content: center;
   gap: clamp(8px, 2.5vw, var(--e2));
 }
 .simbolo {
-  height: clamp(56px, 9vh, 96px);
-  aspect-ratio: 320 / 400;
+  /* largura escrita, e não por aspect-ratio: o Safari do iPhone conta a da imagem original ao medir a fileira,
+     que fica mais larga que os símbolos e os deixa à esquerda */
+  --altura: clamp(56px, 9vh, 96px);
+  flex: none;
+  width: calc(var(--altura) * 0.8);
+  height: var(--altura);
   filter: grayscale(1) brightness(0.35) drop-shadow(0 0 0 transparent);
   opacity: 0.6;
   transition:
