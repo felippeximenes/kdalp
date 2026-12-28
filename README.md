@@ -236,7 +236,6 @@ npm run dev      # http://localhost:5173
 | `npm run lint` · `npm run format` | ESLint e Prettier |
 
 > [!NOTE]
-> Os vídeos da abertura (`public/media/hero.mp4` e `hero-mobile.mp4`) não estão no repositório por causa do tamanho. Sem eles, o topo da página fica escuro; o resto funciona normalmente.
 
 <details>
 <summary><b>Estrutura de pastas</b></summary>
