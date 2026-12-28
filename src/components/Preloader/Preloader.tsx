@@ -86,7 +86,7 @@ export function Preloader({ reduzido, aoCarregar, aoSair }: Props) {
     let raf = 0;
     const ctx = gsap.context(() => {}, raiz);
 
-    carregar((p) => (real = p), ctrl.signal)
+    carregar((p) => (real = p), ctrl.signal, reduzido)
       .then((s) => (src = s))
       .catch(() => {}); // só cai aqui se abortado
     const limite = setTimeout(() => {

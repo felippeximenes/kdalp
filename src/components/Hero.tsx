@@ -9,6 +9,7 @@ import { usePerto, useSoltarVideo } from '../hooks/perto';
 import { scrubVideo } from '../hooks/scrubVideo';
 import { travarRolagem } from '../hooks/travarRolagem';
 import { useVideoInteiro } from '../hooks/videoInteiro';
+import { baixarQuadros, criarSequencia, SEQUENCIA } from './Hero.quadros';
 import { HERO_SRC } from './Preloader/carregar';
 import { TituloFumaca } from './TituloFumaca/TituloFumaca';
 import styles from './Hero.module.css';
@@ -32,14 +33,22 @@ export function Hero({ reduzido, src, lenis }: Props) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const sequencia = useRef<ReturnType<typeof criarSequencia>>();
   const [chegou, setChegou] = useState(false);
   const ativo = reduzido || chegou;
+  const loaderSaiu = useRef(false);
+  useEffect(() => {
+    loaderSaiu.current = src !== null;
+  }, [src]);
 
-  // no celular, longe do Hero o vídeo do Preloader é solto; na volta, baixa de novo
+  // no celular, longe do Hero os quadros decodificados são soltos; no tablet, o vídeo do Preloader, que na
+  // volta baixa de novo
   const perto = usePerto(secao, 2);
   const [solto, setSolto] = useState(false);
   useEffect(() => {
     if (!CELULAR || !src || perto) return;
+    if (SEQUENCIA) return sequencia.current?.soltar();
     setSolto(true);
     URL.revokeObjectURL(src);
   }, [src, perto]);
@@ -55,10 +64,16 @@ export function Hero({ reduzido, src, lenis }: Props) {
 
   useGSAP(
     () => {
-      const v = video.current;
-      if (!v) return;
       // movimento reduzido: quadro fixo, o último de fogo
-      const { tempo, irPara, limpar } = scrubVideo(v, reduzido ? FIM : 0);
+      const inicio = reduzido ? FIM : 0;
+      if (canvas.current) {
+        sequencia.current = criarSequencia(canvas.current, inicio);
+        // o Preloader já baixou; aqui é para quem desliga o movimento reduzido com a página aberta
+        if (loaderSaiu.current) void baixarQuadros(reduzido);
+      }
+      const cena = sequencia.current ?? (video.current && scrubVideo(video.current, inicio));
+      if (!cena) return;
+      const { tempo, irPara, limpar } = cena;
       if (reduzido) return limpar;
       const ponto = (st: ScrollTrigger) => Math.ceil(st.start + TITULO * (st.end - st.start));
 
@@ -113,15 +128,19 @@ export function Hero({ reduzido, src, lenis }: Props) {
 
   return (
     <section ref={secao} data-cobre className={`vinheta ${styles.hero}`} id="inicio">
-      <video
-        ref={video}
-        className={styles.video}
-        src={fonte ?? undefined}
-        muted
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-      />
+      {SEQUENCIA ? (
+        <canvas ref={canvas} className={styles.video} width={540} height={960} aria-hidden="true" />
+      ) : (
+        <video
+          ref={video}
+          className={styles.video}
+          src={fonte ?? undefined}
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+        />
+      )}
       <div className={styles.sombra} aria-hidden="true" />
       <p className={`rotulo ${styles.rotulo}`}>{t.hero.rotulo}</p>
       <div className={styles.titulo}>

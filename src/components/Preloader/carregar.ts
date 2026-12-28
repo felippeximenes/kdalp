@@ -1,9 +1,7 @@
 import { SAFARI } from '../../hooks/aparelho';
+import { baixarQuadros, SEQUENCIA } from '../Hero.quadros';
 
-// celular: corte vertical 9:16, all-intra. O ?v fura o cache de 30 dias (_headers) quando o arquivo muda
-export const HERO_SRC = matchMedia('(max-width: 899px)').matches
-  ? '/media/hero-mobile.mp4?v=2'
-  : '/media/hero.mp4';
+export const HERO_SRC = '/media/hero.mp4';
 
 // peso de cada parte no progresso total
 const PESO_VIDEO = 0.8;
@@ -12,8 +10,13 @@ const PESO_IMAGENS = 0.1;
 
 /** Baixa o vídeo do hero lendo o stream e devolve um objectURL dele; soma fontes e imagens acima da dobra.
  *  `aoProgresso` recebe 0–1. Em falha do fetch, devolve a URL normal e o navegador baixa sozinho.
- *  No Safari também: lá o vídeo em blob não abre. */
-export async function carregar(aoProgresso: (p: number) => void, signal: AbortSignal) {
+ *  No Safari também: lá o vídeo em blob não abre.
+ *  No celular o Hero não tem vídeo: espera os primeiros quadros da sequência. */
+export async function carregar(
+  aoProgresso: (p: number) => void,
+  signal: AbortSignal,
+  reduzido: boolean,
+) {
   let video = 0;
   let fontes = 0;
   let imagens = 0;
@@ -21,6 +24,13 @@ export async function carregar(aoProgresso: (p: number) => void, signal: AbortSi
     aoProgresso(video * PESO_VIDEO + fontes * PESO_FONTES + imagens * PESO_IMAGENS);
 
   const baixarVideo = async () => {
+    if (SEQUENCIA) {
+      await baixarQuadros(reduzido, (p) => {
+        video = p;
+        avisar();
+      });
+      return HERO_SRC;
+    }
     if (SAFARI) {
       video = 1;
       avisar();
