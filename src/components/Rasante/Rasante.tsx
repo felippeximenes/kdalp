@@ -23,7 +23,7 @@ const SRC = matchMedia('(max-width: 899px)').matches
   ? '/media/rasante/rasante-mobile.mp4?v=2'
   : '/media/rasante/rasante.mp4';
 const DURACAO = 2.9;
-const SEQ = criarSequencia('/media/rasante/seq', 72);
+const SEQ = criarSequencia('/media/rasante/seq', 143, { fps: 48, versao: 6 });
 
 export function Rasante({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();

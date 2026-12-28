@@ -22,7 +22,8 @@ const SRC = matchMedia('(max-width: 899px)').matches
   ? '/media/kaisa/kaisa-mobile.mp4?v=3'
   : '/media/kaisa/kaisa.mp4?v=2';
 const DURACAO = 132 / 24; // o quadro 133, de OCULOS.video
-const SEQ = criarSequencia('/media/kaisa/seq', 133);
+// os cortes de kaisaX, a 48 fps
+const SEQ = criarSequencia('/media/kaisa/seq', 265, { fps: 48, cortes: [193, 253], versao: 6 });
 // loop de 6s do palco vazio, atrás do caixão
 const PALCO = matchMedia('(max-width: 899px)').matches
   ? '/media/caixao/palco-mobile.mp4'

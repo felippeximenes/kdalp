@@ -4,22 +4,35 @@ import { emCalma } from './calma';
 import { usePerto } from './perto';
 
 /** No celular as cenas de vídeo com rolagem são sequências de imagens num canvas: o seek do Safari do iPhone é
- *  lento demais para acompanhar o dedo. Os quadros saem dos vídeos -mobile, todos a 24 fps:
+ *  lento demais para acompanhar o dedo. Os quadros saem dos vídeos -mobile, a 24 fps:
  *  ffmpeg -i hero-mobile.mp4 -fps_mode passthrough -vf scale=in_color_matrix=bt709:out_color_matrix=bt601 -c:v libwebp -quality 70 -compression_level 6 hero-seq/%04d.webp
+ *  Rasante e caixão vão a 48 fps: entre cada par, um quadro do rife-ncnn-vulkan (rife-v4.6; no Rasante, quatro
+ *  refeitos com outros modelos dele porque o rosto derretia). Nos cortes secos, o do meio repete o do plano novo.
  *  O corte é vertical: tablet deitado fica com o vídeo */
 export const SEQUENCIA =
   matchMedia('(max-width: 899px)').matches || /iPhone|iPod/.test(navigator.userAgent);
 
-const FPS = 24;
 const DESLIZE = 0.2; // quanto do caminho até a rolagem anda por quadro de 60 Hz
 const DOWNLOADS = 12; // ao mesmo tempo
 // Decodificado, um quadro ocupa de 2 a 3,5 MB: só ficam os vizinhos do que está na tela
-const ADIANTE = 6;
+const ADIANTE = 8;
 const ATRAS = 3;
-const DECODIFICANDO = 3; // ao mesmo tempo
+const DECODIFICANDO = 4; // ao mesmo tempo
 
-/** `pasta`: 0001.webp a `total`.webp. Ao trocar os quadros, mude o ?v (cache de 30 dias, _headers) */
-export function criarSequencia(pasta: string, total: number) {
+interface Opcoes {
+  fps?: number;
+  /** o primeiro quadro (a partir de 0) de cada plano novo: ele não se mistura com o anterior */
+  cortes?: number[];
+  /** o ?v dos arquivos. Ao trocar os quadros, mude (cache de 30 dias, _headers) */
+  versao?: number;
+}
+
+/** `pasta`: 0001.webp a `total`.webp */
+export function criarSequencia(
+  pasta: string,
+  total: number,
+  { fps = 24, cortes = [], versao = 5 }: Opcoes = {},
+) {
   const ultimo = total - 1;
   /** os arquivos já baixados, comprimidos */
   const arquivos: (Blob | undefined)[] = [];
@@ -30,7 +43,7 @@ export function criarSequencia(pasta: string, total: number) {
   let longe = false;
 
   const baixarUm = (i: number) =>
-    (pedidos[i] ??= fetch(`${pasta}/${String(i + 1).padStart(4, '0')}.webp?v=5`)
+    (pedidos[i] ??= fetch(`${pasta}/${String(i + 1).padStart(4, '0')}.webp?v=${versao}`)
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         arquivos[i] = await res.blob();
@@ -70,13 +83,14 @@ export function criarSequencia(pasta: string, total: number) {
     return -1;
   };
 
-  /** Desenha no canvas o quadro de `tempo.t` (segundos do vídeo), que o GSAP anima com a rolagem.
+  /** Desenha no canvas o quadro de `tempo.t` (segundos do vídeo), que o GSAP anima com a rolagem. Entre dois
+   *  quadros, mistura os dois: na rolagem lenta, a pose não anda aos saltos.
    *  Mesmo contrato do scrubVideo */
   const ligar = (canvas: HTMLCanvasElement, inicio = 0, aoDeslizar?: (t: number) => void) => {
     const cx = canvas.getContext('2d');
     const tempo = { t: inicio };
     let atual = inicio;
-    let desenhado = -1;
+    let desenhado = -1; // com fração: 3,25 é o quadro 3 com 25% do 4 por cima
     let ultimoAlvo = 0;
     let passada = 1; // quadros por tela, com o sentido: rolando rápido, decodifica salteado
     let limpo = false;
@@ -108,32 +122,51 @@ export function criarSequencia(pasta: string, total: number) {
     const passo = () => {
       if (emCalma()) return; // segue ligado e retoma depois
       atual += (tempo.t - atual) * (1 - (1 - DESLIZE) ** gsap.ticker.deltaRatio(60));
-      if (Math.abs(tempo.t - atual) < 0.5 / FPS) atual = tempo.t;
+      if (Math.abs(tempo.t - atual) < 0.02 / fps) atual = tempo.t;
       aoDeslizar?.(atual);
-      const alvo = Math.min(Math.max(Math.round(atual * FPS), 0), ultimo);
+      // a folga evita que 5,9999 vire o quadro 5
+      const pos = Math.min(Math.max(atual * fps + 1e-3, 0), ultimo);
+      const alvo = Math.floor(pos);
+      const fracao = cortes.includes(alvo + 1) || pos - alvo < 0.01 ? 0 : pos - alvo;
       if (alvo !== ultimoAlvo) passada = alvo - ultimoAlvo;
       ultimoAlvo = alvo;
 
       const certo = baixado(alvo);
       if (certo < 0) return gsap.ticker.remove(passo); // nada baixou ainda: o próximo que chegar religa
       decodificar(certo);
+      if (fracao) decodificar(alvo + 1);
       for (let k = 1; k <= ADIANTE; k++) decodificar(alvo + k * passada);
 
-      // o mais perto entre os prontos, se for melhor que o que está na tela
-      let melhor = desenhado;
-      for (const i of imagens.keys())
-        if (melhor < 0 || Math.abs(i - alvo) < Math.abs(melhor - alvo)) melhor = i;
-      const img = imagens.get(melhor);
-      if (img && melhor !== desenhado) {
-        cx?.drawImage(img, 0, 0, canvas.width, canvas.height);
-        desenhado = melhor;
+      const de = imagens.get(alvo);
+      const ate = imagens.get(alvo + 1);
+      if (cx && de && (ate || !fracao)) {
+        if (desenhado !== alvo + fracao) {
+          cx.drawImage(de, 0, 0, canvas.width, canvas.height);
+          if (ate && fracao) {
+            cx.globalAlpha = fracao;
+            cx.drawImage(ate, 0, 0, canvas.width, canvas.height);
+            cx.globalAlpha = 1;
+          }
+          desenhado = alvo + fracao;
+        }
+      } else {
+        // falta um dos dois: o mais perto entre os prontos, se for melhor que o que está na tela
+        const ponto = alvo + fracao;
+        let melhor = desenhado;
+        for (const i of imagens.keys())
+          if (melhor < 0 || Math.abs(i - ponto) < Math.abs(melhor - ponto)) melhor = i;
+        const img = imagens.get(melhor);
+        if (img && melhor !== desenhado) {
+          cx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+          desenhado = melhor;
+        }
       }
       for (const i of imagens.keys()) {
         const d = (i - alvo) * Math.sign(passada);
         if (d < -ATRAS || d > ADIANTE * Math.abs(passada)) imagens.delete(i);
       }
-      const falta = Math.abs(desenhado - alvo) > Math.abs(certo - alvo);
-      if (atual === tempo.t && desenhado >= 0 && !falta) gsap.ticker.remove(passo);
+      // parado: o que ainda falta baixar ou decodificar religa ao chegar
+      if (atual === tempo.t) gsap.ticker.remove(passo);
     };
     const irPara = () => {
       if (limpo) return;
