@@ -1,3 +1,4 @@
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { CRIADOR, linkExterno, mailtoEnvio } from '../../data/links';
@@ -12,6 +13,9 @@ const INSTAGRAM = 'https://www.instagram.com';
 const MAXIMO = 4;
 const ALCANCE = 1.5;
 
+// no celular, os primeiros posts; o resto vem no botão
+const PRIMEIROS = matchMedia('(max-width: 899px)').matches ? 4 : obras.length;
+
 export function Fas({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
@@ -23,7 +27,21 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
   /** a altura que cada embed avisou: sem o iframe, o cartão continua do mesmo tamanho */
   const [alturas, setAlturas] = useState<Record<string, number>>({});
 
+  const [todos, setTodos] = useState(PRIMEIROS >= obras.length);
+  const conferir = useRef<() => void>();
+  const abriu = useRef(false);
+
   useEnsaio(secao, reduzido);
+
+  // o botão some ao abrir: o foco vai para o primeiro post novo, e as seções de baixo mudaram de lugar
+  useEffect(() => {
+    if (!todos || !abriu.current) return;
+    grade.current
+      ?.querySelectorAll<HTMLAnchorElement>('[data-post] + div > a')
+      [PRIMEIROS]?.focus({ preventScroll: true });
+    ScrollTrigger.refresh();
+    conferir.current?.();
+  }, [todos]);
 
   // Os posts nascem perto da tela, depois que a rolagem para, um por quadro: cada iframe do Instagram custa
   // um quadro longo, e no meio da rolagem ele seria um tranco. No computador nascem todos e ficam; no
@@ -62,6 +80,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
       clearTimeout(espera);
       espera = window.setTimeout(ajustar, 150);
     };
+    conferir.current = aguardar;
     aguardar();
     addEventListener('scroll', aguardar, { passive: true });
     return () => {
@@ -107,7 +126,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
       </header>
 
       <div ref={grade} className={styles.grade}>
-        {obras.map((o) => {
+        {obras.slice(0, todos ? undefined : PRIMEIROS).map((o) => {
           const nome = o.autor.slice(1);
           return (
             <article key={o.codigo} className={styles.carta}>
@@ -146,6 +165,18 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
             </article>
           );
         })}
+        {!todos && (
+          <button
+            type="button"
+            className={`botao ${styles.mais}`}
+            onClick={() => {
+              abriu.current = true;
+              setTodos(true);
+            }}
+          >
+            {t.fas.verMais}
+          </button>
+        )}
         <div className={`${styles.carta} ${styles.convite}`}>
           <span className={styles.topo}>
             <span className={styles.tipo}>{t.fas.convite.selo}</span>

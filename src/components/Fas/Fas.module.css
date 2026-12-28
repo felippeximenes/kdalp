@@ -185,6 +185,14 @@ a.autor:focus-visible {
   color: var(--marfim);
 }
 
+/* só no celular: abre os outros posts */
+.mais {
+  width: 100%;
+  margin-block: 8px 20px;
+  border: 0;
+  cursor: pointer;
+}
+
 /* o convite: tracejado, sem post */
 .convite {
   border: 1px dashed color-mix(in srgb, var(--carmim-claro) 40%, transparent);

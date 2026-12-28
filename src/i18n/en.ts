@@ -286,6 +286,7 @@ export const en: Dicionario = {
     abrirPost: (autor) => `Open ${autor}’s post on Instagram`,
     postDe: 'Post by',
     carregando: 'Loading',
+    verMais: 'See more posts',
     convite: {
       selo: 'Invite',
       titulo: 'Your work here',

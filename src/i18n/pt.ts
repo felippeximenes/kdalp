@@ -100,6 +100,8 @@ export interface Dicionario {
     /** título do iframe, seguido do @ */
     postDe: string;
     carregando: string;
+    /** celular: abre os posts depois dos primeiros */
+    verMais: string;
     convite: {
       selo: string;
       titulo: string;
@@ -410,6 +412,7 @@ export const pt: Dicionario = {
     abrirPost: (autor) => `Abrir no Instagram o post de ${autor}`,
     postDe: 'Post de',
     carregando: 'Carregando',
+    verMais: 'Ver mais posts',
     convite: {
       selo: 'Convite',
       titulo: 'Sua arte aqui',
