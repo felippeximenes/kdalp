@@ -29,7 +29,7 @@ export function criarSequencia(pasta: string, total: number) {
   let longe = false;
 
   const baixarUm = (i: number) =>
-    (pedidos[i] ??= fetch(`${pasta}/${String(i + 1).padStart(4, '0')}.webp?v=2`)
+    (pedidos[i] ??= fetch(`${pasta}/${String(i + 1).padStart(4, '0')}.webp?v=3`)
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         arquivos[i] = await res.blob();
