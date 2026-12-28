@@ -99,7 +99,7 @@ export interface Dicionario {
     abrirPost: (autor: string) => string;
     /** título do iframe, seguido do @ */
     postDe: string;
-    carregando: string;
+    verNoInstagram: string;
     /** celular: abre os posts depois dos primeiros */
     verMais: string;
     convite: {
@@ -411,7 +411,7 @@ export const pt: Dicionario = {
     nota: 'Postagem pública incorporada do Instagram. Todos os direitos são de quem criou. Se você é o autor e prefere que ela saia daqui, fale com a gente.',
     abrirPost: (autor) => `Abrir no Instagram o post de ${autor}`,
     postDe: 'Post de',
-    carregando: 'Carregando',
+    verNoInstagram: 'Ver no Instagram',
     verMais: 'Ver mais posts',
     convite: {
       selo: 'Convite',

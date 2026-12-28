@@ -83,39 +83,83 @@
   transform: none;
 }
 
-/* o post inteiro, como o Instagram entrega */
+/* o post inteiro, como o Instagram entrega. Até o embed avisar a altura, a estimada: medidos com 324 e 348px
+   de largura, os reels dão 1.25 × largura + 208px e os posts, + 237px (100cqw é o cartão) */
 .post {
+  --m: 12px;
+  --extra: 208px;
   position: relative;
-  margin: 12px 12px 0;
+  height: calc(1.25 * (100cqw - 2 * var(--m)) + var(--extra));
+  margin: var(--m) var(--m) 0;
   border-radius: 10px;
   overflow: hidden;
   background: #0d0609;
 }
-/* altura estimada até o embed avisar a dele: medidos com 293, 324 e 406px de largura, os posts deram
-   1.257 × largura + 194px, ±12px (100cqw é o cartão; o post tem 24px a menos) */
-.post:not(:has(iframe)),
-.post iframe {
-  height: calc(125.7cqw + 164px);
+.post[data-tipo='p'] {
+  --extra: 237px;
 }
 .post iframe {
   display: block;
   width: 100%;
+  height: 100%;
   border: 0;
   opacity: 0;
   transition: opacity 0.4s;
 }
-.post:not(:has(.carregando)) iframe {
+.post[data-estado='pronto'] iframe {
   opacity: 1;
 }
-.carregando {
+/* o desenho de um post: foto do perfil e nome em cima, a imagem, a legenda embaixo */
+.esqueleto {
+  --cor: rgba(232, 220, 200, 0.08);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 32px 28px, var(--cor) 16px, transparent 17px),
+    linear-gradient(var(--cor) 0 0) 58px 22px / 36% 12px no-repeat,
+    linear-gradient(rgba(232, 220, 200, 0.04) 0 0) 0 56px / 100% calc(100% - 208px) no-repeat,
+    linear-gradient(var(--cor) 0 0) 16px calc(100% - 92px) / 58% 12px no-repeat,
+    linear-gradient(var(--cor) 0 0) 16px calc(100% - 66px) / 38% 12px no-repeat;
+}
+.esqueleto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 138, 165, 0.07) 50%,
+    transparent 70%
+  );
+  animation: brilho 1.8s ease-in-out infinite;
+}
+@keyframes brilho {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.falha {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
-  color: rgba(232, 220, 200, 0.4);
-  font: 600 0.75rem/1 var(--f-texto);
-  letter-spacing: 0.14em;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 16px;
+  text-align: center;
+}
+/* o @ já está no meio do cartão */
+.carta:has(.falha) .corpo {
+  visibility: hidden;
+}
+.falha p {
+  font: 800 1.6rem/1 var(--f-display);
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .topo {
@@ -234,15 +278,33 @@ a.autor:focus-visible {
 }
 
 @media (max-width: 899px) {
+  /* uma coluna só, sem multicol. O post vai de borda a borda do cartão: com menos de 326px, o Instagram vaza */
   .grade {
-    column-gap: 12px;
+    columns: auto;
   }
+  .post {
+    --m: 0px;
+    border-radius: 0;
+  }
+  /* o @ junto do post dele, e longe do seguinte */
   .carta {
-    margin-bottom: 12px;
+    margin-bottom: 32px;
+  }
+  .carta:not(.convite) .corpo {
+    padding: 12px 14px 14px;
+  }
+}
+
+@media (max-width: 367px) {
+  .grade {
+    margin-inline: calc(8px - var(--gutter));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .esqueleto::after {
+    animation: none;
+  }
   .carta,
   .carta::after,
   .post iframe,

@@ -285,7 +285,7 @@ export const en: Dicionario = {
     nota: 'Public Instagram post, embedded. All rights belong to its creator. If it’s yours and you’d rather it came down, let us know.',
     abrirPost: (autor) => `Open ${autor}’s post on Instagram`,
     postDe: 'Post by',
-    carregando: 'Loading',
+    verNoInstagram: 'View on Instagram',
     verMais: 'See more posts',
     convite: {
       selo: 'Invite',

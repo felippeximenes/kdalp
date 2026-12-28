@@ -2,7 +2,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { CRIADOR, linkExterno, mailtoEnvio } from '../../data/links';
-import { linkPost, obras } from '../../data/fas';
+import { linkPost, obras, type Obra } from '../../data/fas';
 import { CELULAR } from '../../hooks/aparelho';
 import { useEnsaio } from '../../hooks/ensaiar';
 import styles from './Fas.module.css';
@@ -16,6 +16,76 @@ const ALCANCE = 1.5;
 // no celular, os primeiros posts; o resto vem no botão
 const PRIMEIROS = matchMedia('(max-width: 899px)').matches ? 4 : obras.length;
 
+// o embed que não carrega também dispara o load: falhou é não avisar a altura nesse tempo
+const LIMITE = 12000;
+
+/** O post do Instagram. O lugar dele já tem o tamanho do embed, com um esqueleto até ele chegar */
+function Post({ obra, vivo }: { obra: Obra; vivo: boolean }) {
+  const { t } = useLanguage();
+  const frame = useRef<HTMLIFrameElement>(null);
+  /** a que o embed avisou: sem o iframe, o cartão continua do mesmo tamanho */
+  const [altura, setAltura] = useState<number>();
+  const [estado, setEstado] = useState<'carregando' | 'pronto' | 'falhou'>('carregando');
+
+  // o embed avisa a altura do post (MEASURE, o mesmo aviso que o embed.js usa): o iframe fica do
+  // tamanho dele, sem cortar cabeçalho, legenda nem rodapé
+  useEffect(() => {
+    if (!vivo) return;
+    setEstado('carregando');
+    const limite = setTimeout(() => setEstado('falhou'), LIMITE);
+    const medir = (e: MessageEvent) => {
+      if (e.origin !== INSTAGRAM || e.source !== frame.current?.contentWindow) return;
+      let msg: { type?: string; details?: { height?: unknown } };
+      try {
+        msg = JSON.parse(String(e.data));
+      } catch {
+        return;
+      }
+      const h = msg?.details?.height;
+      if (msg?.type !== 'MEASURE' || typeof h !== 'number' || !(h > 0)) return;
+      clearTimeout(limite);
+      setAltura(Math.ceil(h));
+      setEstado('pronto'); // mesmo atrasado, depois do limite
+    };
+    addEventListener('message', medir);
+    return () => {
+      clearTimeout(limite);
+      removeEventListener('message', medir);
+    };
+  }, [vivo]);
+
+  return (
+    <div
+      className={styles.post}
+      data-post={obra.codigo}
+      data-tipo={obra.tipo ?? 'reel'}
+      data-estado={vivo ? estado : 'carregando'}
+      style={{ height: altura }}
+    >
+      {vivo && (
+        <iframe
+          ref={frame}
+          src={`${linkPost(obra)}embed/`}
+          title={`${t.fas.postDe} ${obra.autor}`}
+          scrolling="no"
+        />
+      )}
+      {vivo && estado === 'falhou' ? (
+        <div className={styles.falha}>
+          <p>{obra.autor}</p>
+          <a className="botao" href={linkPost(obra)} target="_blank" rel="noopener noreferrer">
+            {t.fas.verNoInstagram}
+          </a>
+        </div>
+      ) : (
+        (!vivo || estado === 'carregando') && (
+          <div className={styles.esqueleto} aria-hidden="true" />
+        )
+      )}
+    </div>
+  );
+}
+
 export function Fas({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
@@ -23,10 +93,6 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
   const enviar = useRef<HTMLAnchorElement>(null);
   /** os posts com iframe agora */
   const [vivos, setVivos] = useState<ReadonlySet<string>>(new Set());
-  const [prontos, setProntos] = useState<ReadonlySet<string>>(new Set());
-  /** a altura que cada embed avisou: sem o iframe, o cartão continua do mesmo tamanho */
-  const [alturas, setAlturas] = useState<Record<string, number>>({});
-
   const [todos, setTodos] = useState(PRIMEIROS >= obras.length);
   const conferir = useRef<() => void>();
   const abriu = useRef(false);
@@ -43,9 +109,10 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
     conferir.current?.();
   }, [todos]);
 
-  // Os posts nascem perto da tela, depois que a rolagem para, um por quadro: cada iframe do Instagram custa
-  // um quadro longo, e no meio da rolagem ele seria um tranco. No computador nascem todos e ficam; no
-  // celular só vivem os mais próximos, senão o Safari recarrega a página por falta de memória.
+  // Os posts nascem perto da tela, um por quadro: cada iframe do Instagram custa um quadro longo. No
+  // computador, depois que a rolagem para, e ficam. No celular, sem esperar ela parar, para chegarem antes
+  // dela: os primeiros 4 juntos e, com a lista aberta, só os 4 mais próximos, senão o Safari recarrega a
+  // página por falta de memória.
   useEffect(() => {
     const el = grade.current;
     if (!el) return;
@@ -58,7 +125,10 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
     };
     const escolher = () => {
       if (!CELULAR) return distancia(el) <= 1 ? obras.map((o) => o.codigo) : [];
-      return [...el.querySelectorAll<HTMLElement>('[data-post]')]
+      const posts = [...el.querySelectorAll<HTMLElement>('[data-post]')];
+      if (posts.length <= MAXIMO)
+        return distancia(el) <= ALCANCE ? posts.map((p) => p.dataset.post ?? '') : [];
+      return posts
         .map((p) => ({ codigo: p.dataset.post ?? '', d: distancia(p) }))
         .filter(({ d }) => d <= ALCANCE)
         .sort((a, b) => a.d - b.d)
@@ -72,13 +142,16 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
       if (!novo && ficam.length === agora.size) return;
       agora = new Set(novo ? [...ficam, novo] : ficam);
       setVivos(agora);
-      setProntos((s) => new Set([...s].filter((c) => agora.has(c))));
       if (faltam.length) quadro = requestAnimationFrame(ajustar);
     };
     const aguardar = () => {
+      if (CELULAR && espera) return;
       cancelAnimationFrame(quadro);
       clearTimeout(espera);
-      espera = window.setTimeout(ajustar, 150);
+      espera = window.setTimeout(() => {
+        espera = 0;
+        ajustar();
+      }, 150);
     };
     conferir.current = aguardar;
     aguardar();
@@ -88,29 +161,6 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
       cancelAnimationFrame(quadro);
       clearTimeout(espera);
     };
-  }, []);
-
-  // o embed avisa a altura do post (MEASURE, o mesmo aviso que o embed.js usa): o iframe fica do
-  // tamanho dele, sem cortar cabeçalho, legenda nem rodapé
-  useEffect(() => {
-    const medir = (e: MessageEvent) => {
-      if (e.origin !== INSTAGRAM || typeof e.data !== 'string') return;
-      let msg: { type?: string; details?: { height?: unknown } };
-      try {
-        msg = JSON.parse(e.data);
-      } catch {
-        return;
-      }
-      const altura = msg?.details?.height;
-      if (msg?.type !== 'MEASURE' || typeof altura !== 'number' || !(altura > 0)) return;
-      const frame = [...(grade.current?.querySelectorAll('iframe') ?? [])].find(
-        (f) => f.contentWindow === e.source,
-      );
-      const codigo = frame?.closest<HTMLElement>('[data-post]')?.dataset.post;
-      if (codigo) setAlturas((a) => ({ ...a, [codigo]: Math.ceil(altura) }));
-    };
-    addEventListener('message', medir);
-    return () => removeEventListener('message', medir);
   }, []);
 
   return (
@@ -130,24 +180,7 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
           const nome = o.autor.slice(1);
           return (
             <article key={o.codigo} className={styles.carta}>
-              <div
-                className={styles.post}
-                data-post={o.codigo}
-                style={{ height: alturas[o.codigo] }}
-              >
-                {!prontos.has(o.codigo) && (
-                  <span className={styles.carregando}>{t.fas.carregando}</span>
-                )}
-                {vivos.has(o.codigo) && (
-                  <iframe
-                    src={`${linkPost(o)}embed/`}
-                    title={`${t.fas.postDe} ${o.autor}`}
-                    scrolling="no"
-                    style={{ height: alturas[o.codigo] }}
-                    onLoad={() => setProntos((s) => new Set(s).add(o.codigo))}
-                  />
-                )}
-              </div>
+              <Post obra={o} vivo={vivos.has(o.codigo)} />
               <div className={styles.corpo}>
                 <a
                   href={linkPost(o)}
