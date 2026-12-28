@@ -84,6 +84,42 @@
   mask-composite: intersect;
 }
 
+/* fusão com a ficha: a cópia dela por cima do close, e o brilho das lentes por cima das duas */
+.ficha {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.ficha > * {
+  position: absolute;
+  inset: 0 0 auto;
+}
+/* um ponto, no meio dos óculos */
+.lentes {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+/* pequeno e ampliado pelo scale: do tamanho da tela, a camada pesaria no celular */
+.brilho {
+  position: absolute;
+  left: -25vmax;
+  top: -25vmax;
+  width: 50vmax;
+  height: 50vmax;
+  visibility: hidden;
+  will-change: transform, opacity;
+  background: radial-gradient(
+    closest-side,
+    #fff1f3,
+    rgb(255 205 222 / 0.96) 30%,
+    rgb(255 150 190 / 0.6) 60%,
+    transparent
+  );
+}
+
 .texto {
   position: absolute;
   z-index: 2;
@@ -110,11 +146,7 @@
 /* celular: texto embaixo, e o recorte parado centraliza a Kai'Sa */
 @media (max-width: 899px) {
   .midia {
-    object-position: 33% 50%;
-  }
-  /* no começo do trecho ela está mais à esquerda que no quadro final */
-  video.midia {
-    object-position: 29% 50%;
+    object-position: 60% 50%;
   }
   /* um dos cones do vídeo cai a 25% da tela, onde está a luz de recorte da cena */
   .palco .midia {

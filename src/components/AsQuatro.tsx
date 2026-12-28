@@ -24,8 +24,8 @@ export function AsQuatro({ reduzido }: { reduzido: boolean }) {
       if (reduzido) return;
       gsap.utils
         .toArray<HTMLElement>(`.${styles.quatro} > .${styles.ficha} > .${styles.retrato}`)
-        // a da Ahri continua a Troca e a da Akali entra pelo Rasante: as duas já nascem nítidas
-        .filter((_, i) => !['ahri', 'akali'].includes(personagens[i]?.id ?? ''))
+        // só a da Evelynn: as outras saem de uma cena (Troca, Rasante, caixão) e já nascem nítidas
+        .filter((_, i) => personagens[i]?.id === 'evelynn')
         .forEach((r) =>
           gsap.from(r, {
             filter: 'blur(10px)',

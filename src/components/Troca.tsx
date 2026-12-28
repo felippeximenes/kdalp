@@ -23,7 +23,7 @@ const FOCO = MOBILE
   ? { de: { '--x': '50%', '--y': '40%' }, ate: { '--x': '50%', '--y': '40%' } }
   : { de: { '--x': '42%', '--y': '45%' }, ate: { '--x': '50%', '--y': '40%' } };
 // o vídeo tem 1920px: acima disso, menos zoom para não borrar
-const ZOOM = innerWidth > 1920 ? 1.2 : 1.28; // no celular, repetido em .continua (AsQuatro.module.css)
+const ZOOM = innerWidth > 1920 ? 1.2 : 1.28; // no celular, repetido em .do-clipe (AsQuatro.module.css)
 
 /** em px do clipe em 4K (3840 × 1632): o quadro que a cena mostra e, dentro dele, o retrato da ficha da Ahri */
 const QUADRO = SEQUENCIA || MOBILE ? { x: 1465, w: 918 } : { x: 0, w: 3840 };

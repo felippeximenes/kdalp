@@ -4,14 +4,14 @@ import { personagens, type PersonagemId } from '../data/personagens';
 import { ResponsiveImage } from './ResponsiveImage';
 import styles from './AsQuatro.module.css';
 
-/** A ficha de tela cheia. `copia`: só para os olhos, usada nas camadas do Rasante */
+/** A ficha de tela cheia. `copia`: só para os olhos, usada nas camadas das cenas */
 export function Ficha({ id, copia = false }: { id: PersonagemId; copia?: boolean }) {
   const { t } = useLanguage();
   const retrato = useRef<HTMLDivElement>(null);
   const [pronto, setPronto] = useState(false);
 
   // decodifica o retrato ao carregar e de novo antes de ele entrar na tela, porque o navegador pode ter jogado
-  // fora: a 4,5 telas (na Kai'Sa, quando a cena do caixão começa) e a 1
+  // fora: a 4,5 telas (na Kai'Sa, no começo da cena do caixão) e a 1
   useEffect(() => {
     const el = retrato.current;
     const img = el?.querySelector('img');
@@ -43,12 +43,14 @@ export function Ficha({ id, copia = false }: { id: PersonagemId; copia?: boolean
     '--fg': p.cores.fg,
     '--foco': p.foco,
   } as CSSProperties;
+  const classes = [
+    styles.ficha,
+    i % 2 ? styles.direita : '',
+    id === 'ahri' || id === 'kaisa' ? styles.continua : '',
+    p.retratoFicha ? styles['do-clipe'] : '',
+  ];
   return (
-    <article
-      className={`${styles.ficha} ${i % 2 ? styles.direita : ''} ${p.retratoFicha ? styles.continua : ''}`}
-      style={cores}
-      aria-hidden={copia || undefined}
-    >
+    <article className={classes.join(' ')} style={cores} aria-hidden={copia || undefined}>
       <div ref={retrato} className={`${styles.retrato} ${pronto ? '' : styles.esperando}`}>
         <ResponsiveImage
           nome={p.retratoFicha ?? `retrato-${id}`}

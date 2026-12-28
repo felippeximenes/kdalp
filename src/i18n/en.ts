@@ -64,7 +64,7 @@ export const en: Dicionario = {
   caixao: {
     titulo: 'From the coffin to the stage',
     descricao:
-      'A wooden coffin with iron thorns crosses the screen, opens, and Kai’Sa walks out onto the stage.',
+      'A wooden coffin with iron thorns crosses the screen, opens, and Kai’Sa walks out onto the stage, up to a close-up of her glasses.',
   },
   troca: {
     titulo: 'The flame changes hands',

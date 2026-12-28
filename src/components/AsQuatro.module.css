@@ -68,9 +68,12 @@
   opacity: 0;
 }
 
-/* a ficha da Ahri continua a Troca, que passa por baixo da primeira tela dela: ali o fundo é opaco, e depois
-   some na fumaça da página */
+/* as fichas da Ahri e da Kai'Sa continuam a cena anterior (Troca, caixão), que passa por baixo da primeira tela
+   delas: ali o fundo é opaco, e depois some na fumaça da página */
 .continua {
+  --fundo: linear-gradient(var(--noite) var(--palco), transparent);
+}
+.do-clipe {
   --fundo: linear-gradient(var(--bg) var(--palco), transparent);
 }
 /* o fundo da ficha com o avesso da máscara do retrato: por cima do quadro da Troca, dá o mesmo que a ficha
@@ -175,10 +178,10 @@
   /* Ahri: mais alto, porque no quadro da Troca o rosto fica no meio da tela. A imagem repete a conta da Troca:
      o corte 9:16 cobre o palco (--h) e cresce 1,28 em volta de 50% 40%; o retrato é 68,75% × 91,67% dele, no
      meio, a 8,33% do topo */
-  .continua .retrato {
+  .do-clipe .retrato {
     height: 94svh;
   }
-  .continua .retrato img {
+  .do-clipe .retrato img {
     --h: max(var(--palco), 100vw * 16 / 9);
     position: absolute;
     left: 50%;

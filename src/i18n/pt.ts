@@ -192,7 +192,7 @@ export const pt: Dicionario = {
   caixao: {
     titulo: 'Do caixão para o palco',
     descricao:
-      'Um caixão de madeira com espinhos de ferro atravessa a tela, se abre, e Kai’Sa sai andando pelo palco.',
+      'Um caixão de madeira com espinhos de ferro atravessa a tela, se abre, e Kai’Sa sai andando pelo palco, até um close dos óculos dela.',
   },
   troca: {
     titulo: 'A chama muda de mãos',
