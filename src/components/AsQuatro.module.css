@@ -44,7 +44,6 @@
   inset: 0 auto 0 0;
   z-index: -1;
   width: 55%;
-  background: linear-gradient(170deg, var(--a1), var(--a2)); /* enquanto carrega */
   /* sem caixa: some no fundo para o lado do texto, em cima e embaixo */
   mask-image: linear-gradient(to right, #000 45%, transparent 98%),
     linear-gradient(transparent, #000 15%, #000 80%, transparent);
@@ -61,6 +60,11 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% var(--foco, 12%); /* rosto no terço superior, cabeça inteira */
+  transition: opacity 0.3s;
+}
+/* sem a imagem, só o escuro da página */
+.esperando img {
+  opacity: 0;
 }
 
 .info {

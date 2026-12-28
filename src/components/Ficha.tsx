@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { personagens, type PersonagemId } from '../data/personagens';
 import { ResponsiveImage } from './ResponsiveImage';
@@ -7,6 +7,31 @@ import styles from './AsQuatro.module.css';
 /** A ficha de tela cheia. `copia`: só para os olhos, usada nas camadas do Rasante */
 export function Ficha({ id, copia = false }: { id: PersonagemId; copia?: boolean }) {
   const { t } = useLanguage();
+  const retrato = useRef<HTMLDivElement>(null);
+  const [pronto, setPronto] = useState(false);
+
+  // decodifica o retrato ao carregar e de novo antes de ele entrar na tela, porque o navegador pode ter jogado
+  // fora: a 4,5 telas (na Kai'Sa, quando a cena do caixão começa) e a 1
+  useEffect(() => {
+    const el = retrato.current;
+    const img = el?.querySelector('img');
+    if (!el || !img) return;
+    const decodificar = () => img.decode().catch(() => {});
+    void decodificar().then(() => setPronto(true));
+    if (copia) return;
+    const ios = [450, 100].map((margem) => {
+      const io = new IntersectionObserver(
+        ([e]) => {
+          if (e?.isIntersecting) void decodificar();
+        },
+        { rootMargin: `${margem}% 0px` },
+      );
+      io.observe(el);
+      return io;
+    });
+    return () => ios.forEach((io) => io.disconnect());
+  }, [copia]);
+
   const i = personagens.findIndex((x) => x.id === id);
   const p = personagens[i];
   if (!p) return null;
@@ -24,7 +49,7 @@ export function Ficha({ id, copia = false }: { id: PersonagemId; copia?: boolean
       style={cores}
       aria-hidden={copia || undefined}
     >
-      <div className={styles.retrato}>
+      <div ref={retrato} className={`${styles.retrato} ${pronto ? '' : styles.esperando}`}>
         <ResponsiveImage
           nome={`retrato-${id}`}
           formato="retrato"

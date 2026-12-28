@@ -16,7 +16,8 @@ interface Props {
   sizes: string;
   formato?: keyof typeof FORMATOS;
   className?: string;
-  /** 'eager' quando a imagem não pode faltar ao entrar na tela */
+  /** 'eager' quando a imagem não pode faltar ao entrar na tela: baixa já, e o quadro espera a decodificação
+   *  (com 'async', o Safari mostra o fundo enquanto decodifica) */
   loading?: 'lazy' | 'eager';
 }
 
@@ -51,7 +52,8 @@ export function ResponsiveImage({
         width={maior}
         height={altura}
         loading={loading}
-        decoding="async"
+        decoding={loading === 'eager' ? 'sync' : 'async'}
+        {...(loading === 'eager' && { fetchpriority: 'high' })} // o React 18 não conhece fetchPriority
       />
     </picture>
   );
