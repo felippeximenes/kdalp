@@ -1,33 +1,52 @@
-import { SAFARI } from './aparelho';
+import { gsap } from 'gsap';
+import { CELULAR, SAFARI } from './aparelho';
 
 const FPS = 24;
+const DESLIZE = 0.2; // celular: quanto do caminho até a rolagem o vídeo anda por quadro de 60 Hz
 
 /** Liga o currentTime do vídeo a `tempo.t`, que o GSAP anima com a rolagem.
  *  Chame dentro do useGSAP: passe `irPara` no onUpdate da timeline e rode `limpar` na saída.
  *  Um seek por vez: o que a rolagem pedir enquanto o vídeo busca um quadro espera o 'seeked', e só o
  *  pedido mais recente vale.
+ *  No celular o vídeo desliza até o ponto da rolagem em vez de pular para ele, e cada quadro buscado tem ao
+ *  menos um quadro de tela para aparecer. `aoDeslizar` recebe o tempo a cada passo.
  *  O Safari do iPhone só baixa e desenha os quadros de um vídeo que já tocou: lá, cada fonte nova toca e
  *  pausa antes do primeiro seek. */
-export function scrubVideo(v: HTMLVideoElement, inicio = 0) {
+export function scrubVideo(v: HTMLVideoElement, inicio = 0, aoDeslizar?: (t: number) => void) {
   const tempo = { t: inicio };
   let pedido = -1;
   let aplicado = -1;
   let limpo = false;
   let preparando = false;
+  let atual = inicio;
 
   const aplicar = () => {
     if (preparando || v.seeking || pedido === aplicado) return;
     aplicado = pedido;
     v.currentTime = pedido;
   };
-  const irPara = () => {
+  const pedir = (t: number) => {
     if (!v.duration) return;
-    pedido = Math.min(Math.round(tempo.t * FPS) / FPS, v.duration - 0.05);
+    pedido = Math.min(Math.round(t * FPS) / FPS, v.duration - 0.05);
     aplicar();
+  };
+  const deslizar = () => {
+    atual += (tempo.t - atual) * (1 - (1 - DESLIZE) ** gsap.ticker.deltaRatio(60));
+    if (Math.abs(tempo.t - atual) < 0.5 / FPS) atual = tempo.t;
+    aoDeslizar?.(atual);
+    pedir(atual);
+    // chegou e não há seek esperando o anterior
+    if (atual === tempo.t && (pedido === aplicado || !v.duration)) gsap.ticker.remove(deslizar);
+  };
+  const irPara = () => {
+    if (CELULAR)
+      gsap.ticker.add(deslizar); // já ligado, não duplica
+    else pedir(tempo.t);
   };
   // vídeo recém-carregado começa do zero, mesmo que o quadro pedido não tenha mudado
   const carregou = () => {
     aplicado = -1;
+    atual = tempo.t;
     irPara();
   };
 
@@ -53,7 +72,7 @@ export function scrubVideo(v: HTMLVideoElement, inicio = 0) {
   };
 
   v.addEventListener('loadedmetadata', carregou);
-  v.addEventListener('seeked', aplicar);
+  if (!CELULAR) v.addEventListener('seeked', aplicar); // no celular, quem pede o próximo é o deslizar
   if (SAFARI) {
     v.addEventListener('loadstart', preparar);
     v.addEventListener('timeupdate', parar);
@@ -65,6 +84,7 @@ export function scrubVideo(v: HTMLVideoElement, inicio = 0) {
     irPara,
     limpar: () => {
       limpo = true;
+      gsap.ticker.remove(deslizar);
       removeEventListener('touchend', preparar);
       v.removeEventListener('loadstart', preparar);
       v.removeEventListener('timeupdate', parar);

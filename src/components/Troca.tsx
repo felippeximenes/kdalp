@@ -10,7 +10,7 @@ import styles from './Troca.module.css';
 
 // all-intra, 24fps, 101 quadros: Evelynn dá lugar a Ahri. Celular: corte vertical 9:16
 const MOBILE = matchMedia('(max-width: 899px)').matches;
-const SRC = MOBILE ? '/media/troca/troca-mobile.mp4' : '/media/troca/troca.mp4';
+const SRC = MOBILE ? '/media/troca/troca-mobile.mp4?v=2' : '/media/troca/troca.mp4';
 const DURACAO = 4.2;
 // o zoom segue os rostos: da Evelynn de perfil até a Ahri revelada.
 // No celular o próprio corte do vídeo já os acompanha, então o foco fica parado

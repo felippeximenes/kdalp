@@ -19,7 +19,7 @@ import styles from './Rasante.module.css';
 
 // all-intra, 24fps, 70 quadros: Akali passa de skate e estende a mão. Celular: corte vertical 9:16
 const SRC = matchMedia('(max-width: 899px)').matches
-  ? '/media/rasante/rasante-mobile.mp4'
+  ? '/media/rasante/rasante-mobile.mp4?v=2'
   : '/media/rasante/rasante.mp4';
 const DURACAO = 2.9;
 

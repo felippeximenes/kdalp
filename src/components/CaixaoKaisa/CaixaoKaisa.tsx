@@ -13,10 +13,11 @@ import { WEBGL } from '../../hooks/webgl';
 import type { Cena, Pose } from './cena';
 import styles from './CaixaoKaisa.module.css';
 
-// all-intra, 24fps, 3,6s: Kai'Sa anda pelo palco. O quadro 2,35:1 cobre a tela pela altura, então em
-// pé o celular precisa do arquivo de 816 linhas; o menor só serve para celular deitado
-const DEITADO = matchMedia('(max-width: 899px) and (orientation: landscape)').matches;
-const SRC = DEITADO ? '/media/kaisa/kaisa-mobile.mp4' : '/media/kaisa/kaisa.mp4';
+// all-intra, 24fps, 3,6s: Kai'Sa anda pelo palco. O quadro 2,35:1 cobre a tela pela altura: por
+// isso o do celular ainda tem 612 linhas
+const SRC = matchMedia('(max-width: 899px)').matches
+  ? '/media/kaisa/kaisa-mobile.mp4?v=2'
+  : '/media/kaisa/kaisa.mp4';
 const DURACAO = 3.58;
 // loop de 6s do palco vazio, atrás do caixão
 const PALCO = matchMedia('(max-width: 899px)').matches
@@ -161,8 +162,12 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     () => {
       const v = video.current;
       if (estatico || !v) return;
-      const { tempo, irPara, limpar } = scrubVideo(v);
       const p = pose.current;
+      // a posição da Kai'Sa na tela segue o quadro do vídeo, que no celular desliza até o da rolagem
+      const { tempo, irPara, limpar } = scrubVideo(v, 0, (t) => {
+        p.tempo = t;
+        atualizar();
+      });
       // a névoa deriva com a rolagem parada: com a seção presa, desenha os quadros que a rolagem não desenhou
       const nevoa = () => {
         if (desenhado.current !== gsap.ticker.frame) cena.current?.render(p);
@@ -171,7 +176,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         .timeline({
           defaults: { ease: 'none' },
           onUpdate: () => {
-            p.tempo = tempo.t;
+            if (!CELULAR) p.tempo = tempo.t;
             irPara();
             atualizar();
           },

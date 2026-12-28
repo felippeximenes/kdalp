@@ -1,8 +1,8 @@
 import { SAFARI } from '../../hooks/aparelho';
 
-// celular: mesmo corte do hero, mais comprimido (regra que o Hero sempre usou)
+// celular: corte vertical 9:16, all-intra. O ?v fura o cache de 30 dias (_headers) quando o arquivo muda
 export const HERO_SRC = matchMedia('(max-width: 899px)').matches
-  ? '/media/hero-mobile.mp4'
+  ? '/media/hero-mobile.mp4?v=2'
   : '/media/hero.mp4';
 
 // peso de cada parte no progresso total
