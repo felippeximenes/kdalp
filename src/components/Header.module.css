@@ -23,6 +23,43 @@
   translate: 0 -100%;
 }
 
+/* celular: o quanto da página já passou */
+.progresso {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 49; /* por baixo do cabeçalho */
+  height: 2px;
+  background: linear-gradient(90deg, var(--magenta), var(--ouro));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.progresso + .topo {
+  background-position: 0 2px; /* o degradê começa depois da linha, sem escurecê-la */
+  background-repeat: no-repeat;
+}
+
+.marca {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.secao {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  animation: surgir 0.18s ease-out;
+}
+.secao::before {
+  content: '·';
+  margin-inline: 0.5em;
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+
 .idioma {
   display: flex;
 }
@@ -50,5 +87,8 @@
 @media (prefers-reduced-motion: reduce) {
   .topo {
     transition: none;
+  }
+  .secao {
+    animation: none;
   }
 }

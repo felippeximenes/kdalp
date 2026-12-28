@@ -132,45 +132,6 @@
   mix-blend-mode: screen;
 }
 
-/* dentro da margem da página, com a gota menor: não cobre os controles nem rouba o toque deles */
-@media (max-width: 700px) {
-  .trilho,
-  .brasa {
-    --direita: 4px;
-    --passo: 26px;
-  }
-  .trilho a {
-    width: 20px;
-  }
-  .brasa {
-    scale: 0.6;
-    transform-origin: 50% 76px;
-  }
-  .trilho::after,
-  .trilho a:not(.atual) span {
-    display: none;
-  }
-  .trilho .atual span {
-    padding-right: 14px;
-    font-size: 0.85rem;
-    animation: nome 2.4s both; /* recomeça a cada troca de seção */
-  }
-  .trilho a span {
-    pointer-events: none;
-  }
-}
-/* aparece por uns 2 s e some, para não ficar sobre o conteúdo */
-@keyframes nome {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  8%,
-  85% {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .trilho,
   .brasa,
@@ -178,9 +139,5 @@
   .trilho a::before,
   .trilho span {
     transition: none;
-  }
-  .trilho .atual span {
-    animation-timing-function: step-end;
-    animation-delay: -0.2s; /* já no trecho visível */
   }
 }

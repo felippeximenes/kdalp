@@ -1,32 +1,12 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type PointerEvent,
-  type RefObject,
-} from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import type Lenis from 'lenis';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ocioso } from '../../hooks/ocioso';
+import { observarSecoes, SECOES, useNomesDasSecoes } from '../../hooks/secoes';
 import { WEBGL } from '../../hooks/webgl';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { BrasaCena } from './cena';
 import styles from './Trilho.module.css';
-
-const SECOES = [
-  'retorno',
-  'mapa',
-  'as-quatro',
-  'vozes',
-  'linha-do-tempo',
-  'ep',
-  'alem-do-clipe',
-  'feito-por-fas',
-  'coracao',
-  'assista',
-] as const;
 
 // por quadro de 60 fps: a gota desce devagar e sobe mais rápido
 const DESCE = 0.035;
@@ -41,7 +21,8 @@ interface Props {
   lenis: RefObject<Lenis>;
 }
 
-/** Navegação lateral: um traço por seção e uma gota de metal em chamas que desliza até a atual */
+/** Navegação lateral, só em telas de 900px ou mais: um traço por seção e uma gota de metal em chamas que
+ *  desliza até a atual */
 export function Trilho({ reduzido, ligar, lenis }: Props) {
   const { t } = useLanguage();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -50,38 +31,17 @@ export function Trilho({ reduzido, ligar, lenis }: Props) {
   const acordar = useRef<() => void>();
   const ligado = atual >= 0;
 
-  const nomes: Record<(typeof SECOES)[number], string> = {
-    retorno: t.retorno.rotulo,
-    mapa: t.mapa.rotulo,
-    'as-quatro': t.navegacao.quatro,
-    vozes: t.navegacao.vozes,
-    'linha-do-tempo': t.navegacao.tempo,
-    ep: t.navegacao.ep,
-    'alem-do-clipe': t.videos.rotulo,
-    'feito-por-fas': t.navegacao.fas,
-    coracao: t.coracao.rotulo,
-    assista: t.assista.rotulo,
-  };
+  const nomes = useNomesDasSecoes();
 
-  // A atual é a última seção cujo topo passou do meio da tela. O ScrollTrigger mede os topos uma vez, já com
-  // o espaço das cenas presas: por isso useEffect, que roda depois de elas criarem os gatilhos delas
-  useEffect(() => {
-    const topos = SECOES.map((id) =>
-      ScrollTrigger.create({ trigger: `#${id}`, start: 'top center' }),
-    );
-    const conferir = () => {
-      alvo.current = topos.filter((st) => scrollY >= st.start).length - 1;
-      setAtual(alvo.current);
-      acordar.current?.();
-    };
-    const pagina = ScrollTrigger.create({
-      start: 0,
-      end: 'max',
-      onUpdate: conferir,
-      onRefresh: conferir,
-    });
-    return () => [...topos, pagina].forEach((st) => st.kill());
-  }, [reduzido]);
+  useEffect(
+    () =>
+      observarSecoes((secao) => {
+        alvo.current = secao;
+        setAtual(secao);
+        acordar.current?.();
+      }),
+    [reduzido],
+  );
 
   useEffect(() => {
     const cv = canvas.current;
@@ -171,18 +131,11 @@ export function Trilho({ reduzido, ligar, lenis }: Props) {
     secao.focus({ preventScroll: true });
   };
 
-  // no celular, o nome da atual some sozinho (CSS); tocar no trilho o traz de volta
-  const mostrarNome = (e: PointerEvent<HTMLElement>) =>
-    e.currentTarget.getAnimations({ subtree: true }).forEach((a) => {
-      if (a instanceof CSSAnimation) a.currentTime = 0;
-    });
-
   return (
     <>
       <nav
         className={`${styles.trilho} ${ligado ? styles.ligado : ''}`}
         aria-label={t.navegacao.rotulo}
-        onPointerDown={mostrarNome}
       >
         {SECOES.map((id, i) => (
           <a

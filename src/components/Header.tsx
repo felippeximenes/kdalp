@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { observarSecoes, SECOES, useNomesDasSecoes } from '../hooks/secoes';
 import { useLanguage, type Idioma } from '../i18n/LanguageContext';
 import styles from './Header.module.css';
 
@@ -10,9 +11,25 @@ const DESCER = 48;
 const SUBIR = 64;
 const TOPO = 160;
 
-export function Header() {
+interface Props {
+  /** menos de 900px: no lugar do Trilho, o nome da seção e a linha de progresso */
+  estreito: boolean;
+  reduzido: boolean;
+}
+
+export function Header({ estreito, reduzido }: Props) {
   const { idioma, setIdioma, t } = useLanguage();
   const [oculto, setOculto] = useState(false);
+  const linha = useRef<HTMLDivElement>(null);
+  const [atual, setAtual] = useState(-1);
+  const nomes = useNomesDasSecoes();
+  const secao = estreito ? SECOES[atual] : undefined;
+
+  // com as cenas refeitas (`reduzido`), os gatilhos também são
+  useEffect(() => {
+    if (!estreito) return;
+    return observarSecoes(setAtual);
+  }, [estreito, reduzido]);
 
   // some ao rolar para baixo, volta ao rolar para cima. Só conta distância seguida na mesma
   // direção: no começo da página o scrollY do iPhone treme alguns px para os dois lados
@@ -31,8 +48,11 @@ export function Header() {
     const ler = () => {
       quadro = 0;
       const y = scrollY;
+      const fim = document.documentElement.scrollHeight - innerHeight;
+      if (linha.current)
+        linha.current.style.transform = `scaleX(${Math.min(Math.max(y / fim, 0), 1)})`;
       // quique elástico do iOS, no topo e no fim
-      if (y < 0 || y > document.documentElement.scrollHeight - innerHeight) return;
+      if (y < 0 || y > fim) return;
       const passo = y - ultimo;
       ultimo = y;
       if (passo) {
@@ -67,15 +87,31 @@ export function Header() {
   }, []);
 
   return (
-    <header className={`${styles.topo} ${oculto ? styles.oculto : ''}`}>
-      <span className="rotulo">Firestarter</span>
-      <div className={styles.idioma} role="group" aria-label={t.idiomaRotulo}>
-        {OPCOES.map((op) => (
-          <button key={op} type="button" aria-pressed={idioma === op} onClick={() => setIdioma(op)}>
-            {op.toUpperCase()}
-          </button>
-        ))}
-      </div>
-    </header>
+    <>
+      {estreito && <div ref={linha} className={styles.progresso} aria-hidden="true" />}
+      <header className={`${styles.topo} ${oculto ? styles.oculto : ''}`}>
+        <span className={`rotulo ${styles.marca}`}>
+          Firestarter
+          {secao && (
+            // a chave refaz o elemento, e o fade recomeça a cada troca
+            <span key={secao} className={styles.secao}>
+              {nomes[secao]}
+            </span>
+          )}
+        </span>
+        <div className={styles.idioma} role="group" aria-label={t.idiomaRotulo}>
+          {OPCOES.map((op) => (
+            <button
+              key={op}
+              type="button"
+              aria-pressed={idioma === op}
+              onClick={() => setIdioma(op)}
+            >
+              {op.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </header>
+    </>
   );
 }

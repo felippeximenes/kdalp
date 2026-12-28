@@ -21,11 +21,12 @@ import { Trilho } from './components/Trilho/Trilho';
 import { Preloader } from './components/Preloader/Preloader';
 import { CELULAR, SAFARI } from './hooks/aparelho';
 import { useLenis } from './hooks/useLenis';
-import { useReducedMotion } from './hooks/useReducedMotion';
+import { useMedia, useReducedMotion } from './hooks/useReducedMotion';
 import { useLanguage } from './i18n/LanguageContext';
 
 export function App() {
   const reduzido = useReducedMotion();
+  const largo = useMedia('(min-width: 900px)');
   const { idioma } = useLanguage();
   const [heroSrc, setHeroSrc] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -107,8 +108,8 @@ export function App() {
         />
       )}
       <Fumaca reduzido={reduzido} ligar={heroSrc !== null} />
-      <Header />
-      <Trilho reduzido={reduzido} ligar={heroSrc !== null} lenis={lenis} />
+      <Header estreito={!largo} reduzido={reduzido} />
+      {largo && <Trilho reduzido={reduzido} ligar={heroSrc !== null} lenis={lenis} />}
       <main>
         <Hero reduzido={reduzido} src={heroSrc} lenis={lenis} carregando={carregando} />
         <Retorno reduzido={reduzido} />
