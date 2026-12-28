@@ -76,6 +76,10 @@
     0 0 0.4em var(--noite); /* contraste 4.5:1 também sobre a parte clara da fumaça */
 }
 @media (max-width: 899px) {
+  .retorno {
+    min-height: 0;
+    align-content: start;
+  }
   .numeros {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

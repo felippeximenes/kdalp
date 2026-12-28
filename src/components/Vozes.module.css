@@ -218,6 +218,11 @@
 
 /* celular: título empilhado e grade 2×2, com a bio embaixo de cada foto */
 @media (max-width: 899px) {
+  /* em bloco: o Safari do iPhone deixava a grade mais alta que o conteúdo, com meia tela vazia em cima e
+     embaixo */
+  .vozes {
+    display: block;
+  }
   .lateral {
     display: none;
   }

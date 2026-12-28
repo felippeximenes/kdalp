@@ -179,6 +179,13 @@ blockquote {
   margin-inline: auto;
   padding-block: var(--respiro);
 }
+/* celular: a altura é a do conteúdo, sem sobra para centralizar */
+@media (max-width: 899px) {
+  .secao {
+    min-height: 0;
+    align-content: start;
+  }
+}
 .secao .rotulo {
   color: var(--petala);
 }

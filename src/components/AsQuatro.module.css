@@ -128,10 +128,14 @@
 }
 
 @media (max-width: 899px) {
+  .quatro {
+    padding-top: var(--respiro);
+  }
+  /* a altura mínima fica: o Rasante cobre uma tela de cada ficha vizinha */
   .ficha {
     grid-template-columns: 1fr;
     align-items: start;
-    padding-top: 0;
+    padding-block: 0 var(--respiro);
   }
   /* retrato sangra de borda a borda no topo e some no fundo embaixo */
   .retrato,
