@@ -2,34 +2,54 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { linkExterno } from '../../data/links';
 import { eras, type Era, type Video, type VideoId } from '../../data/videos';
+import { usePerto } from '../../hooks/perto';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { SetaFora } from '../SetaFora';
 import styles from './AlemDoClipe.module.css';
 
 const QUALIDADES = ['maxresdefault', 'hqdefault'];
+const SAIDA = 140; // ms: o mesmo do .saindo
 const doisDigitos = (n: number) => String(n).padStart(2, '0');
 /** o teclado passa para o vídeo que acabou de abrir */
 const focar = (el: HTMLIFrameElement | null) => el?.focus({ preventScroll: true });
 
+const urlCapa = (id: VideoId, qualidade: string) => `https://i.ytimg.com/vi/${id}/${qualidade}.jpg`;
+// sem a capa pedida, o YouTube pode responder com uma imagem cinza de 120 px, que não dá erro
+const existe = (img: HTMLImageElement) => img.naturalWidth > 120;
+
+/** as capas já baixadas e decodificadas, com a posição da qualidade em QUALIDADES */
+const capas = new Map<VideoId, { img: HTMLImageElement; tentativa: number }>();
+async function preCarregar(id: VideoId) {
+  if (capas.has(id)) return;
+  for (const [tentativa, qualidade] of QUALIDADES.entries()) {
+    const img = new Image();
+    img.src = urlCapa(id, qualidade);
+    const veio = await img.decode().then(
+      () => existe(img),
+      () => false,
+    );
+    if (veio) return void capas.set(id, { img, tentativa });
+  }
+}
+
 /** Capa do YouTube. Se nenhuma qualidade existir, fica o fundo carmim de quem a contém */
-function Capa({ id, alt, saindo = false }: { id: VideoId; alt: string; saindo?: boolean }) {
-  const [tentativa, setTentativa] = useState(0);
+function Capa({ id, alt, ja }: { id: VideoId; alt: string; ja: boolean }) {
+  const [tentativa, setTentativa] = useState(() => capas.get(id)?.tentativa ?? 0);
   const [pronta, setPronta] = useState(false);
   const qualidade = QUALIDADES[tentativa];
   if (!qualidade) return null;
   const proxima = () => setTentativa((n) => n + 1);
   return (
     <img
-      src={`https://i.ytimg.com/vi/${id}/${qualidade}.jpg`}
+      src={urlCapa(id, qualidade)}
       alt={alt}
       width={1280}
       height={720}
-      loading="lazy"
+      loading={ja ? 'eager' : 'lazy'}
       decoding="async"
-      className={pronta && !saindo ? styles.pronta : undefined}
+      className={pronta ? styles.pronta : undefined}
       onError={proxima}
-      // sem a capa pedida, o YouTube pode responder com uma imagem cinza de 120 px, que não dá erro
-      onLoad={(e) => (e.currentTarget.naturalWidth > 120 ? setPronta(true) : proxima())}
+      onLoad={(e) => (existe(e.currentTarget) ? setPronta(true) : proxima())}
     />
   );
 }
@@ -43,12 +63,20 @@ export function AlemDoClipe({ reduzido }: { reduzido: boolean }) {
   const [era, setEra] = useState<Era>(eras[0]);
   const [video, setVideo] = useState<Video>(eras[0].videos[0]);
   const [tocando, setTocando] = useState(false); // o YouTube só carrega no clique
-  const [capa, setCapa] = useState<Video>(video);
+  const [anterior, setAnterior] = useState<Video>(); // a capa que fica embaixo enquanto a nova surge
+  const [exibido, setExibido] = useState<Video>(video); // o vídeo cujo texto está na ficha
+
+  // com a seção por perto, as capas de todas as eras: a troca não espera a rede
+  const perto = usePerto(secao, 2);
+  useEffect(() => {
+    if (perto) eras.forEach((e) => e.videos.forEach((v) => void preCarregar(v.id)));
+  }, [perto]);
 
   const videos: readonly Video[] = era.videos;
   const nomeCompleto = (v: Video) => `${v.nome}, ${t.videos.tipos[v.tipo]}`;
 
   const mostrar = (v: Video) => {
+    if (v !== video) setAnterior(video);
     setVideo(v);
     setTocando(false);
   };
@@ -78,12 +106,18 @@ export function AlemDoClipe({ reduzido }: { reduzido: boolean }) {
     abas.current?.querySelector<HTMLElement>(`#aba-${nova.id}`)?.focus();
   };
 
-  // a capa antiga some antes de a nova entrar
+  // o texto antigo sai antes de o novo entrar; a capa antiga sai mesmo que a nova não venha
   useEffect(() => {
-    const espera = setTimeout(() => setCapa(video), 220);
-    return () => clearTimeout(espera);
+    const texto = setTimeout(() => setExibido(video), SAIDA);
+    const capa = setTimeout(() => setAnterior(undefined), 1500);
+    return () => {
+      clearTimeout(texto);
+      clearTimeout(capa);
+    };
   }, [video]);
-  const naTela = reduzido ? video : capa;
+  const naFicha = reduzido ? video : exibido;
+  const daFicha: readonly Video[] =
+    eras.find((e) => (e.videos as readonly Video[]).includes(naFicha))?.videos ?? videos;
 
   // o marcador desliza até a aba ativa; mede de novo se o idioma ou a fonte mudar as larguras
   useLayoutEffect(() => {
@@ -108,7 +142,7 @@ export function AlemDoClipe({ reduzido }: { reduzido: boolean }) {
     const h = secao.current?.offsetHeight ?? 0;
     if (altura.current && altura.current !== h) ScrollTrigger.refresh();
     altura.current = h;
-  }, [video]);
+  }, [video, naFicha]);
 
   return (
     <section
@@ -164,12 +198,10 @@ export function AlemDoClipe({ reduzido }: { reduzido: boolean }) {
               />
             ) : (
               <>
-                <Capa
-                  key={naTela.id}
-                  id={naTela.id}
-                  alt={nomeCompleto(naTela)}
-                  saindo={naTela !== video}
-                />
+                {anterior && anterior !== video && (
+                  <Capa key={anterior.id} id={anterior.id} alt="" ja />
+                )}
+                <Capa key={video.id} id={video.id} alt={nomeCompleto(video)} ja={perto} />
                 <span className={styles.selo} aria-hidden="true">
                   {t.videos.tipos[video.tipo]}
                 </span>
@@ -188,22 +220,25 @@ export function AlemDoClipe({ reduzido }: { reduzido: boolean }) {
           </div>
 
           {/* a key refaz a ficha a cada vídeo: a animação de entrada toca de novo */}
-          <div key={video.id} className={styles.ficha}>
+          <div
+            key={naFicha.id}
+            className={`${styles.ficha} ${naFicha === video ? '' : styles.saindo}`}
+          >
             <p className={styles.num}>
-              <b>{doisDigitos(videos.indexOf(video) + 1)}</b> / {doisDigitos(videos.length)}
+              <b>{doisDigitos(daFicha.indexOf(naFicha) + 1)}</b> / {doisDigitos(daFicha.length)}
             </p>
-            <h3>{video.nome}</h3>
-            <p className={`carmim ${styles.tipo}`}>{t.videos.tipos[video.tipo]}</p>
+            <h3>{naFicha.nome}</h3>
+            <p className={`carmim ${styles.tipo}`}>{t.videos.tipos[naFicha.tipo]}</p>
             <p className={styles.quem}>
-              <strong>{t.videos.quemCanta}</strong> {t.videos.itens[video.id].quem}
+              <strong>{t.videos.quemCanta}</strong> {t.videos.itens[naFicha.id].quem}
             </p>
-            <p className={styles.nota}>{t.videos.itens[video.id].nota}</p>
+            <p className={styles.nota}>{t.videos.itens[naFicha.id].nota}</p>
             <div className={styles.acoes}>
               <button type="button" className={`botao ${styles.assistir}`} onClick={tocar}>
                 {t.videos.assistir}
               </button>
               <a
-                {...linkExterno(`https://www.youtube.com/watch?v=${video.id}`)}
+                {...linkExterno(`https://www.youtube.com/watch?v=${naFicha.id}`)}
                 className={styles.link}
               >
                 {t.videos.abrir} <SetaFora />
@@ -226,7 +261,7 @@ export function AlemDoClipe({ reduzido }: { reduzido: boolean }) {
                   verTela();
                 }}
               >
-                <Capa id={v.id} alt={nomeCompleto(v)} />
+                <Capa id={v.id} alt={nomeCompleto(v)} ja={perto} />
                 <span className={styles.legenda}>
                   <span className={styles.ordem}>{doisDigitos(i + 1)}</span>
                   <span className={styles.nome}>{v.nome}</span>

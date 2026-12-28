@@ -107,7 +107,7 @@
   transform: scale(1.06);
   transition:
     transform 1.2s var(--suave),
-    opacity 0.5s;
+    opacity 0.3s;
 }
 .tela img.pronta {
   opacity: 1;
@@ -166,6 +166,11 @@
 .ficha {
   padding-bottom: 0.4rem;
   font-size: max(1.125rem, var(--corpo));
+}
+/* o texto antigo some inteiro antes de o novo entrar */
+.saindo {
+  opacity: 0;
+  transition: opacity 0.12s;
 }
 .ficha > * {
   animation: sobe 0.7s var(--suave) both;
@@ -286,7 +291,7 @@
   opacity: 0;
   transition:
     filter 0.5s,
-    opacity 0.5s,
+    opacity 0.3s,
     transform 0.8s var(--suave);
 }
 .carta img.pronta {
