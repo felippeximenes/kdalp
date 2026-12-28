@@ -1,7 +1,6 @@
 /assets/
 prototipos/hero-teste/media/
 /media/
-public/media/hero*.mp4
 node_modules/
 dist/
 tsconfig.tsbuildinfo
