@@ -32,7 +32,8 @@
       ellipse 55% 75% at calc(100% - var(--lado)) 50%,
       rgba(20, 10, 18, 0.55),
       transparent 75%
-    );
+    ),
+    var(--fundo, none);
   color: var(--fg);
 }
 .direita {
@@ -65,6 +66,26 @@
 /* sem a imagem, só o escuro da página */
 .esperando img {
   opacity: 0;
+}
+
+/* a ficha da Ahri continua a Troca, que passa por baixo da primeira tela dela: ali o fundo é opaco, e depois
+   some na fumaça da página */
+.continua {
+  --fundo: linear-gradient(var(--bg) var(--palco), transparent);
+}
+/* o fundo da ficha com o avesso da máscara do retrato: por cima do quadro da Troca, dá o mesmo que a ficha
+   pronta. Se uma máscara mudar, a outra muda junto */
+.veu > .ficha {
+  mask-image: linear-gradient(to left, transparent 24.75%, #000 53.9%),
+    linear-gradient(#000, transparent 15%, transparent 80%, #000);
+  mask-composite: add;
+}
+:is(.veu, .so-imagem) .info,
+:is(.veu, .so-texto) .retrato {
+  visibility: hidden;
+}
+.so-texto > .ficha {
+  background: none;
 }
 
 .info {
@@ -150,6 +171,27 @@
     height: 70svh;
     margin-inline: calc(-1 * var(--gutter));
     mask-image: linear-gradient(#000 60%, transparent);
+  }
+  /* Ahri: mais alto, porque no quadro da Troca o rosto fica no meio da tela. A imagem repete a conta da Troca:
+     o corte 9:16 cobre o palco (--h) e cresce 1,28 em volta de 50% 40%; o retrato é 68,75% × 91,67% dele, no
+     meio, a 8,33% do topo */
+  .continua .retrato {
+    height: 94svh;
+  }
+  .continua .retrato img {
+    --h: max(var(--palco), 100vw * 16 / 9);
+    position: absolute;
+    left: 50%;
+    top: calc(
+      0.4 * var(--palco) + 1.28 * (0.1 * var(--palco) - 0.5 * var(--h) + 0.083333 * var(--h))
+    );
+    width: calc(1.28 * 0.6875 * var(--h));
+    max-width: none;
+    height: calc(1.28 * 0.916667 * var(--h));
+    translate: -50% 0;
+  }
+  .veu > .ficha {
+    mask-image: linear-gradient(transparent 56.4svh, #000 94svh);
   }
   .info,
   .direita .info {

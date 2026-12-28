@@ -45,16 +45,16 @@ export function Ficha({ id, copia = false }: { id: PersonagemId; copia?: boolean
   } as CSSProperties;
   return (
     <article
-      className={`${styles.ficha} ${i % 2 ? styles.direita : ''}`}
+      className={`${styles.ficha} ${i % 2 ? styles.direita : ''} ${p.retratoFicha ? styles.continua : ''}`}
       style={cores}
       aria-hidden={copia || undefined}
     >
       <div ref={retrato} className={`${styles.retrato} ${pronto ? '' : styles.esperando}`}>
         <ResponsiveImage
-          nome={`retrato-${id}`}
+          nome={p.retratoFicha ?? `retrato-${id}`}
           formato="retrato"
           alt={copia ? '' : txt.retratoAlt}
-          sizes="(min-width: 900px) 55vw, 100vw"
+          sizes={`(min-width: 900px) 55vw, ${p.retratoFicha ? '88vh' : '100vw'}`}
           loading="eager"
         />
       </div>

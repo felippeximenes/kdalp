@@ -92,7 +92,7 @@ export const en: Dicionario = {
         jogo: 'The nine-tailed fox of Ionia.',
         voz: 'Voiced by MIYEON',
         retratoAlt:
-          'Ahri in a frontal close-up, with a pink feline visor and whisker marks on her face',
+          'Ahri facing us at the end of the video passage, with fox ears, golden eyes and a black and red outfit against the dark',
       },
       evelynn: {
         papel: 'Co-founder and lead vocalist',

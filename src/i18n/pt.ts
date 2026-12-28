@@ -218,7 +218,8 @@ export const pt: Dicionario = {
         fogo: 'Sabe que voltar igual seria o pior erro. Brinca com o que os fãs esperam e guarda o mistério até o fim.',
         jogo: 'A raposa de nove caudas de Jônia.',
         voz: 'Voz de MIYEON',
-        retratoAlt: 'Ahri em close frontal, com visor felino rosa e marcas de bigode no rosto',
+        retratoAlt:
+          'Ahri de frente no fim da passagem do clipe, com orelhas de raposa, olhos dourados e roupa preta e vermelha contra o fundo escuro',
       },
       evelynn: {
         papel: 'Cofundadora e voz principal',

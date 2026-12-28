@@ -3,13 +3,29 @@
   height: var(--palco) !important; /* vence os px que o ScrollTrigger escreve ao prender */
   max-height: none !important;
   overflow: hidden;
-  background: #3d292b; /* o pé do primeiro quadro */
+  background: #14070a; /* o fundo da ficha da Ahri, que vem em seguida */
 }
 
 .tela {
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+/* a vinheta sai quando o quadro vira a ficha */
+.tela::before {
+  opacity: var(--vinheta, 1);
+}
+/* a ficha da Ahri por cima do último quadro */
+.camada {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+  pointer-events: none;
+}
+.camada > * {
+  position: absolute;
+  inset: 0 0 auto;
 }
 .zoom {
   position: absolute;

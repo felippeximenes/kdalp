@@ -6,6 +6,8 @@ export interface Personagem {
   cores: { bg: string; a1: string; a2: string; fg: string };
   /** object-position vertical do retrato (o topo da cabeça encosta no quadro em algumas) */
   foco?: string;
+  /** outro retrato, só na ficha: src/assets/images/<nome>-<largura> */
+  retratoFicha?: string;
 }
 
 export const CLIPE_ID = 'Mmw-PpWhKFg';
@@ -23,6 +25,7 @@ export const personagens: Personagem[] = [
     nome: 'Ahri',
     cores: { bg: '#14070A', a1: '#B3122E', a2: '#FFC94A', fg: '#E8DCC8' },
     foco: '0%', // orelhas encostam no topo do quadro
+    retratoFicha: 'retrato-ahri-troca', // o último quadro da Troca, que vira a ficha
   },
   {
     id: 'akali',

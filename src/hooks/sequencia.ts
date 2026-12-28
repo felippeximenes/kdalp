@@ -5,7 +5,7 @@ import { usePerto } from './perto';
 
 /** No celular as cenas de vídeo com rolagem são sequências de imagens num canvas: o seek do Safari do iPhone é
  *  lento demais para acompanhar o dedo. Os quadros saem dos vídeos -mobile, todos a 24 fps:
- *  ffmpeg -i hero-mobile.mp4 -fps_mode passthrough -c:v libwebp -quality 70 -compression_level 6 hero-seq/%04d.webp
+ *  ffmpeg -i hero-mobile.mp4 -fps_mode passthrough -vf scale=in_color_matrix=bt709:out_color_matrix=bt601 -c:v libwebp -quality 70 -compression_level 6 hero-seq/%04d.webp
  *  O corte é vertical: tablet deitado fica com o vídeo */
 export const SEQUENCIA =
   matchMedia('(max-width: 899px)').matches || /iPhone|iPod/.test(navigator.userAgent);
@@ -30,7 +30,7 @@ export function criarSequencia(pasta: string, total: number) {
   let longe = false;
 
   const baixarUm = (i: number) =>
-    (pedidos[i] ??= fetch(`${pasta}/${String(i + 1).padStart(4, '0')}.webp?v=3`)
+    (pedidos[i] ??= fetch(`${pasta}/${String(i + 1).padStart(4, '0')}.webp?v=4`)
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         arquivos[i] = await res.blob();
