@@ -42,20 +42,50 @@ export function App() {
   useGSAP(
     () => {
       if (reduzido) return;
-      gsap.utils.toArray<HTMLElement>('.cabecalho, [data-revelar]').forEach((el) =>
+      const revelar = (el: HTMLElement, como: gsap.TweenVars) =>
         gsap.fromTo(
           el,
           { clipPath: 'inset(100% -10% -20% -10%)', y: 40 },
           {
             clipPath: 'inset(-20% -10% -20% -10%)',
             y: 0,
-            duration: 1.1,
             ease: 'power3.out',
             clearProps: 'clipPath,transform',
-            scrollTrigger: { trigger: el, start: 'top 85%' },
+            ...como,
           },
-        ),
+        );
+      const alvos = gsap.utils.toArray<HTMLElement>('.cabecalho, [data-revelar]');
+      if (!CELULAR) {
+        alvos.forEach((el) =>
+          revelar(el, { duration: 1.1, scrollTrigger: { trigger: el, start: 'top 85%' } }),
+        );
+        return;
+      }
+      // No celular, começa assim que entra por baixo e é curta. Se a rolagem já passou, vai direto ao fim.
+      // IntersectionObserver, e não ScrollTrigger: olha onde o título está agora, e não uma posição medida
+      // antes, que muda quando a altura de alguma seção muda
+      const entradas = new Map<Element, gsap.core.Tween>(
+        alvos.map((el) => [el, revelar(el, { duration: 0.4, paused: true })]),
       );
+      const observar = (margem: string, chegou: (tween: gsap.core.Tween) => void) => {
+        const io = new IntersectionObserver(
+          (es) =>
+            es.forEach(({ target, isIntersecting, boundingClientRect }) => {
+              if (!isIntersecting && boundingClientRect.top > 0) return; // ainda embaixo
+              io.unobserve(target);
+              const tween = entradas.get(target);
+              if (tween) chegou(tween);
+            }),
+          { rootMargin: `0px 0px ${margem} 0px` },
+        );
+        alvos.forEach((el) => io.observe(el));
+        return io;
+      };
+      const ios = [
+        observar('40px', (tween) => tween.play()), // os 40px que ele ainda vai subir
+        observar('-40%', (tween) => tween.progress(1)),
+      ];
+      return () => ios.forEach((io) => io.disconnect());
     },
     { dependencies: [reduzido], revertOnUpdate: true },
   );
