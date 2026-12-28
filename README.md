@@ -235,8 +235,6 @@ npm run dev      # http://localhost:5173
 | `npm run preview` | Serve o build localmente |
 | `npm run lint` · `npm run format` | ESLint e Prettier |
 
-> [!NOTE]
-
 <details>
 <summary><b>Estrutura de pastas</b></summary>
 
