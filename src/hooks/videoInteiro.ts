@@ -1,7 +1,9 @@
 import { useEffect, useState, type RefObject } from 'react';
+import { SAFARI } from './aparelho';
 
 /** Baixa o vídeo inteiro quando a seção chega a 2,5 telas de distância e devolve a URL do blob: com ele
- *  na memória, o seek da rolagem não espera a rede. Até lá, undefined; se o download falhar, a URL normal. */
+ *  na memória, o seek da rolagem não espera a rede. Até lá, undefined; se o download falhar, a URL normal.
+ *  No Safari, sempre a URL normal: lá o vídeo em blob não abre. */
 export function useVideoInteiro(secao: RefObject<HTMLElement>, url: string, ativo: boolean) {
   const [src, setSrc] = useState<string>();
 
@@ -25,7 +27,8 @@ export function useVideoInteiro(secao: RefObject<HTMLElement>, url: string, ativ
       ([e]) => {
         if (!e?.isIntersecting) return;
         io.disconnect();
-        void baixar();
+        if (SAFARI) setSrc(url);
+        else void baixar();
       },
       { rootMargin: '250% 0px' },
     );
