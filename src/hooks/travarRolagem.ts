@@ -5,7 +5,7 @@ const MAXIMO = 3000; // ms: solta mesmo que ninguém peça (aba em segundo plano
 
 /** Prende a página em `posicao` até chamar a função devolvida (pode ser chamada mais de uma vez).
  *  A barra de rolagem fica: escondê-la refaz o layout da página inteira. */
-export function travarRolagem(lenis: Lenis, posicao: () => number) {
+export function travarRolagem(lenis: Lenis | null, posicao: () => number) {
   const ctrl = new AbortController();
   const { signal } = ctrl;
 
@@ -17,11 +17,11 @@ export function travarRolagem(lenis: Lenis, posicao: () => number) {
     if (signal.aborted) return;
     ctrl.abort();
     clearTimeout(limite);
-    lenis.start(); // retoma da posição atual, sem o embalo de antes
+    lenis?.start(); // retoma da posição atual, sem o embalo de antes
   };
   const limite = setTimeout(soltar, MAXIMO);
 
-  lenis.stop();
+  lenis?.stop();
   fixar();
 
   addEventListener('scroll', fixar, { signal });

@@ -7,6 +7,7 @@ import { CELULAR } from '../../hooks/aparelho';
 import { ocioso } from '../../hooks/ocioso';
 import { usePerto, useSoltarVideo } from '../../hooks/perto';
 import { scrubVideo } from '../../hooks/scrubVideo';
+import { criarSequencia, SEQUENCIA, useSequencia } from '../../hooks/sequencia';
 import { useVideoInteiro } from '../../hooks/videoInteiro';
 import { WEBGL } from '../../hooks/webgl';
 import { Ficha } from '../Ficha';
@@ -22,11 +23,13 @@ const SRC = matchMedia('(max-width: 899px)').matches
   ? '/media/rasante/rasante-mobile.mp4?v=2'
   : '/media/rasante/rasante.mp4';
 const DURACAO = 2.9;
+const SEQ = criarSequencia('/media/rasante/seq', 72);
 
 export function Rasante({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const canvasVideo = useRef<HTMLCanvasElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const canvasKama = useRef<HTMLCanvasElement>(null);
   const kama = useRef<Kama | null>(null);
@@ -34,7 +37,8 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
   const perto = usePerto(secao, 2);
   const montar = chegou && (perto || !CELULAR);
   const [tocando, setTocando] = useState(false);
-  const inteiro = useVideoInteiro(secao, SRC, !reduzido);
+  const inteiro = useVideoInteiro(secao, SRC, !reduzido && !SEQUENCIA);
+  useSequencia(secao, SEQ, !reduzido && SEQUENCIA);
   useSoltarVideo(video, reduzido ? SRC : inteiro);
 
   // a cena fica por cima do fim da ficha da Ahri e do começo da ficha da Akali (margens negativas no
@@ -43,8 +47,11 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
     () => {
       const v = video.current;
       const el = secao.current;
-      if (reduzido || !v || !el || !canvas.current) return;
-      const { tempo, irPara, limpar } = scrubVideo(v);
+      const cv = canvasVideo.current;
+      if (reduzido || !(v || cv) || !el || !canvas.current) return;
+      const cena = cv ? SEQ.ligar(cv) : v && scrubVideo(v);
+      if (!cena) return;
+      const { tempo, irPara, limpar } = cena;
       // guardadas antes do pin, que embrulha a cena e a separa das vizinhas
       const fichas = [el.previousElementSibling, el.nextElementSibling];
       const mostrarFichas = (sim: boolean) =>
@@ -304,7 +311,16 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
       </p>
       <div className={`vinheta ${styles.camada} ${styles.video}`}>
         <Poster base={`/media/rasante/${reduzido ? 'fim' : 'poster'}`} />
-        {(!reduzido || tocando) && (
+        {SEQUENCIA && !reduzido && (
+          <canvas
+            ref={canvasVideo}
+            className={troca.midia}
+            width={540}
+            height={960}
+            aria-hidden="true"
+          />
+        )}
+        {(reduzido ? tocando : !SEQUENCIA) && (
           <video
             ref={video}
             className={troca.midia}

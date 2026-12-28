@@ -1,0 +1,171 @@
+import { useEffect, type RefObject } from 'react';
+import { gsap } from 'gsap';
+import { usePerto } from './perto';
+
+/** No celular as cenas de vídeo com rolagem são sequências de imagens num canvas: o seek do Safari do iPhone é
+ *  lento demais para acompanhar o dedo. Os quadros saem dos vídeos -mobile, todos a 24 fps:
+ *  ffmpeg -i hero-mobile.mp4 -fps_mode passthrough -c:v libwebp -quality 70 -compression_level 6 hero-seq/%04d.webp
+ *  O corte é vertical: tablet deitado fica com o vídeo */
+export const SEQUENCIA =
+  matchMedia('(max-width: 899px)').matches || /iPhone|iPod/.test(navigator.userAgent);
+
+const FPS = 24;
+const DESLIZE = 0.2; // quanto do caminho até a rolagem anda por quadro de 60 Hz
+const DOWNLOADS = 12; // ao mesmo tempo
+// Decodificado, um quadro ocupa de 2 a 3,5 MB: só ficam os vizinhos do que está na tela
+const ADIANTE = 6;
+const ATRAS = 3;
+const DECODIFICANDO = 3; // ao mesmo tempo
+
+/** `pasta`: 0001.webp a `total`.webp. Ao trocar os quadros, mude o ?v (cache de 30 dias, _headers) */
+export function criarSequencia(pasta: string, total: number) {
+  const ultimo = total - 1;
+  /** os arquivos já baixados, comprimidos */
+  const arquivos: (Blob | undefined)[] = [];
+  const pedidos: (Promise<void> | undefined)[] = [];
+  /** os decodificados */
+  const imagens = new Map<number, HTMLImageElement>();
+  let acordar: (() => void) | undefined; // o canvas montado
+  let longe = false;
+
+  const baixarUm = (i: number) =>
+    (pedidos[i] ??= fetch(`${pasta}/${String(i + 1).padStart(4, '0')}.webp?v=2`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        arquivos[i] = await res.blob();
+        if (!longe) acordar?.();
+      })
+      .catch(() => {
+        pedidos[i] = undefined; // sem ele, aparece o vizinho
+      }));
+
+  /** Do quadro `de` até antes do `ate`: primeiro um a cada 4, e depois os do meio */
+  const baixar = async (de = 0, ate = total, aoProgresso?: (p: number) => void) => {
+    longe = false;
+    const todos = Array.from({ length: ate - de }, (_, k) => de + k);
+    const fila = [0, 2, 1, 3].flatMap((resto) => todos.filter((i) => i % 4 === resto));
+    let n = 0;
+    const puxar = async () => {
+      for (let i = fila.shift(); i !== undefined; i = fila.shift()) {
+        await baixarUm(i);
+        aoProgresso?.(++n / todos.length);
+      }
+    };
+    await Promise.all(Array.from({ length: DOWNLOADS }, puxar));
+  };
+
+  /** longe da tela: ficam só os arquivos e o quadro já desenhado */
+  const soltar = () => {
+    longe = true;
+    imagens.clear();
+  };
+
+  /** o quadro já baixado mais perto de `i`, ou -1 */
+  const baixado = (i: number) => {
+    for (let d = 0; d < total; d++) {
+      if (arquivos[i - d]) return i - d;
+      if (arquivos[i + d]) return i + d;
+    }
+    return -1;
+  };
+
+  /** Desenha no canvas o quadro de `tempo.t` (segundos do vídeo), que o GSAP anima com a rolagem.
+   *  Mesmo contrato do scrubVideo */
+  const ligar = (canvas: HTMLCanvasElement, inicio = 0, aoDeslizar?: (t: number) => void) => {
+    const cx = canvas.getContext('2d');
+    const tempo = { t: inicio };
+    let atual = inicio;
+    let desenhado = -1;
+    let ultimoAlvo = 0;
+    let passada = 1; // quadros por tela, com o sentido: rolando rápido, decodifica salteado
+    let limpo = false;
+    const emCurso = new Set<number>();
+
+    const decodificar = (i: number) => {
+      const arquivo = arquivos[i];
+      if (!arquivo || imagens.has(i) || emCurso.has(i) || emCurso.size >= DECODIFICANDO) return;
+      emCurso.add(i);
+      // decode(), e não createImageBitmap(): no Safari, só ele decodifica sem travar a página
+      const img = new Image();
+      const url = URL.createObjectURL(arquivo);
+      img.src = url;
+      img
+        .decode()
+        .then(() => {
+          if (!limpo && !longe) imagens.set(i, img);
+        })
+        .catch(() => {
+          arquivos[i] = undefined; // corrompido: aparece o vizinho
+        })
+        .finally(() => {
+          URL.revokeObjectURL(url);
+          emCurso.delete(i);
+          if (!longe) irPara();
+        });
+    };
+
+    const passo = () => {
+      atual += (tempo.t - atual) * (1 - (1 - DESLIZE) ** gsap.ticker.deltaRatio(60));
+      if (Math.abs(tempo.t - atual) < 0.5 / FPS) atual = tempo.t;
+      aoDeslizar?.(atual);
+      const alvo = Math.min(Math.max(Math.round(atual * FPS), 0), ultimo);
+      if (alvo !== ultimoAlvo) passada = alvo - ultimoAlvo;
+      ultimoAlvo = alvo;
+
+      const certo = baixado(alvo);
+      if (certo < 0) return gsap.ticker.remove(passo); // nada baixou ainda: o próximo que chegar religa
+      decodificar(certo);
+      for (let k = 1; k <= ADIANTE; k++) decodificar(alvo + k * passada);
+
+      // o mais perto entre os prontos, se for melhor que o que está na tela
+      let melhor = desenhado;
+      for (const i of imagens.keys())
+        if (melhor < 0 || Math.abs(i - alvo) < Math.abs(melhor - alvo)) melhor = i;
+      const img = imagens.get(melhor);
+      if (img && melhor !== desenhado) {
+        cx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        desenhado = melhor;
+      }
+      for (const i of imagens.keys()) {
+        const d = (i - alvo) * Math.sign(passada);
+        if (d < -ATRAS || d > ADIANTE * Math.abs(passada)) imagens.delete(i);
+      }
+      const falta = Math.abs(desenhado - alvo) > Math.abs(certo - alvo);
+      if (atual === tempo.t && desenhado >= 0 && !falta) gsap.ticker.remove(passo);
+    };
+    const irPara = () => {
+      if (limpo) return;
+      longe = false;
+      gsap.ticker.add(passo); // já ligado, não duplica
+    };
+
+    acordar = irPara;
+    irPara();
+    return {
+      tempo,
+      irPara,
+      limpar: () => {
+        limpo = true;
+        if (acordar === irPara) acordar = undefined;
+        gsap.ticker.remove(passo);
+        imagens.clear();
+      },
+    };
+  };
+
+  return { total, baixar, soltar, ligar };
+}
+
+/** Baixa a sequência quando a seção chega perto; longe dela, solta os quadros decodificados */
+export function useSequencia(
+  secao: RefObject<HTMLElement>,
+  sequencia: ReturnType<typeof criarSequencia>,
+  ativo: boolean,
+) {
+  const perto = usePerto(secao, 2);
+  useEffect(() => {
+    if (!ativo) return;
+    if (perto) void sequencia.baixar();
+    else sequencia.soltar();
+  }, [sequencia, ativo, perto]);
+}

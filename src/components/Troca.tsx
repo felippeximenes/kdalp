@@ -5,6 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { ensaiar } from '../hooks/ensaiar';
 import { useSoltarVideo } from '../hooks/perto';
 import { scrubVideo } from '../hooks/scrubVideo';
+import { criarSequencia, SEQUENCIA, useSequencia } from '../hooks/sequencia';
 import { useVideoInteiro } from '../hooks/videoInteiro';
 import styles from './Troca.module.css';
 
@@ -12,6 +13,7 @@ import styles from './Troca.module.css';
 const MOBILE = matchMedia('(max-width: 899px)').matches;
 const SRC = MOBILE ? '/media/troca/troca-mobile.mp4?v=2' : '/media/troca/troca.mp4';
 const DURACAO = 4.2;
+const SEQ = criarSequencia('/media/troca/seq', 101);
 // o zoom segue os rostos: da Evelynn de perfil até a Ahri revelada.
 // No celular o próprio corte do vídeo já os acompanha, então o foco fica parado
 const FOCO = MOBILE
@@ -45,10 +47,12 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const canvasVideo = useRef<HTMLCanvasElement>(null);
   const [tocando, setTocando] = useState(false);
 
   // até o vídeo chegar inteiro, o poster
-  const inteiro = useVideoInteiro(secao, SRC, !reduzido);
+  const inteiro = useVideoInteiro(secao, SRC, !reduzido && !SEQUENCIA);
+  useSequencia(secao, SEQ, !reduzido && SEQUENCIA);
   useSoltarVideo(video, reduzido ? SRC : inteiro);
 
   // 250vh em tela cheia: o zoom aproxima o tempo todo (0–100%) e o vídeo anda com a rolagem (0–85%);
@@ -56,8 +60,11 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
   useGSAP(
     () => {
       const v = video.current;
-      if (reduzido || !v) return;
-      const { tempo, irPara, limpar } = scrubVideo(v);
+      const cv = canvasVideo.current;
+      if (reduzido) return;
+      const cena = cv ? SEQ.ligar(cv) : v && scrubVideo(v);
+      if (!cena) return;
+      const { tempo, irPara, limpar } = cena;
       gsap
         .timeline({
           defaults: { ease: 'none' },
@@ -120,7 +127,16 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
       <div className={`vinheta ${styles.tela}`}>
         <div className={styles.zoom}>
           <Poster base={`/media/troca/${reduzido ? 'fim' : 'poster'}`} />
-          {(!reduzido || tocando) && (
+          {SEQUENCIA && !reduzido && (
+            <canvas
+              ref={canvasVideo}
+              className={styles.midia}
+              width={540}
+              height={960}
+              aria-hidden="true"
+            />
+          )}
+          {(reduzido ? tocando : !SEQUENCIA) && (
             <video
               ref={video}
               className={styles.midia}

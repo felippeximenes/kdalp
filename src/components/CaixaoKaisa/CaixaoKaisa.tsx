@@ -8,6 +8,7 @@ import { ensaiar } from '../../hooks/ensaiar';
 import { ocioso } from '../../hooks/ocioso';
 import { usePerto, useSoltarVideo } from '../../hooks/perto';
 import { scrubVideo } from '../../hooks/scrubVideo';
+import { criarSequencia, SEQUENCIA, useSequencia } from '../../hooks/sequencia';
 import { useVideoInteiro } from '../../hooks/videoInteiro';
 import { WEBGL } from '../../hooks/webgl';
 import type { Cena, Pose } from './cena';
@@ -19,6 +20,7 @@ const SRC = matchMedia('(max-width: 899px)').matches
   ? '/media/kaisa/kaisa-mobile.mp4?v=2'
   : '/media/kaisa/kaisa.mp4';
 const DURACAO = 3.58;
+const SEQ = criarSequencia('/media/kaisa/seq', 86);
 // loop de 6s do palco vazio, atrás do caixão
 const PALCO = matchMedia('(max-width: 899px)').matches
   ? '/media/caixao/palco-mobile.mp4'
@@ -60,6 +62,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
   const tela = useRef<HTMLDivElement>(null);
   const quadro = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const canvasVideo = useRef<HTMLCanvasElement>(null);
   const videoPalco = useRef<HTMLVideoElement>(null);
   const cena = useRef<Cena | null>(null);
   const pose = useRef<Pose & { video: number; tempo: number }>({
@@ -78,7 +81,8 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
   // o loop do palco só toca com a seção a ~1,5 tela de distância
   const palco = usePerto(secao, 1.5) ? PALCO : undefined;
   const [tocando, setTocando] = useState(false);
-  const inteiro = useVideoInteiro(secao, SRC, !estatico);
+  const inteiro = useVideoInteiro(secao, SRC, !estatico && !SEQUENCIA);
+  useSequencia(secao, SEQ, !estatico && SEQUENCIA);
   useSoltarVideo(video, estatico ? SRC : inteiro);
   useSoltarVideo(videoPalco, palco);
 
@@ -161,13 +165,17 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
   useGSAP(
     () => {
       const v = video.current;
-      if (estatico || !v) return;
+      const cv = canvasVideo.current;
+      if (estatico || !(v || cv)) return;
       const p = pose.current;
       // a posição da Kai'Sa na tela segue o quadro do vídeo, que no celular desliza até o da rolagem
-      const { tempo, irPara, limpar } = scrubVideo(v, 0, (t) => {
+      const aoDeslizar = (t: number) => {
         p.tempo = t;
         atualizar();
-      });
+      };
+      const quadros = cv ? SEQ.ligar(cv, 0, aoDeslizar) : v && scrubVideo(v, 0, aoDeslizar);
+      if (!quadros) return;
+      const { tempo, irPara, limpar } = quadros;
       // a névoa deriva com a rolagem parada: com a seção presa, desenha os quadros que a rolagem não desenhou
       const nevoa = () => {
         if (desenhado.current !== gsap.ticker.frame) cena.current?.render(p);
@@ -176,7 +184,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         .timeline({
           defaults: { ease: 'none' },
           onUpdate: () => {
-            if (!CELULAR) p.tempo = tempo.t;
+            if (!CELULAR && !SEQUENCIA) p.tempo = tempo.t;
             irPara();
             atualizar();
           },
@@ -300,7 +308,16 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
       >
         <div ref={quadro} className={styles.quadro}>
           <Poster base={`/media/kaisa/${estatico ? 'fim' : 'poster'}`} proporcao={2.35} />
-          {(!estatico || tocando) && (
+          {SEQUENCIA && !estatico && (
+            <canvas
+              ref={canvasVideo}
+              className={styles.midia}
+              width={1440}
+              height={612}
+              aria-hidden="true"
+            />
+          )}
+          {(estatico ? tocando : !SEQUENCIA) && (
             <video
               ref={video}
               className={styles.midia}

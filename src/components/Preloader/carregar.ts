@@ -1,7 +1,9 @@
 import { SAFARI } from '../../hooks/aparelho';
-import { baixarQuadros, SEQUENCIA } from '../Hero.quadros';
+import { criarSequencia, SEQUENCIA } from '../../hooks/sequencia';
 
 export const HERO_SRC = '/media/hero.mp4';
+/** no celular, no lugar do vídeo */
+export const HERO_SEQ = criarSequencia('/media/hero-seq', 479);
 
 // peso de cada parte no progresso total
 const PESO_VIDEO = 0.8;
@@ -11,7 +13,8 @@ const PESO_IMAGENS = 0.1;
 /** Baixa o vídeo do hero lendo o stream e devolve um objectURL dele; soma fontes e imagens acima da dobra.
  *  `aoProgresso` recebe 0–1. Em falha do fetch, devolve a URL normal e o navegador baixa sozinho.
  *  No Safari também: lá o vídeo em blob não abre.
- *  No celular o Hero não tem vídeo: espera os primeiros quadros da sequência. */
+ *  No celular o Hero não tem vídeo: espera a primeira metade da sequência (com movimento
+ *  reduzido, só o último quadro). */
 export async function carregar(
   aoProgresso: (p: number) => void,
   signal: AbortSignal,
@@ -25,10 +28,14 @@ export async function carregar(
 
   const baixarVideo = async () => {
     if (SEQUENCIA) {
-      await baixarQuadros(reduzido, (p) => {
+      const progresso = (p: number) => {
         video = p;
         avisar();
-      });
+      };
+      const { total, baixar } = HERO_SEQ;
+      const metade = Math.ceil(total / 2);
+      await (reduzido ? baixar(total - 1, total, progresso) : baixar(0, metade, progresso));
+      if (!reduzido) void baixar(metade);
       return HERO_SRC;
     }
     if (SAFARI) {

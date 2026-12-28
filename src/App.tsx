@@ -19,7 +19,7 @@ import { Rodape } from './components/Rodape';
 import { Mostruario } from './components/Mostruario/Mostruario';
 import { Trilho } from './components/Trilho/Trilho';
 import { Preloader } from './components/Preloader/Preloader';
-import { SAFARI } from './hooks/aparelho';
+import { CELULAR, SAFARI } from './hooks/aparelho';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useLanguage } from './i18n/LanguageContext';
@@ -29,7 +29,8 @@ export function App() {
   const { idioma } = useLanguage();
   const [heroSrc, setHeroSrc] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
-  const lenis = useLenis(!reduzido && !carregando);
+  // no celular, a rolagem é a do sistema
+  const lenis = useLenis(!reduzido && !carregando && !CELULAR);
 
   // loader saiu: a rolagem destrava, recalcula os gatilhos medidos com a página travada
   useEffect(() => {
@@ -79,7 +80,7 @@ export function App() {
       <Header />
       <Trilho reduzido={reduzido} ligar={heroSrc !== null} lenis={lenis} />
       <main>
-        <Hero reduzido={reduzido} src={heroSrc} lenis={lenis} />
+        <Hero reduzido={reduzido} src={heroSrc} lenis={lenis} carregando={carregando} />
         <Retorno reduzido={reduzido} />
         <Mapa reduzido={reduzido} ligar={heroSrc !== null} />
         <AsQuatro reduzido={reduzido} />

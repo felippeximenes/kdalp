@@ -165,7 +165,7 @@ export function Trilho({ reduzido, ligar, lenis }: Props) {
     if (!secao || e.ctrlKey || e.metaKey || e.shiftKey) return; // nova aba é com o navegador
     e.preventDefault(); // o endereço fica como está
     if (lenis.current) lenis.current.scrollTo(secao, { duration: 1.6, easing: suave });
-    else secao.scrollIntoView();
+    else secao.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth' });
     // como numa âncora comum, o Tab seguinte continua de dentro da seção
     secao.tabIndex = -1;
     secao.focus({ preventScroll: true });

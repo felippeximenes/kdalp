@@ -7,10 +7,10 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { CELULAR } from '../hooks/aparelho';
 import { usePerto, useSoltarVideo } from '../hooks/perto';
 import { scrubVideo } from '../hooks/scrubVideo';
+import { SEQUENCIA } from '../hooks/sequencia';
 import { travarRolagem } from '../hooks/travarRolagem';
 import { useVideoInteiro } from '../hooks/videoInteiro';
-import { baixarQuadros, criarSequencia, SEQUENCIA } from './Hero.quadros';
-import { HERO_SRC } from './Preloader/carregar';
+import { HERO_SEQ, HERO_SRC } from './Preloader/carregar';
 import { TituloFumaca } from './TituloFumaca/TituloFumaca';
 import styles from './Hero.module.css';
 
@@ -25,22 +25,19 @@ const TITULO = 0.88; // ponto da rolagem do Hero em que o título se condensa
 interface Props {
   reduzido: boolean;
   src: string | null;
+  /** null no celular (rolagem nativa) e enquanto a página carrega */
   lenis: RefObject<Lenis>;
+  carregando: boolean;
 }
 
 /** `src` vem do Preloader (o vídeo já baixado); até lá o vídeo fica vazio para não baixar duas vezes */
-export function Hero({ reduzido, src, lenis }: Props) {
+export function Hero({ reduzido, src, lenis, carregando }: Props) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const sequencia = useRef<ReturnType<typeof criarSequencia>>();
   const [chegou, setChegou] = useState(false);
   const ativo = reduzido || chegou;
-  const loaderSaiu = useRef(false);
-  useEffect(() => {
-    loaderSaiu.current = src !== null;
-  }, [src]);
 
   // no celular, longe do Hero os quadros decodificados são soltos; no tablet, o vídeo do Preloader, que na
   // volta baixa de novo
@@ -48,7 +45,7 @@ export function Hero({ reduzido, src, lenis }: Props) {
   const [solto, setSolto] = useState(false);
   useEffect(() => {
     if (!CELULAR || !src || perto) return;
-    if (SEQUENCIA) return sequencia.current?.soltar();
+    if (SEQUENCIA) return HERO_SEQ.soltar();
     setSolto(true);
     URL.revokeObjectURL(src);
   }, [src, perto]);
@@ -59,6 +56,10 @@ export function Hero({ reduzido, src, lenis }: Props) {
   // na primeira vez, a página espera o título se condensar
   const jaTravou = useRef(false);
   const soltar = useRef<() => void>();
+  const pronto = useRef(false);
+  useEffect(() => {
+    pronto.current = !carregando;
+  }, [carregando]);
   // trocar de idioma no meio mostra o título pronto, sem animar: não há o que esperar
   useEffect(() => () => soltar.current?.(), [t, reduzido]);
 
@@ -66,12 +67,11 @@ export function Hero({ reduzido, src, lenis }: Props) {
     () => {
       // movimento reduzido: quadro fixo, o último de fogo
       const inicio = reduzido ? FIM : 0;
-      if (canvas.current) {
-        sequencia.current = criarSequencia(canvas.current, inicio);
-        // o Preloader já baixou; aqui é para quem desliga o movimento reduzido com a página aberta
-        if (loaderSaiu.current) void baixarQuadros(reduzido);
-      }
-      const cena = sequencia.current ?? (video.current && scrubVideo(video.current, inicio));
+      // o Preloader já baixou; aqui é para quem desliga o movimento reduzido com a página aberta
+      if (SEQUENCIA && pronto.current && !reduzido) void HERO_SEQ.baixar();
+      const cena = canvas.current
+        ? HERO_SEQ.ligar(canvas.current, inicio)
+        : video.current && scrubVideo(video.current, inicio);
       if (!cena) return;
       const { tempo, irPara, limpar } = cena;
       if (reduzido) return limpar;
@@ -95,8 +95,8 @@ export function Hero({ reduzido, src, lenis }: Props) {
               setChegou((a) => p >= TITULO || (a && p >= TITULO - 0.04));
               if (p < TITULO || jaTravou.current) return;
               jaTravou.current = true;
-              // sem Lenis, a página ainda está carregando: foi recarregada já abaixo do título
-              if (!lenis.current) return;
+              // a página ainda está carregando: foi recarregada já abaixo do título
+              if (!pronto.current) return;
               soltar.current = travarRolagem(lenis.current, () => ponto(st));
             },
           },
@@ -112,7 +112,7 @@ export function Hero({ reduzido, src, lenis }: Props) {
       // a rolagem do End é do navegador e passaria direto pela trava, sem dar para interromper
       const irAoTitulo = (e: KeyboardEvent) => {
         const st = tl.scrollTrigger;
-        if (e.key !== 'End' || jaTravou.current || !lenis.current || !st) return;
+        if (e.key !== 'End' || jaTravou.current || !pronto.current || !st) return;
         e.preventDefault();
         scrollTo({ top: ponto(st), behavior: 'smooth' });
       };
