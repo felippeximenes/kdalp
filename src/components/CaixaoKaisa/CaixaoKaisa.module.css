@@ -102,20 +102,20 @@
   top: 0;
   pointer-events: none;
 }
-/* pequeno e ampliado pelo scale: do tamanho da tela, a camada pesaria no celular */
+/* só em volta das lentes: com o scale, chega a 60vmin de raio (60% da largura, no celular) */
 .brilho {
   position: absolute;
-  left: -25vmax;
-  top: -25vmax;
-  width: 50vmax;
-  height: 50vmax;
+  left: -30vmin;
+  top: -30vmin;
+  width: 60vmin;
+  height: 60vmin;
   visibility: hidden;
   will-change: transform, opacity;
   background: radial-gradient(
     closest-side,
-    #fff1f3,
-    rgb(255 205 222 / 0.96) 30%,
-    rgb(255 150 190 / 0.6) 60%,
+    rgb(255 190 214),
+    rgb(255 140 185 / 0.6) 35%,
+    rgb(255 110 165 / 0.2) 68%,
     transparent
   );
 }

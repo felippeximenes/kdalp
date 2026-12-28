@@ -213,7 +213,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
   // acende (50–64%); com a porta aberta a Kai'Sa aparece nela e o vídeo toma a tela, com o palco por baixo (64–86%);
   // no fim (85–100%) o preto cobre a cena sob o vídeo.
   // Depois, até 650vh, o vídeo segue até o close (114%) e, nos últimos 20% da rolagem, vira a ficha: os óculos do
-  // close vão até os do retrato, um brilho sai das lentes, e por baixo dele um troca pelo outro. A ficha de
+  // close vão até os do retrato, que já vem aparecendo por cima, com um brilho só em volta das lentes. A ficha de
   // verdade espera escondida, uma tela para cima, e ao soltar está exatamente embaixo da cópia
   useGSAP(
     () => {
@@ -284,17 +284,17 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         .to(camada.current, { opacity: 0.4, duration: 0.15 }, 0.7)
         // o palco escurece atrás dos últimos restos de transparência
         .fromTo(`.${styles.preto}`, { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.85)
-        .fromTo(p, { fusao: 0 }, { fusao: 1, duration: 0.1, ease: 'power1.inOut' }, 1.14)
-        .fromTo(p, { folga: 1.2 }, { folga: 1, duration: 0.15, ease: 'sine.inOut' }, 1.24)
+        .fromTo(p, { fusao: 0 }, { fusao: 1, duration: 0.13, ease: 'power1.inOut' }, 1.14)
+        .fromTo(p, { folga: 1.2 }, { folga: 1, duration: 0.12, ease: 'sine.inOut' }, 1.27)
         .fromTo(
           `.${styles.brilho}`,
-          { scale: 0.05 },
-          { scale: 7, duration: 0.15, ease: 'power2.in' },
+          { scale: 0.3 },
+          { scale: 2, duration: 0.14, ease: 'power1.out' },
           1.14,
         )
-        .fromTo(`.${styles.brilho}`, { autoAlpha: 0 }, { autoAlpha: 0.94, duration: 0.1 }, 1.14)
-        .fromTo(copia.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, 1.24)
-        .to(`.${styles.brilho}`, { autoAlpha: 0, duration: 0.1, ease: 'power1.inOut' }, 1.29)
+        .fromTo(`.${styles.brilho}`, { autoAlpha: 0 }, { autoAlpha: 0.55, duration: 0.08 }, 1.14)
+        .fromTo(copia.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.13 }, 1.17)
+        .to(`.${styles.brilho}`, { autoAlpha: 0, duration: 0.12, ease: 'power1.inOut' }, 1.26)
         .fromTo(
           `.${ficha.info}`,
           { autoAlpha: 0 },
