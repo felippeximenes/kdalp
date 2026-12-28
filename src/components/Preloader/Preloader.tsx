@@ -41,6 +41,9 @@ export function Preloader({ reduzido, aoCarregar, aoSair }: Props) {
   const simbolos = useRef<(HTMLSpanElement | null)[]>([]);
   const acesos = Math.min(4, Math.floor(pct / 25));
   const acesosAntes = useRef(0);
+  // fora do efeito: se ele rodar de novo, a porcentagem continua de onde estava
+  const inicio = useRef(performance.now());
+  const mostrado = useRef(0);
   const callbacks = useRef({ aoCarregar, aoSair });
   callbacks.current = { aoCarregar, aoSair };
 
@@ -78,10 +81,8 @@ export function Preloader({ reduzido, aoCarregar, aoSair }: Props) {
   // progresso real + mínimo/máximo + saída
   useEffect(() => {
     const ctrl = new AbortController();
-    const inicio = performance.now();
     let real = 0;
     let src: string | null = null;
-    let mostrado = -1;
     let raf = 0;
     const ctx = gsap.context(() => {}, raiz);
 
@@ -116,9 +117,9 @@ export function Preloader({ reduzido, aoCarregar, aoSair }: Props) {
     const tick = () => {
       // o número nunca corre na frente do tempo mínimo, para os naipes acenderem em sequência
       const fim = src !== null;
-      const p = Math.min(fim ? 1 : real, (performance.now() - inicio) / MINIMO);
+      const p = Math.min(fim ? 1 : real, (performance.now() - inicio.current) / MINIMO);
       const n = Math.floor(p * 100);
-      if (n !== mostrado) setPct((mostrado = n));
+      if (n > mostrado.current) setPct((mostrado.current = n)); // só sobe
       if (src !== null && p >= 1) return sair(src);
       raf = requestAnimationFrame(tick);
     };

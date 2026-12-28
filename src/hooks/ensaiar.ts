@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react';
+import { SAFARI } from './aparelho';
 
 /** um quadro desenhado e folga para a GPU: enquanto compila, ela descarta os quadros seguintes */
 const quadro = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 50)));
@@ -30,7 +31,9 @@ const coberta = () => !!document.getElementById(MOSTRUARIO);
  *  na cena, e o que compila é o mesmo.
  *  `posar` liga os efeitos na cópia, uma vez por passo (0 a `passos` - 1).
  *  `opaco`: a cópia fica sem a transparência, por baixo da tela de carregamento, enquanto ela cobre a página.
- *  Os cantos arredondados em volta de vídeo só compilam assim. */
+ *  Os cantos arredondados em volta de vídeo só compilam assim.
+ *  No Safari não roda: ele não tem essa trava, e no iPhone as cópias da página inteira estouram a memória
+ *  durante o carregamento. */
 export async function ensaiar(
   secao: HTMLElement,
   passos: number,
@@ -38,6 +41,7 @@ export async function ensaiar(
   sinal: AbortSignal,
   opaco = false,
 ) {
+  if (SAFARI) return;
   const palco = document.createElement('div');
   palco.setAttribute('aria-hidden', 'true');
   palco.style.cssText = 'position:fixed;inset:0;opacity:0;overflow:hidden;pointer-events:none';

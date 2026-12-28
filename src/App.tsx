@@ -19,6 +19,7 @@ import { Rodape } from './components/Rodape';
 import { Mostruario } from './components/Mostruario/Mostruario';
 import { Trilho } from './components/Trilho/Trilho';
 import { Preloader } from './components/Preloader/Preloader';
+import { SAFARI } from './hooks/aparelho';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useLanguage } from './i18n/LanguageContext';
@@ -66,7 +67,7 @@ export function App() {
   return (
     <>
       {/* sai pouco antes de a tela de carregamento começar a sair */}
-      {!heroSrc && !reduzido && <Mostruario />}
+      {!heroSrc && !reduzido && !SAFARI && <Mostruario />}
       {carregando && (
         <Preloader
           reduzido={reduzido}
