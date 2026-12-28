@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { criarAmbiente } from '../../hooks/ambiente';
+import { densidade } from '../../hooks/aparelho';
 import { ocioso } from '../../hooks/ocioso';
 
 /** o que a rolagem controla; graus e unidades da cena */
@@ -150,7 +151,7 @@ export async function criarCena(canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.AgXToneMapping;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setPixelRatio(densidade(1.75));
   // em produção não lê o log de cada shader da GPU (leitura síncrona que trava a página)
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
 

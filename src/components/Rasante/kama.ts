@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { criarAmbiente } from '../../hooks/ambiente';
+import { densidade } from '../../hooks/aparelho';
 import { ocioso } from '../../hooks/ocioso';
 import { lerCorte, naDiagonal, type Corte } from './corte';
 
@@ -82,7 +83,7 @@ function medirLamina(modelo: THREE.Object3D) {
 /** A kama da Akali furando a página. Monta em pedaços, cada um numa folga do navegador. */
 export async function criarKama(canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(densidade(2));
   renderer.toneMapping = THREE.AgXToneMapping;
   // em produção não lê o log de cada shader da GPU (leitura síncrona que trava a página)
   renderer.debug.checkShaderErrors = import.meta.env.DEV;

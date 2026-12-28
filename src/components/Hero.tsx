@@ -4,8 +4,12 @@ import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../i18n/LanguageContext';
+import { CELULAR } from '../hooks/aparelho';
+import { usePerto, useSoltarVideo } from '../hooks/perto';
 import { scrubVideo } from '../hooks/scrubVideo';
 import { travarRolagem } from '../hooks/travarRolagem';
+import { useVideoInteiro } from '../hooks/videoInteiro';
+import { HERO_SRC } from './Preloader/carregar';
 import { TituloFumaca } from './TituloFumaca/TituloFumaca';
 import styles from './Hero.module.css';
 
@@ -30,6 +34,18 @@ export function Hero({ reduzido, src, lenis }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const [chegou, setChegou] = useState(false);
   const ativo = reduzido || chegou;
+
+  // no celular, longe do Hero o vídeo do Preloader é solto; na volta, baixa de novo
+  const perto = usePerto(secao, 2);
+  const [solto, setSolto] = useState(false);
+  useEffect(() => {
+    if (!CELULAR || !src || perto) return;
+    setSolto(true);
+    URL.revokeObjectURL(src);
+  }, [src, perto]);
+  const deNovo = useVideoInteiro(secao, HERO_SRC, solto);
+  const fonte = solto ? deNovo : src;
+  useSoltarVideo(video, fonte);
 
   // na primeira vez, a página espera o título se condensar
   const jaTravou = useRef(false);
@@ -100,7 +116,7 @@ export function Hero({ reduzido, src, lenis }: Props) {
       <video
         ref={video}
         className={styles.video}
-        src={src ?? undefined}
+        src={fonte ?? undefined}
         muted
         playsInline
         preload="auto"

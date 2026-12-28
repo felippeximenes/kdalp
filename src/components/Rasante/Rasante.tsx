@@ -3,7 +3,9 @@ import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { DESFOQUES, ensaiar } from '../../hooks/ensaiar';
+import { CELULAR } from '../../hooks/aparelho';
 import { ocioso } from '../../hooks/ocioso';
+import { usePerto, useSoltarVideo } from '../../hooks/perto';
 import { scrubVideo } from '../../hooks/scrubVideo';
 import { useVideoInteiro } from '../../hooks/videoInteiro';
 import { WEBGL } from '../../hooks/webgl';
@@ -28,9 +30,12 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const canvasKama = useRef<HTMLCanvasElement>(null);
   const kama = useRef<Kama | null>(null);
-  const [perto, setPerto] = useState(false);
+  const [chegou, setChegou] = useState(false);
+  const perto = usePerto(secao, 2);
+  const montar = chegou && (perto || !CELULAR);
   const [tocando, setTocando] = useState(false);
   const inteiro = useVideoInteiro(secao, SRC, !reduzido);
+  useSoltarVideo(video, reduzido ? SRC : inteiro);
 
   // a cena fica por cima do fim da ficha da Ahri e do começo da ficha da Akali (margens negativas no
   // CSS) e só aparece enquanto presa: nas duas pontas a cópia coincide com a ficha real embaixo dela
@@ -198,13 +203,14 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
     { scope: secao, dependencies: [reduzido], revertOnUpdate: true },
   );
 
-  // a kama é montada quando "As quatro" entra na tela, como o caixão: algumas cenas antes desta
+  // a kama é montada quando "As quatro" entra na tela, como o caixão: algumas cenas antes desta.
+  // No celular, só enquanto a cena está perto
   useEffect(() => {
     const quatro = secao.current?.closest('#as-quatro');
     if (reduzido || !WEBGL || !quatro) return;
     const io = new IntersectionObserver(([e]) => {
       if (!e?.isIntersecting) return;
-      setPerto(true);
+      setChegou(true);
       io.disconnect();
     });
     io.observe(quatro);
@@ -213,7 +219,7 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
 
   useEffect(() => {
     const cv = canvasKama.current;
-    if (reduzido || !perto || !cv) return;
+    if (reduzido || !montar || !cv) return;
     let vivo = true;
     ocioso()
       .then(() => import('./kama'))
@@ -228,7 +234,7 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
       kama.current?.dispose();
       kama.current = null;
     };
-  }, [reduzido, perto]);
+  }, [reduzido, montar]);
 
   // pré-aquece os efeitos da cena: página rasgada, flash, desfoque do chicote e a varredura
   useEffect(() => {
@@ -325,7 +331,11 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
             <Ficha id="ahri" copia />
           </div>
           <canvas ref={canvas} className={`${styles.camada} ${styles.canvas}`} />
-          <canvas ref={canvasKama} className={`${styles.camada} ${styles.canvas} ${styles.kama}`} />
+          <canvas
+            key={String(montar)} // o contexto descartado não volta no mesmo canvas
+            ref={canvasKama}
+            className={`${styles.camada} ${styles.canvas} ${styles.kama}`}
+          />
           <div className={`${styles.camada} ${styles.akali}`}>
             <Ficha id="akali" copia />
           </div>

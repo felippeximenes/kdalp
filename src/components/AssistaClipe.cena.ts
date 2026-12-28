@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { densidade } from '../hooks/aparelho';
 import { ocioso } from '../hooks/ocioso';
 import { RUIDO } from './Coracao.cena';
 
@@ -57,7 +58,7 @@ export const ACESO: Chamas = { tempo: 3, fase: 5.4, acende: 1.2, forca: 0 };
 /** O contorno de fogo do botão. Fundo preto opaco, misturado em `screen` pelo CSS, como o coração */
 export async function criarFogo(canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(densidade(1.5));
   renderer.setClearColor(0x000000, 1);
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
 

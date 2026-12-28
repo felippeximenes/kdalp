@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { densidade } from '../../hooks/aparelho';
 import { ocioso } from '../../hooks/ocioso';
 import { RUIDO } from '../Coracao.cena';
 
@@ -96,7 +97,7 @@ export async function criarBrasa(canvas: HTMLCanvasElement) {
   await ocioso();
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(densidade(2));
   renderer.setSize(LARGURA, ALTURA, false);
   renderer.setClearColor(0x000000, 1);
   renderer.debug.checkShaderErrors = import.meta.env.DEV;

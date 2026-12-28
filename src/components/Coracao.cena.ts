@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { densidade } from '../hooks/aparelho';
 import { ocioso } from '../hooks/ocioso';
 
 const VERT = /* glsl */ `
@@ -136,7 +137,7 @@ export const PRONTO: Quadro = {
 /** O coração do charme da Ahri. O fundo é preto opaco: quem o mistura com a página é o CSS, em `screen`. */
 export async function criarCoracao(canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(densidade(1.5));
   renderer.setClearColor(0x000000, 1);
   // em produção não lê o log de cada shader da GPU (leitura síncrona que trava a página)
   renderer.debug.checkShaderErrors = import.meta.env.DEV;

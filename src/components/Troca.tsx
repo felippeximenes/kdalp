@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ensaiar } from '../hooks/ensaiar';
+import { useSoltarVideo } from '../hooks/perto';
 import { scrubVideo } from '../hooks/scrubVideo';
 import { useVideoInteiro } from '../hooks/videoInteiro';
 import styles from './Troca.module.css';
@@ -48,6 +49,7 @@ export function Troca({ reduzido }: { reduzido: boolean }) {
 
   // até o vídeo chegar inteiro, o poster
   const inteiro = useVideoInteiro(secao, SRC, !reduzido);
+  useSoltarVideo(video, reduzido ? SRC : inteiro);
 
   // 250vh em tela cheia: o zoom aproxima o tempo todo (0–100%) e o vídeo anda com a rolagem (0–85%);
   // no fim, a Ahri revelada

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { aoRedimensionar } from '../hooks/aoRedimensionar';
 import { ensaiar } from '../hooks/ensaiar';
 import { ocioso } from '../hooks/ocioso';
+import { usePerto } from '../hooks/perto';
 import { WEBGL } from '../hooks/webgl';
 import type { CoracaoCena } from './Coracao.cena';
 import styles from './Coracao.module.css';
@@ -30,26 +31,13 @@ export function Coracao({ reduzido }: { reduzido: boolean }) {
   const estatico = reduzido || !WEBGL;
   const secao = useRef<HTMLElement>(null);
   const rotulo = useRef<HTMLParagraphElement>(null);
+  const camada = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const clarao = useRef<HTMLDivElement>(null);
   const frase = useRef<HTMLParagraphElement>(null);
   const cena = useRef<CoracaoCena | null>(null);
-  const [perto, setPerto] = useState(false);
-
   // o three.js e a cena vêm algumas telas antes, para a montagem não cair na chegada
-  useEffect(() => {
-    if (!WEBGL || !secao.current) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
-        setPerto(true);
-        io.disconnect();
-      },
-      { rootMargin: '300% 0px' },
-    );
-    io.observe(secao.current);
-    return () => io.disconnect();
-  }, []);
+  const perto = usePerto(secao, 3);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -75,7 +63,7 @@ export function Coracao({ reduzido }: { reduzido: boolean }) {
 
   useGSAP(
     () => {
-      const [r, cv, cl, f] = [rotulo.current, canvas.current, clarao.current, frase.current];
+      const [r, cv, cl, f] = [rotulo.current, camada.current, clarao.current, frase.current];
       if (estatico || !r || !cv || !cl || !f) return;
       const rolagem = { p: 0 };
       const mouse = { x: 0, y: 0 };
@@ -191,7 +179,13 @@ export function Coracao({ reduzido }: { reduzido: boolean }) {
       id="coracao"
     >
       <div className={styles.palco}>
-        {WEBGL && <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />}
+        {/* a rolagem anima a camada; o canvas é trocado a cada montagem, porque o contexto descartado não
+            volta no mesmo */}
+        {WEBGL && (
+          <div ref={camada} className={styles.canvas} aria-hidden="true">
+            <canvas key={String(perto)} ref={canvas} />
+          </div>
+        )}
         {!estatico && <div ref={clarao} className={styles.clarao} aria-hidden="true" />}
         <p ref={rotulo} className={`rotulo ${styles.rotulo}`}>
           {t.coracao.rotulo}

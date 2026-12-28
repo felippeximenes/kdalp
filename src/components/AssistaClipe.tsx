@@ -4,6 +4,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { CLIPE_ID } from '../data/personagens';
 import { aoRedimensionar } from '../hooks/aoRedimensionar';
 import { ocioso } from '../hooks/ocioso';
+import { usePerto } from '../hooks/perto';
 import { WEBGL } from '../hooks/webgl';
 import type { FogoCena } from './AssistaClipe.cena';
 import { VideoLoop } from './VideoLoop';
@@ -18,12 +19,15 @@ const ACENDER = 1.6; // segundos
 /** a pílula com o contorno de chamas; sem WebGL, fica só a pílula */
 function BotaoFogo({ reduzido, aoClicar }: { reduzido: boolean; aoClicar: () => void }) {
   const { t } = useLanguage();
+  const lugar = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const forte = useRef({ mouse: false, foco: false });
+  // o three.js e a cena vêm antes de o coração entrar na tela, para não pesar no empurrão dele
+  const perto = usePerto(lugar, 4.5);
 
   useEffect(() => {
     const cv = canvas.current;
-    if (!cv) return;
+    if (!perto || !cv) return;
     let vivo = true;
     let cena: FogoCena | undefined;
     let aceso = false;
@@ -49,40 +53,31 @@ function BotaoFogo({ reduzido, aoClicar }: { reduzido: boolean; aoClicar: () => 
       if (e?.isIntersecting && !reduzido) gsap.ticker.add(quadro);
     });
     const pararDeMedir = aoRedimensionar(cv, (w, h) => cena?.medir(w, h));
-    // o three.js e a cena vêm antes de o coração entrar na tela, para não pesar no empurrão dele
-    const perto = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
-        perto.disconnect();
-        ocioso()
-          .then(() => import('./AssistaClipe.cena'))
-          .then(async ({ criarFogo, ACESO }) => {
-            if (!vivo) return;
-            const c = await criarFogo(cv);
-            if (!vivo) return c.dispose();
-            cena = c;
-            if (reduzido) c.desenhar(ACESO); // um quadro só
-            visivel.observe(cv);
-          })
-          .catch((erro: unknown) => console.error('fogo do botão:', erro));
-      },
-      { rootMargin: '450% 0px' },
-    );
-    perto.observe(cv);
+    ocioso()
+      .then(() => import('./AssistaClipe.cena'))
+      .then(async ({ criarFogo, ACESO }) => {
+        if (!vivo) return;
+        const c = await criarFogo(cv);
+        if (!vivo) return c.dispose();
+        cena = c;
+        if (reduzido) c.desenhar(ACESO); // um quadro só
+        visivel.observe(cv);
+      })
+      .catch((erro: unknown) => console.error('fogo do botão:', erro));
     return () => {
       vivo = false;
-      for (const o of [perto, visivel]) o.disconnect();
+      visivel.disconnect();
       pararDeMedir();
       gsap.ticker.remove(quadro);
       cena?.dispose();
     };
-  }, [reduzido]);
+  }, [reduzido, perto]);
 
   return (
-    <div className={styles.lugar}>
+    <div ref={lugar} className={styles.lugar}>
       {WEBGL && (
         <canvas
-          key={String(reduzido)} // o contexto descartado não volta no mesmo canvas
+          key={`${reduzido} ${perto}`} // o contexto descartado não volta no mesmo canvas
           ref={canvas}
           className={styles.fogo}
           aria-hidden="true"

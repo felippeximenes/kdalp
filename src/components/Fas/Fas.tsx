@@ -2,57 +2,70 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { CRIADOR, linkExterno, mailtoEnvio } from '../../data/links';
 import { linkPost, obras } from '../../data/fas';
+import { CELULAR } from '../../hooks/aparelho';
 import { useEnsaio } from '../../hooks/ensaiar';
 import styles from './Fas.module.css';
 
 const INSTAGRAM = 'https://www.instagram.com';
+
+// no celular: quantos iframes existem ao mesmo tempo, e até quantas telas de distância
+const MAXIMO = 4;
+const ALCANCE = 1.5;
 
 export function Fas({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const secao = useRef<HTMLElement>(null);
   const grade = useRef<HTMLDivElement>(null);
   const enviar = useRef<HTMLAnchorElement>(null);
-  /** quantos iframes já existem, na ordem de `obras` */
-  const [criados, setCriados] = useState(0);
+  /** os posts com iframe agora */
+  const [vivos, setVivos] = useState<ReadonlySet<string>>(new Set());
   const [prontos, setProntos] = useState<ReadonlySet<string>>(new Set());
+  /** a altura que cada embed avisou: sem o iframe, o cartão continua do mesmo tamanho */
+  const [alturas, setAlturas] = useState<Record<string, number>>({});
 
   useEnsaio(secao, reduzido);
 
-  // Os posts nascem a uma tela da seção, depois que a rolagem para, um por quadro: cada iframe do
-  // Instagram custa um quadro longo, e no meio da rolagem ele seria um tranco.
+  // Os posts nascem perto da tela, depois que a rolagem para, um por quadro: cada iframe do Instagram custa
+  // um quadro longo, e no meio da rolagem ele seria um tranco. No computador nascem todos e ficam; no
+  // celular só vivem os mais próximos, senão o Safari recarrega a página por falta de memória.
   useEffect(() => {
     const el = grade.current;
     if (!el) return;
-    let perto = false;
-    let n = 0;
+    let agora = new Set<string>();
     let espera = 0;
     let quadro = 0;
-    const criar = () => {
-      setCriados(++n);
-      if (n < obras.length) quadro = requestAnimationFrame(criar);
-      else parar();
+    const distancia = (e: Element) => {
+      const { top, bottom } = e.getBoundingClientRect();
+      return Math.max(0, top - innerHeight, -bottom) / innerHeight;
+    };
+    const escolher = () => {
+      if (!CELULAR) return distancia(el) <= 1 ? obras.map((o) => o.codigo) : [];
+      return [...el.querySelectorAll<HTMLElement>('[data-post]')]
+        .map((p) => ({ codigo: p.dataset.post ?? '', d: distancia(p) }))
+        .filter(({ d }) => d <= ALCANCE)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, MAXIMO)
+        .map(({ codigo }) => codigo);
+    };
+    const ajustar = () => {
+      const alvos = escolher();
+      const [novo, ...faltam] = alvos.filter((c) => !agora.has(c));
+      const ficam = CELULAR ? alvos.filter((c) => agora.has(c)) : [...agora];
+      if (!novo && ficam.length === agora.size) return;
+      agora = new Set(novo ? [...ficam, novo] : ficam);
+      setVivos(agora);
+      setProntos((s) => new Set([...s].filter((c) => agora.has(c))));
+      if (faltam.length) quadro = requestAnimationFrame(ajustar);
     };
     const aguardar = () => {
       cancelAnimationFrame(quadro);
       clearTimeout(espera);
-      if (perto) espera = window.setTimeout(criar, 150);
+      espera = window.setTimeout(ajustar, 150);
     };
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting || perto) return;
-        perto = true;
-        aguardar();
-      },
-      { rootMargin: '100% 0px' },
-    );
-    const parar = () => {
-      io.disconnect();
-      removeEventListener('scroll', aguardar);
-    };
-    io.observe(el);
+    aguardar();
     addEventListener('scroll', aguardar, { passive: true });
     return () => {
-      parar();
+      removeEventListener('scroll', aguardar);
       cancelAnimationFrame(quadro);
       clearTimeout(espera);
     };
@@ -74,7 +87,8 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
       const frame = [...(grade.current?.querySelectorAll('iframe') ?? [])].find(
         (f) => f.contentWindow === e.source,
       );
-      if (frame) frame.style.height = `${Math.ceil(altura)}px`;
+      const codigo = frame?.closest<HTMLElement>('[data-post]')?.dataset.post;
+      if (codigo) setAlturas((a) => ({ ...a, [codigo]: Math.ceil(altura) }));
     };
     addEventListener('message', medir);
     return () => removeEventListener('message', medir);
@@ -93,19 +107,24 @@ export function Fas({ reduzido }: { reduzido: boolean }) {
       </header>
 
       <div ref={grade} className={styles.grade}>
-        {obras.map((o, i) => {
+        {obras.map((o) => {
           const nome = o.autor.slice(1);
           return (
             <article key={o.codigo} className={styles.carta}>
-              <div className={styles.post}>
+              <div
+                className={styles.post}
+                data-post={o.codigo}
+                style={{ height: alturas[o.codigo] }}
+              >
                 {!prontos.has(o.codigo) && (
                   <span className={styles.carregando}>{t.fas.carregando}</span>
                 )}
-                {i < criados && (
+                {vivos.has(o.codigo) && (
                   <iframe
                     src={`${linkPost(o)}embed/`}
                     title={`${t.fas.postDe} ${o.autor}`}
                     scrolling="no"
+                    style={{ height: alturas[o.codigo] }}
                     onLoad={() => setProntos((s) => new Set(s).add(o.codigo))}
                   />
                 )}

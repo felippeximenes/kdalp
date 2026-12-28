@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePerto, useSoltarVideo } from '../hooks/perto';
 
 interface Props {
   /** caminho sem extensão: espera <base>.mp4 e, sem `poster`, <base>.jpg */
@@ -22,27 +23,15 @@ export function VideoLoop({
   rotulo,
 }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [perto, setPerto] = useState(false);
+  const perto = usePerto(ref, 1);
   const [visivel, setVisivel] = useState(false);
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    const aproximar = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
-        setPerto(true);
-        aproximar.disconnect();
-      },
-      { rootMargin: '100% 0px' },
-    );
     const mostrar = new IntersectionObserver(([e]) => setVisivel(e?.isIntersecting ?? false));
-    aproximar.observe(v);
     mostrar.observe(v);
-    return () => {
-      aproximar.disconnect();
-      mostrar.disconnect();
-    };
+    return () => mostrar.disconnect();
   }, []);
 
   const tocar = perto && visivel && ativo && !reduzido;
@@ -55,15 +44,14 @@ export function VideoLoop({
   }, [tocar]);
 
   // sem src, o load() descarta o quadro em que parou e volta ao poster
-  useEffect(() => {
-    if (!ativo) ref.current?.load();
-  }, [ativo]);
+  const src = perto && ativo && !reduzido ? `${base}.mp4` : undefined;
+  useSoltarVideo(ref, src);
 
   return (
     <video
       ref={ref}
       className={className}
-      src={perto && ativo && !reduzido ? `${base}.mp4` : undefined}
+      src={src}
       poster={perto ? poster : undefined}
       muted
       loop

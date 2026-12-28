@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { RegiaoId } from '../../data/regioes';
+import { CELULAR } from '../../hooks/aparelho';
+import { usePerto } from '../../hooks/perto';
 import { WEBGL } from '../../hooks/webgl';
 import type { Cena } from './cena';
 import { ALFA, COR, PONTOS, type Marca } from './pontos';
@@ -25,6 +27,10 @@ export function Runeterra3D({ aberta, reduzido, ligar }: Props) {
   const [pronto, setPronto] = useState(false);
   const [plano, setPlano] = useState(!WEBGL); // sem WebGL: a imagem recortada, sem relevo
 
+  // no celular, só enquanto está perto
+  const perto = usePerto(palco, 2);
+  const montar = ligar && (perto || !CELULAR);
+
   useEffect(() => {
     regiao.current = aberta;
     cena.current?.focar(aberta);
@@ -33,7 +39,7 @@ export function Runeterra3D({ aberta, reduzido, ligar }: Props) {
   useEffect(() => {
     const el = palco.current;
     const secao = el?.closest('section');
-    if (plano || !ligar || !el || !secao) return;
+    if (plano || !montar || !el || !secao) return;
     let vivo = true;
     import('./cena')
       .then(async ({ criarCena }) => {
@@ -60,7 +66,7 @@ export function Runeterra3D({ aberta, reduzido, ligar }: Props) {
       cena.current = null;
       setPronto(false);
     };
-  }, [plano, ligar, reduzido]);
+  }, [plano, montar, reduzido]);
 
   const rotulos = MARCAS.map((id) => (
     <p

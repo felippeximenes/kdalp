@@ -77,7 +77,10 @@ export async function ensaiar(
       await quadro();
     }
   } finally {
-    videos.forEach((v) => v.removeAttribute('src'));
+    videos.forEach((v) => {
+      v.removeAttribute('src');
+      v.load(); // solta os quadros decodificados
+    });
     palco.remove();
   }
 }

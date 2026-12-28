@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { CELULAR } from '../../hooks/aparelho';
 import { aoRedimensionar } from '../../hooks/aoRedimensionar';
 import { ensaiar } from '../../hooks/ensaiar';
 import { ocioso } from '../../hooks/ocioso';
+import { usePerto, useSoltarVideo } from '../../hooks/perto';
 import { scrubVideo } from '../../hooks/scrubVideo';
 import { useVideoInteiro } from '../../hooks/videoInteiro';
 import { WEBGL } from '../../hooks/webgl';
@@ -52,10 +54,12 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
   const estatico = reduzido || !WEBGL;
   const secao = useRef<HTMLElement>(null);
+  const camada = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const tela = useRef<HTMLDivElement>(null);
   const quadro = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const videoPalco = useRef<HTMLVideoElement>(null);
   const cena = useRef<Cena | null>(null);
   const pose = useRef<Pose & { video: number; tempo: number }>({
     y: -0.12,
@@ -67,10 +71,15 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     tempo: 0,
   });
   const desenhado = useRef(-1);
-  const [montar, setMontar] = useState(false);
-  const [perto, setPerto] = useState(false);
+  const [chegou, setChegou] = useState(false);
+  const perto = usePerto(secao, 2);
+  const montar = chegou && (perto || !CELULAR);
+  // o loop do palco só toca com a seção a ~1,5 tela de distância
+  const palco = usePerto(secao, 1.5) ? PALCO : undefined;
   const [tocando, setTocando] = useState(false);
   const inteiro = useVideoInteiro(secao, SRC, !estatico);
+  useSoltarVideo(video, estatico ? SRC : inteiro);
+  useSoltarVideo(videoPalco, palco);
 
   // aplica a pose: desenha o caixão e faz o vídeo nascer da abertura dele.
   // A Kai'Sa começa do tamanho da porta e cresce até o vídeo cobrir a tela; a máscara cresce junto
@@ -107,31 +116,16 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
   };
 
   // o caixão começa a ser montado quando "As quatro" entra na tela: bem antes do Rasante, para o trabalho
-  // da GPU não cair no meio dele
+  // da GPU não cair no meio dele. No celular, só enquanto a seção está perto
   useEffect(() => {
     const quatro = secao.current?.closest('#as-quatro');
     if (estatico || !quatro) return;
     const io = new IntersectionObserver(([e]) => {
       if (!e?.isIntersecting) return;
-      setMontar(true);
+      setChegou(true);
       io.disconnect();
     });
     io.observe(quatro);
-    return () => io.disconnect();
-  }, [estatico]);
-
-  // o loop do palco só toca com a seção a ~1,5 tela de distância
-  useEffect(() => {
-    if (estatico || !secao.current) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
-        setPerto(true);
-        io.disconnect();
-      },
-      { rootMargin: '150% 0px' },
-    );
-    io.observe(secao.current);
     return () => io.disconnect();
   }, [estatico]);
 
@@ -192,7 +186,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
           },
         })
         .fromTo(`.${styles.palco}`, { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0)
-        .fromTo(canvas.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0)
+        .fromTo(camada.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0)
         .fromTo(p, { y: -0.12 }, { y: 0, duration: 0.1, ease: 'back.out(3)' }, 0)
         .fromTo(
           p,
@@ -214,7 +208,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         .fromTo(p, { video: 0 }, { video: 1, duration: 0.22, ease: 'power1.inOut' }, 0.64)
         .fromTo(tempo, { t: 0 }, { t: DURACAO, duration: 0.36 }, 0.64)
         // enquanto o vídeo é translúcido, o que está atrás atravessa a Kai'Sa: o caixão recua antes de sumir
-        .to(canvas.current, { opacity: 0.4, duration: 0.15 }, 0.7)
+        .to(camada.current, { opacity: 0.4, duration: 0.15 }, 0.7)
         // o palco escurece atrás dos últimos restos de transparência
         .fromTo(`.${styles.preto}`, { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.85);
       return () => {
@@ -275,8 +269,9 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         <Poster base="/media/caixao/poster" proporcao={1.78} />
         {!estatico && (
           <video
+            ref={videoPalco}
             className={styles.midia}
-            src={perto ? PALCO : undefined}
+            src={palco}
             autoPlay
             muted
             loop
@@ -286,7 +281,11 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
       </div>
       {!estatico && (
         <>
-          <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+          {/* a rolagem anima a camada; o canvas é trocado a cada montagem, porque o contexto descartado não
+              volta no mesmo */}
+          <div ref={camada} className={styles.canvas} aria-hidden="true">
+            <canvas key={String(montar)} ref={canvas} />
+          </div>
           <div className={styles.preto} aria-hidden="true" />
         </>
       )}

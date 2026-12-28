@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { RegiaoId } from '../../data/regioes';
 import { aoRedimensionar } from '../../hooks/aoRedimensionar';
+import { densidade } from '../../hooks/aparelho';
 import { ocioso } from '../../hooks/ocioso';
 import type { Malha, PedidoMalha } from './malha';
 import { ALTURA, COR, ALFA, PONTOS, type Marca } from './pontos';
@@ -96,7 +97,7 @@ export async function criarCena({ palco, secao, marcas, aberta, reduzido }: Opco
   await ocioso();
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(densidade(2));
   // em produção não lê o log de cada shader da GPU (leitura síncrona que trava a página)
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -244,8 +245,10 @@ export async function criarCena({ palco, secao, marcas, aberta, reduzido }: Opco
       secao.removeEventListener('pointerleave', soltar);
       geometria.dispose();
       material.dispose();
-      cor.dispose();
-      alfa.dispose();
+      for (const t of [cor, alfa]) {
+        t.dispose();
+        (t.image as ImageBitmap).close(); // a cópia decodificada, fora da GPU
+      }
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
