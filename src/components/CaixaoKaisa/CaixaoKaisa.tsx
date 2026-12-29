@@ -22,12 +22,15 @@ const SRC = matchMedia('(max-width: 899px)').matches
   ? '/media/kaisa/kaisa-mobile.mp4?v=3'
   : '/media/kaisa/kaisa.mp4?v=2';
 const DURACAO = 132 / 24; // o quadro 133, de OCULOS.video
-// os cortes de kaisaX, a 60 fps
-const SEQ = criarSequencia('/media/kaisa/seq', 331, { fps: 60, cortes: [241, 316], versao: 7 });
+// os cortes de kaisaX, a 60 fps. O quadro inteiro com 1280 linhas teria 15 MB na memória: cada imagem é só o recorte
+// 9:16 em volta de kaisaX(i / 60). Se kaisaX mudar, refaça as imagens
+const SEQ = criarSequencia('/media/kaisa/seq', 331, { fps: 60, cortes: [241, 316], versao: 8 });
 // loop de 6s do palco vazio, atrás do caixão
 const PALCO = matchMedia('(max-width: 899px)').matches
   ? '/media/caixao/palco-mobile.mp4'
   : '/media/caixao/palco.mp4';
+
+const RECORTE = 720 / 3012; // a largura das imagens de SEQ, em fração do quadro inteiro
 
 const { clamp, interpolate: lerp } = gsap.utils;
 
@@ -135,6 +138,8 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     const a = Math.min(1, k / 0.6); // ela chega ao lugar final antes de a máscara cobrir tudo
 
     const u = kaisaX(p.tempo) * W;
+    if (canvasVideo.current)
+      canvasVideo.current.style.transform = `translateX(${u - (W * RECORTE) / 2}px)`;
     const fim = clamp(w - W, 0, w * (w < 900 ? 0.5 : 0.42) - u) + u;
     const escala = lerp(Math.min(1, porta.h / (KAISA_ALTURA * H)), 1, a);
     const x = lerp(porta.x, fim, a);
@@ -421,7 +426,10 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         ref={tela}
         className={`vinheta ${styles.tela} ${estatico ? styles.parado : styles.funde}`}
       >
-        <div ref={quadro} className={styles.quadro}>
+        <div
+          ref={quadro}
+          className={`${styles.quadro} ${SEQUENCIA && !estatico ? styles.recortado : ''}`}
+        >
           <Poster
             base={`/media/kaisa/${estatico ? 'fim' : 'poster'}`}
             proporcao={2.35}
@@ -430,9 +438,9 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
           {SEQUENCIA && !estatico && (
             <canvas
               ref={canvasVideo}
-              className={styles.midia}
-              width={1440}
-              height={612}
+              className={styles.recorte}
+              width={720}
+              height={1280}
               aria-hidden="true"
             />
           )}

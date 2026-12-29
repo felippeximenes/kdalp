@@ -84,6 +84,27 @@
   mask-composite: intersect;
 }
 
+/* no celular, as imagens são só o recorte em volta da Kai'Sa (RECORTE), sobre o poster do quadro inteiro.
+   Em tela mais larga que 9:16, o quadro cresce até o recorte cobrir a largura */
+.funde .recortado {
+  width: max(100% * 3012 / 720, var(--palco) * 1920 / 816);
+}
+.recorte {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(100% * 720 / 3012);
+  height: 100%;
+  display: block;
+  /* enquanto o quadro é menor que a tela, as laterais somem no poster */
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--borda),
+    #000 calc(100% - var(--borda)),
+    transparent
+  );
+}
+
 /* fusão com a ficha: a cópia dela por cima do close, e o brilho das lentes por cima das duas */
 .ficha {
   position: absolute;

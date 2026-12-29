@@ -8,13 +8,14 @@ import { usePerto } from './perto';
  *  ffmpeg -i hero-mobile.mp4 -fps_mode passthrough -vf scale=in_color_matrix=bt709:out_color_matrix=bt601 -c:v libwebp -quality 70 -compression_level 6 hero-seq/%04d.webp
  *  Rasante e caixão vão a 60 fps, com quadros do rife-ncnn-vulkan (rife-v4.6; no Rasante, alguns refeitos com
  *  outros modelos dele porque o rosto derretia). Nos cortes secos, os do meio repetem o do plano novo.
+ *  Eles saem do clipe 4K, em 720x1280, com unsharp=5:5:0.6 e -quality 78.
  *  O corte é vertical: tablet deitado fica com o vídeo */
 export const SEQUENCIA =
   matchMedia('(max-width: 899px)').matches || /iPhone|iPod/.test(navigator.userAgent);
 
 const DESLIZE = 0.2; // quanto do caminho até a rolagem anda por quadro de 60 Hz
 const DOWNLOADS = 12; // ao mesmo tempo
-// Decodificado, um quadro ocupa de 2 a 3,5 MB: só ficam os vizinhos do que está na tela
+// Decodificado, um quadro ocupa de 2 a 3,7 MB: só ficam os vizinhos do que está na tela
 const ADIANTE = 8;
 const ATRAS = 3;
 const DECODIFICANDO = 4; // ao mesmo tempo

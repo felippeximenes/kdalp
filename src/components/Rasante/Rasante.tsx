@@ -23,7 +23,7 @@ const SRC = matchMedia('(max-width: 899px)').matches
   ? '/media/rasante/rasante-mobile.mp4?v=2'
   : '/media/rasante/rasante.mp4';
 const DURACAO = 2.9;
-const SEQ = criarSequencia('/media/rasante/seq', 178, { fps: 60, versao: 7 });
+const SEQ = criarSequencia('/media/rasante/seq', 178, { fps: 60, versao: 8 });
 
 export function Rasante({ reduzido }: { reduzido: boolean }) {
   const { t } = useLanguage();
@@ -315,8 +315,8 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
           <canvas
             ref={canvasVideo}
             className={troca.midia}
-            width={540}
-            height={960}
+            width={720}
+            height={1280}
             aria-hidden="true"
           />
         )}
