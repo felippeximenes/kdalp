@@ -6,8 +6,8 @@ import { usePerto } from './perto';
 /** No celular as cenas de vídeo com rolagem são sequências de imagens num canvas: o seek do Safari do iPhone é
  *  lento demais para acompanhar o dedo. Os quadros saem dos vídeos -mobile, a 24 fps:
  *  ffmpeg -i hero-mobile.mp4 -fps_mode passthrough -vf scale=in_color_matrix=bt709:out_color_matrix=bt601 -c:v libwebp -quality 70 -compression_level 6 hero-seq/%04d.webp
- *  Rasante e caixão vão a 48 fps: entre cada par, um quadro do rife-ncnn-vulkan (rife-v4.6; no Rasante, quatro
- *  refeitos com outros modelos dele porque o rosto derretia). Nos cortes secos, o do meio repete o do plano novo.
+ *  Rasante e caixão vão a 60 fps, com quadros do rife-ncnn-vulkan (rife-v4.6; no Rasante, alguns refeitos com
+ *  outros modelos dele porque o rosto derretia). Nos cortes secos, os do meio repetem o do plano novo.
  *  O corte é vertical: tablet deitado fica com o vídeo */
 export const SEQUENCIA =
   matchMedia('(max-width: 899px)').matches || /iPhone|iPod/.test(navigator.userAgent);

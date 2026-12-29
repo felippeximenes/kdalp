@@ -22,8 +22,8 @@ const SRC = matchMedia('(max-width: 899px)').matches
   ? '/media/kaisa/kaisa-mobile.mp4?v=3'
   : '/media/kaisa/kaisa.mp4?v=2';
 const DURACAO = 132 / 24; // o quadro 133, de OCULOS.video
-// os cortes de kaisaX, a 48 fps
-const SEQ = criarSequencia('/media/kaisa/seq', 265, { fps: 48, cortes: [193, 253], versao: 6 });
+// os cortes de kaisaX, a 60 fps
+const SEQ = criarSequencia('/media/kaisa/seq', 331, { fps: 60, cortes: [241, 316], versao: 7 });
 // loop de 6s do palco vazio, atrás do caixão
 const PALCO = matchMedia('(max-width: 899px)').matches
   ? '/media/caixao/palco-mobile.mp4'
@@ -33,7 +33,7 @@ const { clamp, interpolate: lerp } = gsap.utils;
 
 /** posição horizontal da Kai'Sa no quadro (0–1), por plano; os cortes são nos quadros 97 e 127 */
 const kaisaX = (t: number) => {
-  const q = Math.round(t * 24);
+  const q = Math.round(t * 24 + 0.101); // a 60 fps, o plano novo entra 0,6 quadro antes: em 96,4 e 126,4
   const entre = (de: number, ate: number) => clamp(0, 1, (t * 24 - de) / (ate - de));
   if (q < 97) return lerp(0.29, 0.365, entre(29, 84)); // aberto: parada, depois avança
   if (q < 127) return lerp(0.42, 0.37, entre(97, 126)); // meio corpo
