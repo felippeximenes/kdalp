@@ -209,7 +209,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
     };
   }, [estatico, montar]);
 
-  // 450vh: o fundo vira o palco e o caixão entra à direita (0–10%), travessia até ficar de perfil (10–50%), a tampa abre e a luz
+  // 450vh: o caixão entra à direita (0–10%), travessia até ficar de perfil (10–50%), a tampa abre e a luz
   // acende (50–64%); com a porta aberta a Kai'Sa aparece nela e o vídeo toma a tela, com o palco por baixo (64–86%);
   // no fim (85–100%) o preto cobre a cena sob o vídeo.
   // Depois, até 650vh, o vídeo segue até o close (114%) e, nos últimos 20% da rolagem, vira a ficha: os óculos do
@@ -237,6 +237,21 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         if (p.video < 1 && desenhado.current !== gsap.ticker.frame) cena.current?.render(p);
       };
       real.style.marginTop = 'calc(-1 * var(--palco))';
+      // o palco acende assim que a seção entra por baixo, antes de ela prender
+      gsap.fromTo(
+        `.${styles.palco}`,
+        { opacity: 0 },
+        {
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: secao.current,
+            start: 'top bottom',
+            end: 'top 70%',
+            scrub: true,
+          },
+        },
+      );
       gsap
         .timeline({
           defaults: { ease: 'none' },
@@ -258,7 +273,6 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
             },
           },
         })
-        .fromTo(`.${styles.palco}`, { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0)
         .fromTo(camada.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0)
         .fromTo(p, { y: -0.12 }, { y: 0, duration: 0.1, ease: 'back.out(3)' }, 0)
         .fromTo(
