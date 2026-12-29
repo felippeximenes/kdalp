@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { emCalma } from '../hooks/calma';
 import { observarSecoes, SECOES, useNomesDasSecoes } from '../hooks/secoes';
 import { useLanguage, type Idioma } from '../i18n/LanguageContext';
 import styles from './Header.module.css';
@@ -28,7 +29,18 @@ export function Header({ estreito, reduzido }: Props) {
   // com as cenas refeitas (`reduzido`), os gatilhos também são
   useEffect(() => {
     if (!estreito) return;
-    return observarSecoes(setAtual);
+    let vivo = true;
+    let ultima = -1;
+    const parar = observarSecoes((nova) => {
+      ultima = nova;
+      const espera = emCalma(); // o título do Hero está se condensando: o nome troca depois
+      if (!espera) return setAtual(nova);
+      void espera.then(() => vivo && setAtual(ultima));
+    });
+    return () => {
+      vivo = false;
+      parar();
+    };
   }, [estreito, reduzido]);
 
   // some ao rolar para baixo, volta ao rolar para cima. Só conta distância seguida na mesma

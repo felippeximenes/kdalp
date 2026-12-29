@@ -94,6 +94,7 @@ export function criarSequencia(
     let ultimoAlvo = 0;
     let passada = 1; // quadros por tela, com o sentido: rolando rápido, decodifica salteado
     let limpo = false;
+    let parado = false;
     const emCurso = new Set<number>();
 
     const decodificar = (i: number) => {
@@ -120,6 +121,7 @@ export function criarSequencia(
     };
 
     const passo = () => {
+      if (parado) return gsap.ticker.remove(passo);
       if (emCalma()) return; // segue ligado e retoma depois
       atual += (tempo.t - atual) * (1 - (1 - DESLIZE) ** gsap.ticker.deltaRatio(60));
       if (Math.abs(tempo.t - atual) < 0.02 / fps) atual = tempo.t;
@@ -179,6 +181,11 @@ export function criarSequencia(
     return {
       tempo,
       irPara,
+      /** Para no quadro que está na tela, sem desenhar nem decodificar outros; solto, desliza até o da rolagem */
+      segurar: (sim: boolean) => {
+        parado = sim;
+        if (!sim) irPara();
+      },
       limpar: () => {
         limpo = true;
         if (acordar === irPara) acordar = undefined;

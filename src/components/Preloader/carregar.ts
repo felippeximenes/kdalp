@@ -70,7 +70,12 @@ export async function carregar(
     }
   };
 
-  const esperarFontes = document.fonts.ready.then(() => {
+  // as do título do Hero são pedidas pelo nome: ready só espera as que o navegador já começou a baixar
+  const titulo = ['800 72px "Big Shoulders"', 'italic 400 64px "DM Serif Display"'];
+  const esperarFontes = Promise.allSettled([
+    document.fonts.ready,
+    ...titulo.map((f) => document.fonts.load(f)),
+  ]).then(() => {
     fontes = 1;
     avisar();
   });

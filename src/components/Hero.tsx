@@ -21,7 +21,10 @@ const ESTOURO = 13.7; // os caixões estouram
 const FOGO_TOTAL = 16.3; // a tela toda tomada pelo fogo
 const FIM = 19.9;
 
-const TITULO = 0.88; // ponto da rolagem do Hero em que o título se condensa
+// a rolagem com o Hero preso, em % da tela. O título se condensa aos 211%. No celular ele fica preso um pouco
+// mais: lá a página não espera o título (ver travarRolagem, abaixo)
+const ROLAGEM = CELULAR ? 280 : 240;
+const TITULO = (0.88 * 240) / ROLAGEM;
 
 interface Props {
   reduzido: boolean;
@@ -54,7 +57,8 @@ export function Hero({ reduzido, src, lenis, carregando }: Props) {
   const fonte = solto ? deNovo : src;
   useSoltarVideo(video, fonte);
 
-  // na primeira vez, a página espera o título se condensar
+  // na primeira vez, a página espera o título se condensar. Menos no celular: lá nada segura um gesto já
+  // começado, e puxar a página de volta contra o dedo soltava o Hero do lugar e fazia o título pular
   const jaTravou = useRef(false);
   const soltar = useRef<() => void>();
   const pronto = useRef(false);
@@ -70,16 +74,16 @@ export function Hero({ reduzido, src, lenis, carregando }: Props) {
       const inicio = reduzido ? FIM : 0;
       // o Preloader já baixou; aqui é para quem desliga o movimento reduzido com a página aberta
       if (SEQUENCIA && pronto.current && !reduzido) void HERO_SEQ.baixar();
-      const cena = canvas.current
-        ? HERO_SEQ.ligar(canvas.current, inicio)
-        : video.current && scrubVideo(video.current, inicio);
+      const sequencia = canvas.current ? HERO_SEQ.ligar(canvas.current, inicio) : undefined;
+      const cena = sequencia ?? (video.current && scrubVideo(video.current, inicio));
       if (!cena) return;
       const { tempo, irPara, limpar } = cena;
       if (reduzido) return limpar;
+      let noTitulo = false;
       const ponto = (st: ScrollTrigger) => Math.ceil(st.start + TITULO * (st.end - st.start));
 
-      // 240vh fixado; a rolagem anda o vídeo por trechos: parte 1 até 45%, estouro em 60%,
-      // fogo total em 80%, e daí o título sobre as chamas
+      // 240vh; a rolagem anda o vídeo por trechos: parte 1 até 45%, estouro em 60%, fogo total em 80%, e daí o
+      // título sobre as chamas. No celular o fogo para quando o título entra, e o quadro parado cresce devagar
       const tl = gsap
         .timeline({
           defaults: { ease: 'none' },
@@ -87,14 +91,18 @@ export function Hero({ reduzido, src, lenis, carregando }: Props) {
           scrollTrigger: {
             trigger: secao.current,
             start: 'top top',
-            end: '+=240%',
+            end: `+=${ROLAGEM}%`,
             pin: true,
             scrub: true,
             // some um pouco antes de onde aparece: parado na borda, não fica trocando
             onUpdate: (st) => {
               const p = st.progress;
-              setChegou((a) => p >= TITULO || (a && p >= TITULO - 0.04));
-              if (p < TITULO || jaTravou.current) return;
+              const antes = noTitulo;
+              noTitulo = p >= TITULO || (antes && p >= TITULO - 0.04);
+              setChegou(noTitulo);
+              // recarregada já abaixo do título, a sequência ainda vai até o quadro certo
+              if (noTitulo !== antes && (pronto.current || !noTitulo)) sequencia?.segurar(noTitulo);
+              if (p < TITULO || jaTravou.current || CELULAR) return;
               jaTravou.current = true;
               // a página ainda está carregando: foi recarregada já abaixo do título
               if (!pronto.current) return;
@@ -108,7 +116,15 @@ export function Hero({ reduzido, src, lenis, carregando }: Props) {
         .to(tempo, { t: FIM, duration: 0.2 }, 0.8)
         .to(`.${styles.dica}`, { autoAlpha: 0, duration: 0.15 }, 0)
         .to(`.${styles.rotulo}`, { autoAlpha: 0, duration: 0.1 }, 0.45)
-        .from(`.${styles.sombra}`, { opacity: 0, duration: 0.06 }, 0.78);
+        .from(`.${styles.sombra}`, { opacity: 0, duration: 0.06 }, 0.78)
+        .set({}, {}, ROLAGEM / 240);
+      if (canvas.current)
+        tl.fromTo(
+          canvas.current,
+          { scale: 1 },
+          { scale: 1.04, duration: ROLAGEM / 240 - 0.88 },
+          0.88,
+        );
 
       // a rolagem do End é do navegador e passaria direto pela trava, sem dar para interromper
       const irAoTitulo = (e: KeyboardEvent) => {

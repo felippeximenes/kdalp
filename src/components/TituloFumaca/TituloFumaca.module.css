@@ -113,7 +113,7 @@
 .nuvem,
 .palavras .nitida,
 .palavras .fumo {
-  opacity: 0;
+  opacity: 0.004; /* não se vê, mas já é desenhado: em 0, a GPU só prepara a camada na entrada, e a tela trava */
 }
 /* camadas prontas desde antes da entrada; assentado, saem */
 .palavras:not(.pronta) :is(.palavra, .nitida, .fumo, .nuvem) {
@@ -124,4 +124,7 @@
 }
 .pronta .nitida {
   opacity: 1;
+}
+.pronta :is(.fumo, .nuvem) {
+  opacity: 0;
 }
