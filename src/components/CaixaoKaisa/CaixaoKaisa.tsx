@@ -16,11 +16,11 @@ import ficha from '../AsQuatro.module.css';
 import type { Cena, Pose } from './cena';
 import styles from './CaixaoKaisa.module.css';
 
-// all-intra, 24fps, 5,5s (50,5 a 56,0 s do clipe): Kai'Sa anda pelo palco, até o close dos óculos. O quadro 2,35:1 cobre a tela pela altura: por
+// all-intra, 60 fps (24 no do celular), 5,5s (50,5 a 56,0 s do clipe): Kai'Sa anda pelo palco, até o close dos óculos. O quadro 2,35:1 cobre a tela pela altura: por
 // isso o do celular ainda tem 612 linhas
 const SRC = matchMedia('(max-width: 899px)').matches
   ? '/media/kaisa/kaisa-mobile.mp4?v=3'
-  : '/media/kaisa/kaisa.mp4?v=2';
+  : '/media/kaisa/kaisa.mp4?v=3';
 const DURACAO = 132 / 24; // o quadro 133, de OCULOS.video
 // os cortes de kaisaX, a 60 fps. O quadro inteiro com 1280 linhas teria 15 MB na memória: cada imagem é só o recorte
 // 9:16 em volta de kaisaX(i / 60). Se kaisaX mudar, refaça as imagens
@@ -36,7 +36,9 @@ const { clamp, interpolate: lerp } = gsap.utils;
 
 /** posição horizontal da Kai'Sa no quadro (0–1), por plano; os cortes são nos quadros 97 e 127 */
 const kaisaX = (t: number) => {
-  const q = Math.round(t * 24 + 0.101); // a 60 fps, o plano novo entra 0,6 quadro antes: em 96,4 e 126,4
+  // a 60 fps, o plano novo entra 0,6 quadro antes: em 96,4 e 126,4. O vídeo arredonda para o quadro mais perto,
+  // e lá ele entra em 96,2 e 126,2
+  const q = Math.round(t * 24 + (SEQUENCIA ? 0.101 : 0.301));
   const entre = (de: number, ate: number) => clamp(0, 1, (t * 24 - de) / (ate - de));
   if (q < 97) return lerp(0.29, 0.365, entre(29, 84)); // aberto: parada, depois avança
   if (q < 127) return lerp(0.42, 0.37, entre(97, 126)); // meio corpo
@@ -234,7 +236,7 @@ export function CaixaoKaisa({ reduzido }: { reduzido: boolean }) {
         p.tempo = t;
         atualizar();
       };
-      const quadros = cv ? SEQ.ligar(cv, 0, aoDeslizar) : v && scrubVideo(v, 0, aoDeslizar);
+      const quadros = cv ? SEQ.ligar(cv, 0, aoDeslizar) : v && scrubVideo(v, 0, aoDeslizar, 60);
       if (!quadros) return;
       const { tempo, irPara, limpar } = quadros;
       // a névoa deriva com a rolagem parada: com a seção presa, desenha os quadros que a rolagem não desenhou

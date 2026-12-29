@@ -18,10 +18,11 @@ import type { Kama } from './kama';
 import troca from '../Troca.module.css';
 import styles from './Rasante.module.css';
 
-// all-intra, 24fps, 70 quadros: Akali passa de skate e estende a mão. Celular: corte vertical 9:16
+// all-intra, 3 s: Akali passa de skate e estende a mão. Computador: 60 fps. Celular: corte vertical 9:16, 24 fps,
+// só para quem pede menos movimento (com a rolagem, são as imagens de SEQ)
 const SRC = matchMedia('(max-width: 899px)').matches
   ? '/media/rasante/rasante-mobile.mp4?v=2'
-  : '/media/rasante/rasante.mp4';
+  : '/media/rasante/rasante.mp4?v=2';
 const DURACAO = 2.9;
 const SEQ = criarSequencia('/media/rasante/seq', 178, { fps: 60, versao: 8 });
 
@@ -49,7 +50,7 @@ export function Rasante({ reduzido }: { reduzido: boolean }) {
       const el = secao.current;
       const cv = canvasVideo.current;
       if (reduzido || !(v || cv) || !el || !canvas.current) return;
-      const cena = cv ? SEQ.ligar(cv) : v && scrubVideo(v);
+      const cena = cv ? SEQ.ligar(cv) : v && scrubVideo(v, 0, undefined, 60);
       if (!cena) return;
       const { tempo, irPara, limpar } = cena;
       // guardadas antes do pin, que embrulha a cena e a separa das vizinhas
